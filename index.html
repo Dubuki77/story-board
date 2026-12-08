@@ -171,7 +171,11 @@
     border-radius: 999px; padding: 3px 10px;
     font-size: 12px; line-height: 15px; font-weight: 700; white-space: nowrap;
     box-shadow: 0 2px 8px rgba(43, 47, 58, 0.08);
-    cursor: pointer; user-select: none; z-index: 7;
+    cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; z-index: 7;
+  }
+  .link-label-pill.dragging {
+    cursor: grabbing; z-index: 9;
+    box-shadow: 0 4px 14px rgba(43, 47, 58, 0.22);
   }
 
   /* Ultra-simple character card */
@@ -440,6 +444,34 @@
   }
   .wt-hit { color: var(--accent); font-weight: 700; }
 
+  /* 작품 포스터 썸네일 (표·카드) */
+  .wt-main { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .wt-text { min-width: 0; }
+  .wt-poster, .wl-poster {
+    flex: 0 0 auto; display: block; overflow: hidden;
+    object-fit: cover; object-position: center;
+    background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .wt-poster { width: 30px; height: 42px; border-radius: 6px; }
+  .wl-poster { width: 38px; height: 52px; border-radius: 7px; }
+  /* 포스터가 없을 때: 회색빛 파스텔의 빈 책 표지(책등 선 하나) */
+  .wt-poster.ph, .wl-poster.ph {
+    position: relative;
+    background: linear-gradient(155deg, #F1F3F8 0%, #E1E5EE 100%);
+    border-color: #D8DCE7;
+  }
+  .wt-poster.ph::before, .wl-poster.ph::before {
+    content: ''; position: absolute; top: 14%; bottom: 14%;
+    left: 27%; width: 1px; background: #B9C0D0;
+  }
+  html[data-theme="dark"] .wt-poster.ph, html[data-theme="dark"] .wl-poster.ph {
+    background: linear-gradient(155deg, #303645 0%, #3A4152 100%);
+    border-color: #414859;
+  }
+  html[data-theme="dark"] .wt-poster.ph::before, html[data-theme="dark"] .wl-poster.ph::before {
+    background: #5B6479;
+  }
+
   /* 모바일: 카드 리스트 */
   .wl-cards { display: flex; flex-direction: column; gap: 8px; }
   .wl-card {
@@ -553,6 +585,23 @@
   .char-detail { min-height: 104px; font-size: 13.5px; }
   .photo-hint { font-size: 12px; color: var(--danger); line-height: 1.4; display: none; }
   .photo-hint.show { display: block; }
+
+  /* 포스터(작품 표지) 넣기 */
+  .poster-row { display: flex; align-items: flex-start; gap: 13px; min-width: 0; }
+  .poster-slot {
+    position: relative; flex: 0 0 auto;
+    width: 72px; height: 96px; border-radius: 10px;
+    border: 1px dashed var(--border); background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer;
+  }
+  .poster-slot.sm { width: 56px; height: 76px; border-radius: 9px; }
+  .poster-slot.has { border-style: solid; background: var(--surface-2); }
+  .poster-slot img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .poster-slot-empty { font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--muted); opacity: 0.8; }
+  .poster-side { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .poster-desc { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .poster-btns { display: flex; gap: 8px; flex-wrap: wrap; }
 
   /* Photo crop modal */
   .crop-backdrop {
@@ -905,6 +954,22 @@
       </div>
       <div class="notes-inner">
         <div class="field-card">
+          <div class="poster-row">
+            <input type="file" id="posterInput" accept="image/*" style="display:none">
+            <label class="poster-slot" id="posterSlot" for="posterInput" title="포스터 이미지 넣기" aria-label="포스터 이미지 넣기"></label>
+            <div class="poster-side">
+              <span class="field-label">포스터 이미지 (선택)</span>
+              <p class="poster-desc">표지 사진을 넣으면 작품 목록에 작은 썸네일로 보여. 세로 비율로 자동으로 맞춰 줄여.</p>
+              <div class="poster-btns">
+                <label class="btn-sm" id="posterPickBtn" for="posterInput">포스터 넣기</label>
+                <button type="button" class="btn-sm" id="posterClearBtn" hidden>지우기</button>
+              </div>
+            </div>
+          </div>
+          <div class="photo-hint" id="posterHint">이 사진은 열 수 없어. 다른 사진으로 해 봐.</div>
+        </div>
+
+        <div class="field-card">
           <span class="field-label">작품 제목</span>
           <input type="text" id="workTitleInput" placeholder="작품 이름을 적어 줘">
         </div>
@@ -1076,6 +1141,21 @@
       <div class="field-label" style="margin-bottom:6px;">세계관 (선택)</div>
       <input type="text" id="newUniverseInput" placeholder="예: 마블, 해리 포터">
       <div class="chip-row" id="newUniverseChips" style="margin-top:8px;"></div>
+    </div>
+    <div>
+      <div class="poster-row">
+        <input type="file" id="newPosterInput" accept="image/*" style="display:none">
+        <label class="poster-slot sm" id="newPosterSlot" for="newPosterInput" title="포스터 이미지 넣기" aria-label="포스터 이미지 넣기"></label>
+        <div class="poster-side">
+          <span class="field-label">포스터 (선택)</span>
+          <p class="poster-desc">표지 사진을 넣으면 작품 목록에 썸네일로 보여.</p>
+          <div class="poster-btns">
+            <label class="btn-sm" id="newPosterPickBtn" for="newPosterInput">포스터 넣기</label>
+            <button type="button" class="btn-sm" id="newPosterClearBtn" hidden>지우기</button>
+          </div>
+        </div>
+      </div>
+      <div class="photo-hint" id="newPosterHint">이 사진은 열 수 없어. 다른 사진으로 해 봐.</div>
     </div>
     <div class="sheet-actions">
       <span></span>
@@ -1525,6 +1605,7 @@
   // 되돌리기·다시 실행 직후: 열려 있던 편집 시트와 연결 모드를 안전하게 정리한다.
   function resetTransientUi() {
     cardDrag = null;
+    labelDrag = null;
     connectMode = false;
     connectFromId = null;
     connectModeBtn.classList.remove('active');
@@ -1727,6 +1808,7 @@
   let boardPan = null;                // 배경을 잡고 한 손가락으로 끌기
   let pinchInfo = null;               // 두 손가락 핀치
   let cardDrag = null;                // 카드 하나 끌기 (두 번째 손가락이 오면 취소)
+  let labelDrag = null;               // 관계 라벨 하나 끌기 (두 번째 손가락이 오면 취소)
   let suppressTapUntil = 0;           // 핀치 직후 카드가 잘못 눌리지 않게
   let suppressClickUntil = 0;         // 이동·확대 직후 관계선이 잘못 눌리지 않게
 
@@ -1785,6 +1867,7 @@
     } else if (activePointers.size === 2) {
       // 두 번째 손가락이 닿으면 단일 드래그를 즉시 멈추고 핀치로 전환
       cancelCardDrag();
+      cancelLabelDrag();
       boardPan = null;
       startPinch();
       suppressTapUntil = Date.now() + 320;
@@ -1859,6 +1942,7 @@
     document.getElementById('workAnalysisInput').value = work.analysis || '';
     renderStars(work.rating || 0);
     renderWorkMeta(work);
+    renderPosterField(work);
 
     // Board
     renderBoard();
@@ -1970,6 +2054,131 @@
     renderUniverseChips(universeChipsEl, universeOf(work), currentWorkId, pickUniverse);
   }
 
+  // ---- 포스터(작품 표지) 이미지 ----
+  // 세로 3:4 비율로 가운데를 잘라(cover) 최대 폭 240 × 높이 320, JPEG 품질 0.78로 줄여
+  // work.poster 에 data URL로 넣는다. Supabase 동기화·JSON 백업에도 그대로 함께 간다.
+  const POSTER_W = 240;
+  const POSTER_H = 320;
+  const POSTER_QUALITY = 0.78;
+
+  function posterOf(w) {
+    return (w && typeof w.poster === 'string') ? w.poster : '';
+  }
+
+  function makePosterDataUrl(img) {
+    const sw0 = img.naturalWidth, sh0 = img.naturalHeight;
+    const dstRatio = POSTER_W / POSTER_H;
+    let sx = 0, sy = 0, sw = sw0, sh = sh0;
+    if (sw0 / sh0 > dstRatio) {          // 원본이 더 넓다 → 좌우를 잘라 낸다
+      sw = sh0 * dstRatio;
+      sx = (sw0 - sw) / 2;
+    } else {                              // 원본이 더 길다 → 위아래를 잘라 낸다
+      sh = sw0 / dstRatio;
+      sy = (sh0 - sh) / 2;
+    }
+    // 작은 사진은 늘리지 않고, 큰 사진만 최대 240×320까지 줄인다
+    const outW = Math.max(1, Math.min(POSTER_W, Math.round(sw)));
+    const outH = Math.max(1, Math.round(outW * POSTER_H / POSTER_W));
+    const canvas = document.createElement('canvas');
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, outW, outH);
+    try {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    } catch (err) { /* 무시 */ }
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    return canvas.toDataURL('image/jpeg', POSTER_QUALITY);
+  }
+
+  // 사진 파일 하나를 읽어 포스터 data URL로 만든다. 실패하면 onFail(또는 ok=null).
+  function readPosterFile(file, done) {
+    if (!file) { done(null); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { done(null); return; }
+        try { done(makePosterDataUrl(img)); } catch (err) { done(null); }
+      };
+      img.onerror = () => done(null);
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => done(null);
+    reader.readAsDataURL(file);
+  }
+
+  // 포스터 슬롯(미리보기 네모)을 비우거나 사진으로 채운다.
+  function renderPosterSlot(slotEl, poster, emptyLabel) {
+    if (!slotEl) return;
+    slotEl.innerHTML = '';
+    slotEl.classList.toggle('has', !!poster);
+    if (poster) {
+      const im = document.createElement('img');
+      im.src = poster;
+      im.alt = '';
+      im.draggable = false;
+      slotEl.appendChild(im);
+    } else {
+      const t = document.createElement('span');
+      t.className = 'poster-slot-empty';
+      t.textContent = emptyLabel || '포스터';
+      slotEl.appendChild(t);
+    }
+  }
+
+  const posterSlotEl = document.getElementById('posterSlot');
+  const posterInputEl = document.getElementById('posterInput');
+  const posterPickBtn = document.getElementById('posterPickBtn');
+  const posterClearBtn = document.getElementById('posterClearBtn');
+  const posterHintEl = document.getElementById('posterHint');
+
+  function renderPosterField(work) {
+    const poster = posterOf(work);
+    renderPosterSlot(posterSlotEl, poster, '포스터');
+    if (posterClearBtn) posterClearBtn.hidden = !poster;
+    if (posterPickBtn) posterPickBtn.textContent = poster ? '포스터 바꾸기' : '포스터 넣기';
+  }
+
+  posterInputEl.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (posterHintEl) posterHintEl.classList.remove('show');
+    readPosterFile(file, (dataUrl) => {
+      if (!dataUrl) {
+        if (posterHintEl) posterHintEl.classList.add('show');
+        return;
+      }
+      patchWork({ poster: dataUrl });
+      renderPosterField(getWork(currentWorkId));
+    });
+  });
+
+  posterClearBtn.onclick = () => {
+    patchWork({ poster: '' });
+    renderPosterField(getWork(currentWorkId));
+  };
+
+  // ---- 목록 썸네일: 포스터가 있으면 사진, 없으면 빈 책 플레이스홀더 ----
+  function workPosterThumb(w, className) {
+    const poster = posterOf(w);
+    if (poster) {
+      const im = document.createElement('img');
+      im.className = className;
+      im.src = poster;
+      im.alt = '';
+      im.draggable = false;
+      return im;
+    }
+    const ph = document.createElement('div');
+    ph.className = className + ' ph';
+    ph.setAttribute('aria-hidden', 'true');
+    return ph;
+  }
+
   // 같은 두 인물 사이에 관계가 여러 개면 라벨을 28px씩 아래로 쌓고,
   // 각 선은 자기 라벨 자리를 지나는 곡선으로 벌려서 선·라벨이 서로 겹치지 않게 한다.
   const REL_LABEL_GAP = 28;
@@ -2002,13 +2211,17 @@
         let x2 = b.x - (dx / dist) * gap;
         let y2 = b.y - (dy / dist) * gap;
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        const labelX = mx;
-        const labelY = group.length > 1 ? my + idx * REL_LABEL_GAP : my;
+        // 라벨을 손으로 옮겼으면 그 오프셋(r.dx, r.dy)만큼만 옮겨 그린다. 선·화살표는 그대로.
+        const offX = Number(r.dx) || 0, offY = Number(r.dy) || 0;
+        const baseLabelX = mx;
+        const baseLabelY = group.length > 1 ? my + idx * REL_LABEL_GAP : my;
+        const labelX = baseLabelX + offX;
+        const labelY = baseLabelY + offY;
         let cx = null, cy = null;
         if (group.length > 1 && idx > 0) {
-          // 라벨 중심을 지나는 2차 베지에 곡선: 제어점 = 2*라벨점 - 중점
-          cx = 2 * labelX - mx;
-          cy = 2 * labelY - my;
+          // 라벨 중심을 지나는 2차 베지에 곡선: 제어점 = 2*라벨점 - 중점 (옮기기 전 자리 기준)
+          cx = 2 * baseLabelX - mx;
+          cy = 2 * baseLabelY - my;
         }
         // 한쪽(→)이면 끝점을 도착 카드 테두리 밖까지 당겨 화살표가 카드에 가리지 않게 한다.
         let endAngle = (cx == null) ? Math.atan2(y2 - y1, x2 - x1) : Math.atan2(y2 - cy, x2 - cx);
@@ -2123,8 +2336,87 @@
       pill.style.top = L.labelY + 'px';
       pill.style.borderColor = col;
       pill.textContent = r.label || '관계';
-      pill.onclick = (ev) => { ev.stopPropagation(); openRelSheet(r.id); };
+      attachLabelDrag(pill, r, L);
       labelsLayer.appendChild(pill);
+    });
+  }
+
+  // ---- 관계 라벨(관계 이름) 끌어 옮기기 ----
+  // 4px 넘게 끌면 라벨이 그 자리로 이동하고, 그 이동량을 r.dx·r.dy(기본 자리 기준 상대 오프셋)로
+  // 저장한다. 상대 오프셋이라 나중에 인물 카드를 옮겨도 라벨이 카드들과 함께 따라간다.
+  const LABEL_DRAG_SLOP = 4;
+
+  function cancelLabelDrag() {
+    if (!labelDrag) return;
+    labelDrag = null;
+    renderBoard(); // 저장된 오프셋 위치로 되돌린다
+  }
+
+  function attachLabelDrag(pill, r, L) {
+    pill.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (activePointers.size > 1 || Date.now() < suppressTapUntil) return;
+      labelDrag = {
+        pointerId: e.pointerId,
+        relId: r.id,
+        pill,
+        sx: e.clientX,
+        sy: e.clientY,
+        baseX: L.labelX,
+        baseY: L.labelY,
+        ox: Number(r.dx) || 0,
+        oy: Number(r.dy) || 0,
+        nx: Number(r.dx) || 0,
+        ny: Number(r.dy) || 0,
+        moved: false
+      };
+      try { pill.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    pill.addEventListener('pointermove', (e) => {
+      if (!labelDrag || labelDrag.pointerId !== e.pointerId) return;
+      const rawX = e.clientX - labelDrag.sx;
+      const rawY = e.clientY - labelDrag.sy;
+      if (!labelDrag.moved && Math.hypot(rawX, rawY) <= LABEL_DRAG_SLOP) return;
+      if (!labelDrag.moved) {
+        labelDrag.moved = true;
+        pill.classList.add('dragging');
+        suppressClickUntil = Date.now() + 300;
+      }
+      // 화면에서 움직인 거리를 보드 좌표로 환산해 라벨만 미리 움직여 보여 준다
+      labelDrag.nx = labelDrag.ox + rawX / view.scale;
+      labelDrag.ny = labelDrag.oy + rawY / view.scale;
+      pill.style.left = (labelDrag.baseX + rawX / view.scale) + 'px';
+      pill.style.top = (labelDrag.baseY + rawY / view.scale) + 'px';
+    });
+
+    pill.addEventListener('pointerup', (e) => {
+      if (!labelDrag || labelDrag.pointerId !== e.pointerId) return;
+      const state = labelDrag;
+      labelDrag = null;
+      state.pill.classList.remove('dragging');
+      if (!state.moved) {
+        // 짧은 탭은 지금처럼 관계 편집 시트를 연다
+        if (Date.now() >= suppressTapUntil) openRelSheet(state.relId);
+        return;
+      }
+      const before = snapshotState();
+      const list = getRels(currentWorkId);
+      const item = list.find(x => x.id === state.relId);
+      if (item) {
+        item.dx = Math.round(state.nx);
+        item.dy = Math.round(state.ny);
+        if (!statesEqual(before.rels, list)) pushUndo(before);
+        saveRels(currentWorkId, list);
+      }
+      renderBoard();
+    });
+
+    pill.addEventListener('pointercancel', (e) => {
+      if (labelDrag && labelDrag.pointerId === e.pointerId) {
+        labelDrag = null;
+        renderBoard();
+      }
     });
   }
 
@@ -3013,16 +3305,23 @@
     if (id === currentWorkId) tr.classList.add('active-row');
 
     const tdTitle = cell('td', 'col-title');
+    const wtMain = document.createElement('div');
+    wtMain.className = 'wt-main';
+    wtMain.appendChild(workPosterThumb(w, 'wt-poster'));
+    const wtText = document.createElement('div');
+    wtText.className = 'wt-text';
     const titleEl = document.createElement('div');
     titleEl.className = 'wt-title';
     titleEl.textContent = w.title || '제목 없음';
-    tdTitle.appendChild(titleEl);
+    wtText.appendChild(titleEl);
     if (m.names.length) {
       const sub = document.createElement('div');
       sub.className = 'wt-sub';
       sub.textContent = '인물 이름 일치: ' + m.names.join(' · ');
-      tdTitle.appendChild(sub);
+      wtText.appendChild(sub);
     }
+    wtMain.appendChild(wtText);
+    tdTitle.appendChild(wtMain);
     tr.appendChild(tdTitle);
 
     const tdGenre = cell('td');
@@ -3121,6 +3420,7 @@
     go.className = 'wl-go';
     go.textContent = '›';
 
+    card.appendChild(workPosterThumb(w, 'wl-poster'));
     card.appendChild(body);
     card.appendChild(go);
     card.onclick = () => gotoWork(id);
@@ -3257,10 +3557,47 @@
     return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
   }
 
+  // 새 작품 시트의 포스터
+  const newPosterSlotEl = document.getElementById('newPosterSlot');
+  const newPosterInputEl = document.getElementById('newPosterInput');
+  const newPosterPickBtn = document.getElementById('newPosterPickBtn');
+  const newPosterClearBtn = document.getElementById('newPosterClearBtn');
+  const newPosterHintEl = document.getElementById('newPosterHint');
+  let newPoster = '';
+
+  function renderNewPoster() {
+    renderPosterSlot(newPosterSlotEl, newPoster, '포스터');
+    if (newPosterClearBtn) newPosterClearBtn.hidden = !newPoster;
+    if (newPosterPickBtn) newPosterPickBtn.textContent = newPoster ? '포스터 바꾸기' : '포스터 넣기';
+  }
+
+  newPosterInputEl.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (newPosterHintEl) newPosterHintEl.classList.remove('show');
+    readPosterFile(file, (dataUrl) => {
+      if (!dataUrl) {
+        if (newPosterHintEl) newPosterHintEl.classList.add('show');
+        return;
+      }
+      newPoster = dataUrl;
+      renderNewPoster();
+    });
+  });
+
+  newPosterClearBtn.onclick = () => {
+    newPoster = '';
+    renderNewPoster();
+  };
+
   document.getElementById('newWorkBtn').onclick = () => {
     newGenre = '';
+    newPoster = '';
     newWorkTitleInput.value = '';
     newUniverseInput.value = '';
+    if (newPosterHintEl) newPosterHintEl.classList.remove('show');
+    renderNewPoster();
     renderChips(newGenreChipsEl, genreChoices(''), '', setNewGenre);
     renderUniverseChips(newUniverseChipsEl, '', null, setNewUniverse);
     newWorkBackdrop.classList.add('show');
@@ -3273,10 +3610,11 @@
     const idx = getWorksIndex();
     idx.unshift(newId);
     saveWorksIndex(idx);
-    saveWork({ id: newId, title, date: todayLocal(), rating: 0, review: '', analysis: '', genre: newGenre, universe });
+    saveWork({ id: newId, title, date: todayLocal(), rating: 0, review: '', analysis: '', genre: newGenre, universe, poster: newPoster });
     saveChars(newId, []);
     saveRels(newId, []);
     currentWorkId = newId;
+    newPoster = '';
     sessionStorage.setItem('current_work_id', newId);
     view = { x: 0, y: 0, scale: 1 };
     applyTransform();
