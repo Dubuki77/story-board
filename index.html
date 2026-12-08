@@ -379,6 +379,22 @@
     font-size: 12px; line-height: 1; cursor: pointer;
   }
   .list-new-btn { flex-shrink: 0; white-space: nowrap; }
+  .list-side { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+  .backup-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 999px; padding: 6px 10px; font-family: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .backup-btn:active { background: var(--accent-soft); }
+  .backup-info {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .backup-info-title { font-size: 14px; font-weight: 700; word-break: break-all; }
+  .backup-info-sub { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  #backupBackdrop { z-index: 47; }
+  #backupOverwriteBtn.confirming { background: var(--danger); color: #fff; }
   .list-toolbar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; flex-wrap: wrap;
@@ -938,7 +954,12 @@
             <button type="button" data-view="genre">장르별</button>
             <button type="button" data-view="universe">세계관별</button>
           </div>
+          <div class="list-side">
           <span class="list-count" id="listCount"></span>
+          <button type="button" class="backup-btn" id="backupExportBtn" title="모든 작품을 JSON 파일로 저장">💾 백업</button>
+          <label class="backup-btn" id="backupImportBtn" for="backupFileInput" title="JSON 백업 파일 불러오기" role="button" tabindex="0">📂 복원</label>
+          <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none">
+          </div>
         </div>
         <div id="workListContainer"></div>
         <p class="list-hint">장르·세계관은 감상·분석 탭에서 언제든 바꿀 수 있어. 행을 누르면 그 작품의 관계도로 가.</p>
@@ -1052,6 +1073,33 @@
     <div class="sheet-actions">
       <span></span>
       <button type="button" class="btn-primary" id="createWorkBtn">만들기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Backup Restore Sheet -->
+<div class="backdrop" id="backupBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">📂 백업 불러오기</span>
+      <button type="button" class="close-x" id="closeBackupSheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="backup-info" id="backupInfo">
+      <div class="backup-info-title" id="backupInfoTitle"></div>
+      <div class="backup-info-sub" id="backupInfoSub"></div>
+    </div>
+    <div class="auth-msg" id="backupMsg" role="alert" aria-live="assertive"></div>
+    <p class="auth-note" id="backupHint"></p>
+    <div class="sheet-actions" id="backupActions">
+      <button type="button" class="btn-danger" id="backupCancelBtn">취소</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-sm" id="backupMergeBtn">합치기</button>
+        <button type="button" class="btn-primary" id="backupOverwriteBtn">덮어쓰기</button>
+      </div>
+    </div>
+    <div class="sheet-actions" id="backupDoneRow" style="display:none;">
+      <span></span>
+      <button type="button" class="btn-primary" id="backupDoneBtn">닫기</button>
     </div>
   </div>
 </div>
@@ -3634,6 +3682,13 @@
     return body;
   }
 
+  function isPermissionError(err) {
+    var body = (err && err.body) || {};
+    var code = String(body.code || body.error_code || '');
+    var msg = String(body.message || body.msg || '');
+    return code === '42501' || /permission denied/i.test(msg) || /row-level security/i.test(msg);
+  }
+
   function koreanError(err) {
     if (!err) return '알 수 없는 문제가 생겼어.';
     if (err.kind === 'network') {
@@ -3649,8 +3704,8 @@
     if (code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) return '아직 이메일 인증이 안 됐어. 메일함의 인증 링크를 먼저 눌러 줘.';
     if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || err.status === 429) return '시도가 너무 잦았어. 1분쯤 뒤에 다시 해 줘.';
     if (code === 'PGRST205' || /could not find the table/i.test(msg)) return '클라우드 저장소가 아직 준비되지 않았어(Supabase에 user_storyboards 테이블이 없어).';
+    if (isPermissionError(err)) return '클라우드 저장소에 접근할 권한이 없어. Supabase에서 이 테이블의 권한(RLS 정책)을 열어 줘.';
     if (err.status === 401) return '로그인이 만료됐어. 로그아웃하고 다시 로그인해 줘.';
-    if (err.status === 403 || code === '42501' || /row-level security|permission denied/i.test(msg)) return '클라우드 저장소에 접근할 권한이 없어.';
     if (err.status >= 500) return '서버에 잠깐 문제가 생겼어. 조금 뒤에 다시 해 봐.';
     var short = msg.length > 90 ? msg.slice(0, 90) + '…' : msg;
     return '문제가 생겼어' + (short ? ': ' + short : '') + ' (HTTP ' + (err.status || '?') + ')';
@@ -3691,8 +3746,9 @@
     try {
       return await task(s);
     } catch (err) {
-      if (err.status !== 401) throw err;
-      var fresh = await refreshSession();   // 만료된 토큰은 한 번만 갱신해서 다시 시도한다.
+      // 만료된 토큰(401)만 한 번 갱신해 다시 시도한다. 권한 오류는 토큰 문제가 아니다.
+      if (err.status !== 401 || isPermissionError(err)) throw err;
+      var fresh = await refreshSession();
       return await task(fresh);
     }
   }
@@ -4098,6 +4154,243 @@
       await syncNow({ quiet: true });
     })();
   }
+
+  // ---- 💾 백업 저장·복원 (JSON) ----
+  var backupPending = null;         // { works, charCount, exportedAt }
+  var backupOverwriteArmed = false;
+
+  function backupEl(id) { return document.getElementById(id); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function collectBackupPayload() {
+    var data = collectLocalData();
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      worksIndex: data.worksIndex,
+      worksById: data.worksById,
+      charsById: data.charsById,
+      relsById: data.relsById
+    };
+  }
+
+  function exportBackup() {
+    try {
+      var payload = collectBackupPayload();
+      var json = JSON.stringify(payload, null, 2);
+      var url = 'data:application/json;charset=utf-8,' + encodeURIComponent(json);
+      downloadDataUrl(url, 'story-board-backup-' + todayLocal() + '.json');
+      showBoardNotice('백업 파일을 만들었어. 받은 파일은 잘 보관해 줘.');
+    } catch (err) {
+      showBoardNotice('백업 파일을 만들지 못했어. 잠시 뒤 다시 해 봐.');
+    }
+  }
+
+  // 불러온 파일이 백업 형식인지 확인한다.
+  function parseBackupText(text) {
+    var obj;
+    try { obj = JSON.parse(String(text || '')); } catch (e) {
+      return { ok: false, error: 'JSON 파일이 아니야. story-board-backup-….json 파일을 골라 줘.' };
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+      return { ok: false, error: '백업 파일 형식이 아니야.' };
+    }
+    if (obj.version !== undefined && Number(obj.version) > 1) {
+      return { ok: false, error: '더 새로운 형식의 백업이야. 이 화면에서는 열 수 없어.' };
+    }
+    if (!Array.isArray(obj.worksIndex) || !obj.worksById || typeof obj.worksById !== 'object') {
+      return { ok: false, error: '백업 파일에 작품 목록이 없어. 백업 저장으로 만든 파일인지 확인해 줘.' };
+    }
+    var works = [];
+    obj.worksIndex.forEach(function (id) {
+      var w = obj.worksById[id];
+      if (typeof id !== 'string' || !w || typeof w !== 'object') return;
+      if (!w.id) w.id = id;
+      works.push({
+        id: id,
+        work: w,
+        chars: Array.isArray(obj.charsById && obj.charsById[id]) ? obj.charsById[id] : [],
+        rels: Array.isArray(obj.relsById && obj.relsById[id]) ? obj.relsById[id] : []
+      });
+    });
+    if (!works.length) return { ok: false, error: '백업에 작품이 하나도 없어.' };
+    var charCount = 0;
+    works.forEach(function (w) { charCount += w.chars.length; });
+    return {
+      ok: true,
+      works: works,
+      charCount: charCount,
+      exportedAt: typeof obj.exportedAt === 'string' ? obj.exportedAt : ''
+    };
+  }
+
+  // mode: 'merge' (지금 기록 유지 + 백업에만 있는 작품 추가) | 'overwrite' (백업으로 교체)
+  function applyBackup(parsed, mode) {
+    var result = { added: 0, kept: 0, replaced: 0 };
+    if (!parsed || !parsed.ok) return result;
+
+    if (mode === 'overwrite') {
+      var oldIds = getWorksIndex();
+      var newIds = parsed.works.map(function (w) { return w.id; });
+      oldIds.forEach(function (id) {
+        if (newIds.indexOf(id) !== -1) return;
+        try {
+          localStorage.removeItem('work_' + id);
+          localStorage.removeItem('chars_' + id);
+          localStorage.removeItem('rels_' + id);
+        } catch (e) { /* 저장소를 못 지워도 아래 목록에는 없어진다 */ }
+        clearHistoryFor(id);
+      });
+      parsed.works.forEach(function (w) {
+        saveWork(w.work);
+        saveChars(w.id, w.chars);
+        saveRels(w.id, w.rels);
+      });
+      saveWorksIndex(newIds);
+      result.replaced = parsed.works.length;
+    } else {
+      var idx = getWorksIndex();
+      parsed.works.forEach(function (w) {
+        if (idx.indexOf(w.id) !== -1 || getWork(w.id)) { result.kept++; return; }
+        saveWork(w.work);
+        saveChars(w.id, w.chars);
+        saveRels(w.id, w.rels);
+        idx.push(w.id);
+        result.added++;
+      });
+      saveWorksIndex(idx);
+    }
+
+    var index = getWorksIndex();
+    if (!getWork(currentWorkId) || index.indexOf(currentWorkId) === -1) {
+      currentWorkId = index[0] || '';
+      if (currentWorkId) sessionStorage.setItem('current_work_id', currentWorkId);
+    }
+    view = { x: 0, y: 0, scale: 1 };
+    applyTransform();
+    renderAll();
+    if (activeTab === 'list') renderWorkList();
+    return result;
+  }
+
+  function backupSummaryText(p) {
+    var parts = ['작품 ' + p.works.length + '개', '인물 ' + p.charCount + '명'];
+    var when = '';
+    if (p.exportedAt) {
+      var d = new Date(p.exportedAt);
+      if (!isNaN(d.getTime())) when = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+    return (when ? when + '에 저장한 백업' : '백업 파일') + ' · ' + parts.join(' · ');
+  }
+
+  function openBackupSheetFromText(text) {
+    var parsed = parseBackupText(text);
+    backupOverwriteArmed = false;
+    var infoTitle = backupEl('backupInfoTitle');
+    var infoSub = backupEl('backupInfoSub');
+    var msg = backupEl('backupMsg');
+    var hint = backupEl('backupHint');
+    var actions = backupEl('backupActions');
+    var doneRow = backupEl('backupDoneRow');
+    var ow = backupEl('backupOverwriteBtn');
+    if (ow) { ow.classList.remove('confirming'); ow.textContent = '덮어쓰기'; }
+
+    if (parsed.ok) {
+      backupPending = parsed;
+      if (infoTitle) infoTitle.textContent = '백업을 찾았어';
+      if (infoSub) infoSub.textContent = backupSummaryText(parsed);
+      if (hint) hint.textContent = '「합치기」는 지금 기록을 그대로 두고 백업에만 있는 작품을 더해. 「덮어쓰기」는 지금 기록을 백업으로 바꿔.';
+      if (msg) { msg.className = 'auth-msg'; msg.textContent = ''; }
+      if (actions) actions.style.display = 'flex';
+      if (doneRow) doneRow.style.display = 'none';
+    } else {
+      backupPending = null;
+      if (infoTitle) infoTitle.textContent = '백업을 읽지 못했어';
+      if (infoSub) infoSub.textContent = '';
+      if (hint) hint.textContent = '';
+      if (msg) { msg.className = 'auth-msg show error'; msg.textContent = parsed.error; }
+      if (actions) actions.style.display = 'none';
+      if (doneRow) doneRow.style.display = 'flex';
+    }
+    var backdrop = backupEl('backupBackdrop');
+    if (backdrop) backdrop.classList.add('show');
+  }
+
+  function closeBackupSheet() {
+    backupOverwriteArmed = false;
+    backupPending = null;
+    var ow = backupEl('backupOverwriteBtn');
+    if (ow) { ow.classList.remove('confirming'); ow.textContent = '덮어쓰기'; }
+    var backdrop = backupEl('backupBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+  }
+
+  function readBackupFile(file) {
+    try {
+      if (typeof FileReader === 'function') {
+        var reader = new FileReader();
+        reader.onload = function () { openBackupSheetFromText(String(reader.result || '')); };
+        reader.onerror = function () { showBoardNotice('파일을 읽지 못했어. 다른 파일로 해 봐.'); };
+        reader.readAsText(file);
+        return;
+      }
+      if (file && typeof file.text === 'function') {
+        file.text().then(openBackupSheetFromText).catch(function () {
+          showBoardNotice('파일을 읽지 못했어. 다른 파일로 해 봐.');
+        });
+        return;
+      }
+      showBoardNotice('이 브라우저에서는 파일을 읽지 못했어.');
+    } catch (err) {
+      showBoardNotice('파일을 읽지 못했어. 다른 파일로 해 봐.');
+    }
+  }
+
+  function doBackupMerge() {
+    if (!backupPending) return;
+    var r = applyBackup(backupPending, 'merge');
+    closeBackupSheet();
+    showBoardNotice(r.added > 0
+      ? '백업에서 작품 ' + r.added + '개를 더했어.' + (r.kept ? ' 이미 있던 작품 ' + r.kept + '개는 그대로 뒀어.' : '')
+      : '새로 더할 작품이 없어. 이미 다 있는 백업이야.');
+  }
+
+  function doBackupOverwrite() {
+    if (!backupPending) return;
+    var btn = backupEl('backupOverwriteBtn');
+    if (!backupOverwriteArmed) {
+      backupOverwriteArmed = true;
+      if (btn) { btn.classList.add('confirming'); btn.textContent = '정말 덮어쓸까요?'; }
+      return;
+    }
+    var r = applyBackup(backupPending, 'overwrite');
+    closeBackupSheet();
+    showBoardNotice('백업으로 덮어썼어. 작품 ' + r.replaced + '개를 불러왔어.');
+  }
+
+  (function wireBackupUi() {
+    var exportBtn = backupEl('backupExportBtn');
+    if (exportBtn) exportBtn.onclick = exportBackup;
+    var fileInput = backupEl('backupFileInput');
+    if (fileInput) fileInput.onchange = function () {
+      var file = fileInput.files && fileInput.files[0];
+      try { fileInput.value = ''; } catch (e) { /* 다시 같은 파일을 골라도 되게 */ }
+      if (!file) return;
+      readBackupFile(file);
+    };
+    var closeBtn = backupEl('closeBackupSheet');
+    if (closeBtn) closeBtn.onclick = closeBackupSheet;
+    var cancelBtn = backupEl('backupCancelBtn');
+    if (cancelBtn) cancelBtn.onclick = closeBackupSheet;
+    var doneBtn = backupEl('backupDoneBtn');
+    if (doneBtn) doneBtn.onclick = closeBackupSheet;
+    var mergeBtn = backupEl('backupMergeBtn');
+    if (mergeBtn) mergeBtn.onclick = doBackupMerge;
+    var owBtn = backupEl('backupOverwriteBtn');
+    if (owBtn) owBtn.onclick = doBackupOverwrite;
+    var backdrop = backupEl('backupBackdrop');
+    if (backdrop) backdrop.onclick = function (e) { if (e.target === backdrop) closeBackupSheet(); };
+  })();
 
   // 처음 화면: PC에서는 옆면 패널을 펼친 상태로 시작한다.
   setPanel(appEl.getAttribute('data-panel') !== 'closed');
