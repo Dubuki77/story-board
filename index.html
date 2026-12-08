@@ -2336,6 +2336,9 @@
       pill.style.top = L.labelY + 'px';
       pill.style.borderColor = col;
       pill.textContent = r.label || '관계';
+      pill.setAttribute('role', 'button');
+      pill.setAttribute('aria-label', (r.label || '관계') + ' 관계 편집 (끌어서 옮길 수 있어)');
+      pill.tabIndex = 0;
       attachLabelDrag(pill, r, L);
       labelsLayer.appendChild(pill);
     });
@@ -2416,6 +2419,13 @@
       if (labelDrag && labelDrag.pointerId === e.pointerId) {
         labelDrag = null;
         renderBoard();
+      }
+    });
+
+    pill.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openRelSheet(r.id);
       }
     });
   }
