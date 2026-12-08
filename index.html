@@ -109,6 +109,8 @@
     #tabNotes { display: none; }
     .only-pc { display: inline; }
     .pill-btn { display: inline-flex; }
+    /* 작품 목록 화면에서는 옆면 패널이 없으니 패널 버튼도 숨긴다 */
+    .app[data-tab="list"] #panelToggleBtn { display: none; }
   }
 
   /* Main area */
