@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>작품 기록 &amp; 인물 관계도</title>
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --surface: #FFFFFF;
+    --surface-2: #F2ECE1;
+    --dot: #DFD7C8;
+    --text: #1E1D1A;
+    --muted: #767066;
+    --border: #E6DFD3;
+    --accent: #5B4B8A;
+    --accent-soft: #EFEBF8;
+    --danger: #C84B55;
+    --shadow: 0 4px 16px rgba(30, 29, 26, 0.08);
+    --shadow-lg: 0 12px 32px rgba(30, 29, 26, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151519;
+      --surface: #1F1F26;
+      --surface-2: #282832;
+      --dot: #2E2E3A;
+      --text: #F2EFE9;
+      --muted: #9B968C;
+      --border: #32323E;
+      --accent: #A594E0;
+      --accent-soft: #2C2740;
+      --danger: #E06C75;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex; flex-direction: column;
+    height: 100dvh; width: 100%;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Header */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 10px 14px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    z-index: 20; flex-shrink: 0;
+  }
+  .work-select-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 7px 13px; font-size: 14px; font-weight: 600;
+    font-family: 'Hahmlet', 'Pretendard', serif;
+    max-width: 54vw; cursor: pointer;
+  }
+  .work-select-btn span.title {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .seg {
+    display: flex; background: var(--surface-2);
+    border-radius: 999px; padding: 3px; border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; padding: 6px 12px;
+    border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .seg button.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  /* Main area */
+  main {
+    position: relative; flex: 1; min-height: 0; display: flex;
+  }
+
+  /* Board */
+  .board-wrap {
+    position: relative; flex: 1; min-width: 0; height: 100%;
+    overflow: hidden; touch-action: none;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1.3px, transparent 1.3px);
+    background-size: 22px 22px;
+  }
+  .canvas-stage {
+    position: absolute; inset: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  svg.links-layer {
+    position: absolute; top: 0; left: 0;
+    width: 4000px; height: 4000px;
+    overflow: visible; pointer-events: none;
+  }
+  .link-hit {
+    pointer-events: stroke; cursor: pointer;
+  }
+  .link-label-pill {
+    position: absolute; transform: translate(-50%, -50%);
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--border);
+    border-radius: 999px; padding: 3px 10px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    cursor: pointer; user-select: none; z-index: 4;
+  }
+
+  /* Ultra-simple character card */
+  .char-card {
+    position: absolute;
+    width: 112px;
+    transform: translate(-50%, -50%);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 8px 9px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 6px;
+    box-shadow: var(--shadow);
+    cursor: grab; user-select: none; touch-action: none;
+    z-index: 5;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .char-card:active { cursor: grabbing; }
+  .char-card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
+  }
+  .char-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--surface-2); color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; font-weight: 700; overflow: hidden;
+    border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .char-avatar img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .char-name {
+    font-size: 13px; font-weight: 700; line-height: 1.25;
+    width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .char-note {
+    font-size: 11px; color: var(--muted); line-height: 1.25;
+    width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .char-altnames {
+    font-size: 10.5px; color: var(--muted); line-height: 1.28;
+    width: 100%; overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+    margin-top: -2px;
+  }
+
+  /* Connect mode banner */
+  .connect-banner {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff;
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; white-space: nowrap;
+    box-shadow: var(--shadow); z-index: 15; display: none;
+  }
+  .connect-banner.show { display: block; }
+
+  /* Floating controls */
+  .zoom-controls {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; flex-direction: column; gap: 4px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 4px; box-shadow: var(--shadow); z-index: 12;
+  }
+  .zoom-controls button {
+    width: 30px; height: 30px; border: none; background: transparent;
+    color: var(--text); font-size: 16px; font-weight: 600;
+    border-radius: 8px; cursor: pointer;
+  }
+  .zoom-controls button:active { background: var(--surface-2); }
+
+  .board-toolbar {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+    max-width: calc(100% - 20px);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 6px; box-shadow: var(--shadow-lg);
+    z-index: 15;
+  }
+  .tool-btn {
+    border: none; background: var(--surface-2); color: var(--text);
+    font-size: 12.5px; font-weight: 600; padding: 8px 12px;
+    border-radius: 999px; cursor: pointer; font-family: inherit;
+    white-space: nowrap;
+  }
+  .tool-btn:disabled { opacity: 0.55; }
+  .tool-btn.primary {
+    background: var(--accent); color: #fff;
+  }
+  .tool-btn.active {
+    background: var(--accent); color: #fff;
+  }
+
+  /* Notes / Review panel */
+  .notes-panel {
+    flex: 1; min-width: 0; height: 100%; overflow-y: auto;
+    padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+    display: none; background: var(--bg);
+  }
+  .notes-panel.show { display: block; }
+  .notes-inner { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+  .field-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
+    min-width: 0; overflow: hidden;
+  }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  input[type="text"], input[type="date"], textarea {
+    width: 100%; max-width: 100%; min-width: 0;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text);
+    padding: 10px 12px; font-size: 16px; font-family: inherit;
+    outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.55; }
+
+  /* iOS Safari에서 date 칸이 카드·화면 밖으로 튀어나가지 않게 */
+  .date-wrap {
+    display: flex; width: 100%; max-width: 100%; min-width: 0;
+    overflow: hidden;
+  }
+  .date-wrap > input[type="date"] { flex: 1 1 0%; }
+  input[type="date"] {
+    display: block; width: 100%; max-width: 100%; min-width: 0;
+    box-sizing: border-box; -webkit-min-logical-width: 0;
+    text-align: left; line-height: 1.3; overflow: hidden;
+  }
+  input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: left; }
+  input[type="date"]::-webkit-datetime-edit { min-width: 0; }
+
+  /* 좁은 화면에서는 한 줄로 세로 배치: 두 칸으로 나뉘어 date 칸이 넘칠 여지를 없앤다 */
+  .row-2 {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: 10px; min-width: 0;
+  }
+  .row-2 > * { min-width: 0; }
+  /* 칸이 실제로 넓을 때만 2열 (넓은 화면에서는 감상 패널이 360px 고정이라 1열 유지) */
+  @media (min-width: 560px) and (max-width: 819.98px) {
+    .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .stars { display: flex; gap: 4px; align-items: center; padding: 4px 0; flex-wrap: wrap; min-width: 0; }
+  .star-btn {
+    border: none; background: transparent; font-size: 22px;
+    cursor: pointer; padding: 2px 1px; line-height: 1; color: var(--border);
+  }
+  .star-btn.on { color: #E2A93B; }
+
+  @media (min-width: 820px) {
+    .seg { display: none; }
+    .board-wrap { display: block !important; }
+    .notes-panel {
+      display: block !important; flex: 0 0 360px;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  /* Bottom sheet / Modal */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.38);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 40;
+  }
+  .backdrop.show { display: flex; }
+  .sheet {
+    width: 100%; max-width: 480px;
+    background: var(--surface); border-top-left-radius: 22px; border-top-right-radius: 22px;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg);
+    display: flex; flex-direction: column; gap: 14px;
+    max-height: 85dvh; overflow-y: auto;
+  }
+  @media (min-width: 600px) {
+    .backdrop { align-items: center; }
+    .sheet { border-radius: 22px; padding-bottom: 20px; }
+  }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; }
+  .close-x {
+    border: none; background: var(--surface-2); color: var(--text);
+    width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer;
+  }
+  .photo-row { display: flex; align-items: center; gap: 14px; }
+  .photo-preview-wrap {
+    position: relative; width: 64px; height: 64px; flex-shrink: 0;
+  }
+  .photo-preview {
+    width: 64px; height: 64px; border-radius: 50%; background: var(--surface-2);
+    border: 1px solid var(--border); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: var(--accent); flex-shrink: 0;
+    user-select: none; -webkit-user-select: none;
+  }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .photo-preview.zoomable { cursor: zoom-in; }
+  .photo-preview.zoomable:active { filter: brightness(0.88); }
+  .zoom-badge {
+    position: absolute; right: -3px; bottom: -3px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    border: 2px solid var(--surface);
+    display: none; align-items: center; justify-content: center;
+    font-size: 11px; line-height: 1; font-weight: 700;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    pointer-events: none;
+  }
+  .photo-preview-wrap.has-photo .zoom-badge { display: flex; }
+  .btn-sm {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-danger {
+    border: 1px solid transparent; background: transparent; color: var(--danger);
+    border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn-danger.confirming {
+    background: var(--danger); color: #fff;
+  }
+  .btn-primary {
+    border: none; background: var(--accent); color: #fff;
+    border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .sheet-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+
+  /* Several names on one character */
+  .names-list { display: flex; flex-direction: column; gap: 6px; }
+  .name-row { display: flex; align-items: center; gap: 6px; }
+  .name-row input { flex: 1; min-width: 0; }
+  .name-del {
+    flex-shrink: 0; width: 34px; height: 34px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--muted); font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .name-row:first-child .name-del { visibility: hidden; }
+  .add-name-btn { align-self: flex-start; margin-top: 7px; }
+  .char-detail { min-height: 104px; font-size: 13.5px; }
+  .photo-hint { font-size: 12px; color: var(--danger); line-height: 1.4; display: none; }
+  .photo-hint.show { display: block; }
+
+  /* Photo crop modal */
+  .crop-backdrop {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+    display: none; align-items: center; justify-content: center;
+    z-index: 60; padding: 16px;
+  }
+  .crop-backdrop.show { display: flex; }
+  .crop-sheet {
+    width: 100%; max-width: 380px; background: var(--surface);
+    border-radius: 22px; padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px;
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+  }
+  .crop-viewport {
+    position: relative; width: 100%; max-width: 300px; aspect-ratio: 1 / 1;
+    margin: 0 auto; border-radius: 14px; overflow: hidden;
+    background: #14131A; touch-action: none; cursor: grab;
+    user-select: none; -webkit-user-select: none;
+  }
+  .crop-viewport:active { cursor: grabbing; }
+  .crop-img {
+    position: absolute; left: 50%; top: 50%;
+    transform-origin: center center; will-change: transform;
+    pointer-events: none; -webkit-user-drag: none;
+  }
+  .crop-mask {
+    position: absolute; inset: 0; pointer-events: none;
+    background: rgba(10, 9, 14, 0.55);
+    -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, transparent 0 97.5%, #000 99%);
+    mask-image: radial-gradient(circle closest-side at 50% 50%, transparent 0 97.5%, #000 99%);
+  }
+  .crop-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.92); pointer-events: none;
+  }
+  .crop-zoom-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+  .crop-zoom-row span { flex-shrink: 0; }
+  .crop-zoom-row input[type="range"] {
+    flex: 1; min-width: 0; accent-color: var(--accent); height: 24px; margin: 0;
+  }
+  .crop-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .crop-actions .btn-sm { padding: 11px 18px; border-radius: 12px; }
+  .crop-actions .btn-primary { padding: 12px 20px; }
+
+  /* Photo lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(8, 7, 12, 0.93);
+    display: none; align-items: center; justify-content: center;
+    padding: calc(26px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom));
+  }
+  .lightbox.show { display: flex; }
+  .lightbox-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    width: auto; height: auto;
+    object-fit: contain; border-radius: 16px;
+    background: #14131A;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    animation: lightbox-pop 0.2s ease;
+  }
+  @keyframes lightbox-pop {
+    from { transform: scale(0.93); opacity: 0.35; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .lightbox-close {
+    position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.24); background: rgba(255,255,255,0.13);
+    color: #fff; font-size: 16px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .lightbox-close:active { background: rgba(255,255,255,0.24); }
+  .lightbox-caption {
+    position: absolute; left: 0; right: 0;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    padding: 0 30px; text-align: center;
+    color: rgba(255, 255, 255, 0.8);
+    font-family: 'Hahmlet', 'Pretendard', serif;
+    font-size: 13.5px; line-height: 1.5; letter-spacing: 0.01em;
+  }
+
+  .color-row { display: flex; gap: 8px; }
+  .color-dot {
+    width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .color-dot.active { border-color: var(--text); transform: scale(1.1); }
+
+  .work-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 13px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--bg); cursor: pointer;
+  }
+  .work-item.active { border-color: var(--accent); background: var(--accent-soft); }
+  .work-item-title { font-weight: 700; font-size: 14px; }
+  .work-item-meta { font-size: 12px; color: var(--muted); }
+
+  .empty-hint {
+    position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; color: var(--muted); font-size: 14px; pointer-events: none;
+    line-height: 1.6;
+  }
+
+  /* Board inline notice (이미지 저장 등) */
+  .board-notice {
+    position: absolute; left: 50%; bottom: 82px; transform: translate(-50%, 8px);
+    max-width: calc(100% - 32px);
+    background: var(--text); color: var(--bg);
+    font-size: 13px; font-weight: 600; line-height: 1.4;
+    padding: 10px 16px; border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 18; text-align: center;
+  }
+  .board-notice.show { opacity: 0.96; transform: translate(-50%, 0); }
+
+  /* 장르 · 세계관 chips */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+  .chip {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    font-size: 12.5px; font-weight: 600; padding: 7px 12px;
+    border-radius: 999px; cursor: pointer; font-family: inherit;
+    white-space: nowrap; line-height: 1.2;
+  }
+  .chip:active { background: var(--surface-2); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  .universe-input { margin-top: 2px; }
+  .char-quotes { min-height: 72px; font-size: 13.5px; }
+
+  /* 작품 목록 보기 전환 */
+  .view-seg {
+    display: flex; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px; gap: 2px;
+  }
+  .view-seg button {
+    flex: 1; border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; padding: 7px 10px;
+    border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .view-seg button.active {
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  #workListContainer { display: flex; flex-direction: column; gap: 14px; }
+  .work-group { display: flex; flex-direction: column; gap: 8px; }
+  .work-group-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 2px 4px 0; font-size: 12px; font-weight: 700; color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+  .work-group-head .count { font-size: 11px; font-weight: 600; opacity: 0.78; }
+  .work-group-items { display: flex; flex-direction: column; gap: 8px; }
+  .work-item-body { flex: 1; min-width: 0; }
+  .work-item-title, .work-item-meta, .work-item-sub {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .work-item-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .work-item-go { color: var(--muted); font-size: 16px; flex-shrink: 0; padding-left: 4px; }
+  #newWorkBackdrop { z-index: 45; }
+  .sheet-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: -4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="work-select-btn" id="workSwitchBtn" type="button">
+      <span class="title" id="headerWorkTitle">작품 선택</span>
+      <span>▾</span>
+    </button>
+    <div class="seg" role="tablist">
+      <button type="button" id="tabBoard" class="active">인물 관계도</button>
+      <button type="button" id="tabNotes">감상·분석</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="board-wrap" id="boardWrap">
+      <div class="connect-banner" id="connectBanner">첫 번째 인물을 눌러 줘</div>
+      <div class="zoom-controls">
+        <button type="button" id="zoomInBtn" aria-label="확대">+</button>
+        <button type="button" id="zoomOutBtn" aria-label="축소">−</button>
+        <button type="button" id="zoomResetBtn" aria-label="원래대로" style="font-size:12px;">1:1</button>
+      </div>
+      <div class="canvas-stage" id="canvasStage">
+        <svg class="links-layer" id="linksSvg">
+          <defs>
+            <marker id="arrow-5B4B8A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B4B8A"/>
+            </marker>
+            <marker id="arrow-D15B66" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#D15B66"/>
+            </marker>
+            <marker id="arrow-3E8970" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3E8970"/>
+            </marker>
+            <marker id="arrow-C88A2E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C88A2E"/>
+            </marker>
+            <marker id="arrow-767066" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#767066"/>
+            </marker>
+          </defs>
+        </svg>
+        <div id="labelsLayer"></div>
+        <div id="cardsLayer"></div>
+      </div>
+      <div class="empty-hint" id="emptyHint" style="display:none;">
+        아직 인물이 없어.<br>아래 <b>+ 인물</b>을 눌러 추가해 봐!
+      </div>
+      <div class="board-notice" id="boardNotice" role="status" aria-live="polite"></div>
+      <div class="board-toolbar">
+        <button type="button" class="tool-btn primary" id="addCharBtn">+ 인물</button>
+        <button type="button" class="tool-btn" id="connectModeBtn">🔗 관계 잇기</button>
+        <button type="button" class="tool-btn" id="saveImageBtn">🖼 이미지 저장</button>
+      </div>
+    </section>
+
+    <section class="notes-panel" id="notesPanel">
+      <div class="notes-inner">
+        <div class="field-card">
+          <span class="field-label">작품 제목</span>
+          <input type="text" id="workTitleInput" placeholder="작품 이름을 적어 줘">
+        </div>
+
+        <div class="field-card">
+          <span class="field-label">장르</span>
+          <div class="chip-row" id="genreChips"></div>
+          <span class="field-label" style="margin-top:8px;">세계관 (선택)</span>
+          <input type="text" id="universeInput" class="universe-input" placeholder="예: 마블, 해리 포터">
+          <div class="chip-row" id="universeChips"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field-card">
+            <span class="field-label">기록 날짜</span>
+            <div class="date-wrap"><input type="date" id="workDateInput"></div>
+          </div>
+          <div class="field-card">
+            <span class="field-label">별점</span>
+            <div class="stars" id="starsWrap"></div>
+          </div>
+        </div>
+
+        <div class="field-card">
+          <span class="field-label">감상 소감</span>
+          <textarea id="workReviewInput" placeholder="보고 느낀 점, 기억에 남는 장면"></textarea>
+        </div>
+
+        <div class="field-card">
+          <span class="field-label">자체 분석 · 메모</span>
+          <textarea id="workAnalysisInput" placeholder="관계 변화, 서사 포인트, 떠오른 생각"></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-danger" id="deleteWorkBtn">이 작품 삭제</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Character Edit Sheet -->
+<div class="backdrop" id="charBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="charSheetTitle">인물 편집</span>
+      <button type="button" class="close-x" id="closeCharSheet">✕</button>
+    </div>
+    <div class="photo-row">
+      <div class="photo-preview-wrap" id="photoPreviewWrap">
+        <div class="photo-preview" id="charPhotoPreview" aria-label="사진 크게 보기"></div>
+        <span class="zoom-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-6 6"/><path d="M4 20l6-6"/></svg>
+        </span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <label class="btn-sm" style="display:inline-block;">
+          사진 넣기
+          <input type="file" id="charPhotoInput" accept="image/*" style="display:none;">
+        </label>
+        <button type="button" class="btn-sm" id="clearPhotoBtn">사진 지우기</button>
+      </div>
+    </div>
+    <div class="photo-hint" id="photoHint">이 사진은 열 수 없어. 다른 사진으로 해 봐.</div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">이름</div>
+      <div class="names-list" id="charNamesList"></div>
+      <button type="button" class="btn-sm add-name-btn" id="addNameBtn">+ 이름 더 넣기</button>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">한 줄 설명</div>
+      <input type="text" id="charNoteInput" placeholder="짧은 한 줄 (없어도 돼)">
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">대사 (명대사)</div>
+      <textarea id="charQuotesInput" class="char-quotes" placeholder="기억에 남는 대사나 말투를 적어 둬"></textarea>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">자세한 설명 (세부사항)</div>
+      <textarea id="charDetailInput" class="char-detail" placeholder="작품 보면서 기억할 세부사항 — 성격, 과거, 관계의 디테일"></textarea>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-danger" id="deleteCharBtn">삭제</button>
+      <button type="button" class="btn-primary" id="saveCharBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Relation Edit Sheet -->
+<div class="backdrop" id="relBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="relSheetTitle">관계 설정</span>
+      <button type="button" class="close-x" id="closeRelSheet">✕</button>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">관계 이름</div>
+      <input type="text" id="relLabelInput" placeholder="예: 구원, 쌍방, 악연, 동료">
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">방향</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-sm" id="dirBothBtn">양방향 (—)</button>
+        <button type="button" class="btn-sm" id="dirOneBtn">한쪽 (→)</button>
+        <button type="button" class="btn-sm" id="dirFlipBtn">방향 뒤집기</button>
+      </div>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">선 색깔</div>
+      <div class="color-row" id="relColorRow"></div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-danger" id="deleteRelBtn">선 지우기</button>
+      <button type="button" class="btn-primary" id="saveRelBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Work Switcher Sheet -->
+<div class="backdrop" id="workBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">작품 목록</span>
+      <button type="button" class="close-x" id="closeWorkSheet">✕</button>
+    </div>
+    <div class="view-seg" id="workViewSeg" role="tablist" aria-label="작품 보기 방식">
+      <button type="button" data-view="all" class="active">전체</button>
+      <button type="button" data-view="genre">장르별</button>
+      <button type="button" data-view="universe">세계관별</button>
+    </div>
+    <div id="workListContainer"></div>
+    <div class="sheet-hint">장르·세계관은 감상·분석 탭에서 언제든 바꿀 수 있어.</div>
+    <button type="button" class="btn-primary" id="newWorkBtn">+ 새 작품 기록하기</button>
+  </div>
+</div>
+
+<!-- New Work Sheet -->
+<div class="backdrop" id="newWorkBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">새 작품 기록하기</span>
+      <button type="button" class="close-x" id="closeNewWorkSheet">✕</button>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">작품 제목</div>
+      <input type="text" id="newWorkTitleInput" placeholder="작품 이름을 적어 줘">
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">장르</div>
+      <div class="chip-row" id="newGenreChips"></div>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">세계관 (선택)</div>
+      <input type="text" id="newUniverseInput" placeholder="예: 마블, 해리 포터">
+      <div class="chip-row" id="newUniverseChips" style="margin-top:8px;"></div>
+    </div>
+    <div class="sheet-actions">
+      <span></span>
+      <button type="button" class="btn-primary" id="createWorkBtn">만들기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Photo Lightbox -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="사진 크게 보기 닫기">✕</button>
+  <img class="lightbox-img" id="lightboxImg" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<!-- Photo Crop Modal -->
+<div class="crop-backdrop" id="cropBackdrop">
+  <div class="crop-sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">사진 자르기</span>
+      <button type="button" class="close-x" id="cropCloseBtn">✕</button>
+    </div>
+    <div class="crop-viewport" id="cropViewport">
+      <img class="crop-img" id="cropImg" alt="">
+      <div class="crop-mask"></div>
+      <div class="crop-ring"></div>
+    </div>
+    <div class="crop-zoom-row">
+      <span>축소</span>
+      <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="사진 확대·축소">
+      <span>확대</span>
+    </div>
+    <div style="font-size:12px; color:var(--muted); text-align:center; margin-top:-4px;">사진을 끌어서 위치를 맞춰 줘</div>
+    <div class="crop-actions">
+      <button type="button" class="btn-sm" id="cropCancelBtn">취소</button>
+      <button type="button" class="btn-primary" id="cropApplyBtn">적용</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const COLORS = ['#5B4B8A', '#D15B66', '#3E8970', '#C88A2E', '#767066'];
+  const GENRES = ['드라마', '영화', '소설', '웹소설', '뮤지컬', '연극', '애니·만화', '기타'];
+  const NO_GENRE = '미분류';
+  const NO_UNIVERSE = '세계관 없음';
+
+  // 인물 사진은 data URL이라 바로 쓸 수 있게 미리 이미지로 만들어 둔다 (이미지 저장을 탭 안에서 바로 끝내기 위해)
+  const photoCache = {};
+  function warmPhoto(src) {
+    if (!src || photoCache[src]) return;
+    const img = new Image();
+    img.onerror = () => { photoCache[src] = null; };
+    img.src = src;
+    photoCache[src] = img;
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  // 한 인물의 이름들. 예전 데이터(name 문자열)와도 호환된다.
+  function namesOf(c) {
+    if (c && Array.isArray(c.names)) {
+      const arr = c.names.map(n => (typeof n === 'string' ? n.trim() : '')).filter(Boolean);
+      if (arr.length) return arr;
+    }
+    if (c && typeof c.name === 'string' && c.name.trim()) return [c.name.trim()];
+    return [];
+  }
+
+  // 예시 작품: 『홍길동전』(허균, 조선시대 고전소설 · 저작권 만료). 사진은 넣지 않고 이니셜 아바타로만 채운다.
+  const SAMPLE_WORK_ID = 'work_sample_1';
+  const LEGACY_SAMPLE_TITLE = '나의 해방일지';
+  const SAMPLE_MIGRATED_KEY = 'sample_migrated_honggildong';
+
+  function sampleData() {
+    const work = {
+      id: SAMPLE_WORK_ID,
+      title: '홍길동전',
+      genre: '소설',
+      universe: '',
+      date: '2026-12-08',
+      rating: 5,
+      review: '아버지를 아버지라 부르지 못한 서자가 끝내 자기 나라를 세워 왕이 되는 결말이 시원하면서도 서글프다.',
+      analysis: '신분의 벽을 법이 아니라 사람으로 넘은 이야기. 율도국은 “사람을 이름이 아니라 됨됨이로 보는 나라”라는 한 줄로 남는다.'
+    };
+    const chars = [
+      {
+        id: 'c1', name: '홍길동', names: ['홍길동', '길동', '율도국 왕'], note: '율도국의 왕이 된 서자',
+        quotes: '“아비를 아비라, 형을 형이라 부르지 못한다면 무엇 하러 이 세상에 났겠는가.” — 호부호형을 허하라',
+        detail: '홍 판서의 서자로 태어나 아버지와 형을 이름으로 부르지 못했다. 집을 나와 도술을 익혔고, 활빈당을 이끌어 탐관오리를 벌이고 백성을 도왔다. 마침내 율도국을 세워 왕이 되었다.',
+        photo: '', x: 188, y: 258
+      },
+      {
+        id: 'c2', name: '홍 판서', names: ['홍 판서'], note: '서자를 알아보지 못한 아버지',
+        quotes: '“내 아들이다. 다만 나라 법이 그 이름을 부르지 못하게 하는구나.”',
+        detail: '길동의 아버지. 아들을 미워한 사람이 아니라, 신분제라는 법 앞에서 아들을 아들로 인정하지 못하고 이름조차 부르지 못한 사람이다. 길동이 집을 떠난 뒤에도 그를 잊지 못했다.',
+        photo: '', x: 90, y: 105
+      },
+      {
+        id: 'c3', name: '춘섬', names: ['춘섬'], note: '길동을 걱정하는 생모',
+        quotes: '“이 못난 어미를 닮아 태어난 것이 이 아이의 죄란 말이냐.”',
+        detail: '홍 판서의 첩이자 길동의 어머니. 신분이 낮아 아들의 서러움을 누구보다 먼저 알았고, 길동이 집을 떠난 뒤에도 늘 무사하기만을 빌었다.',
+        photo: '', x: 265, y: 105
+      },
+      {
+        id: 'c4', name: '활빈당', names: ['활빈당'], note: '탐관오리를 벌한 의적단',
+        quotes: '“가난한 이를 살리는 것이 활빈(活貧)이다.”',
+        detail: '길동이 모은 의적 동료 무리. 탐관오리의 재물을 빼앗아 가난한 백성에게 나눠 주고, 남의 것을 도둑질한 자는 오히려 잡아 나라에 바쳤다.',
+        photo: '', x: 188, y: 425
+      }
+    ];
+    const rels = [
+      { id: 'r1', from: 'c2', to: 'c1', label: '부자 · 서자', dir: 'both', color: '#D15B66' },
+      { id: 'r2', from: 'c3', to: 'c1', label: '모자', dir: 'both', color: '#3E8970' },
+      { id: 'r3', from: 'c1', to: 'c4', label: '이끔 · 의적 동료', dir: 'one', color: '#C88A2E' },
+      { id: 'r4', from: 'c2', to: 'c3', label: '첩실', dir: 'both', color: '#767066' }
+    ];
+    return { work, chars, rels };
+  }
+
+  function saveSample(wId, data) {
+    localStorage.setItem('work_' + wId, JSON.stringify(data.work));
+    localStorage.setItem('chars_' + wId, JSON.stringify(data.chars));
+    localStorage.setItem('rels_' + wId, JSON.stringify(data.rels));
+  }
+
+  function initDefaultsIfEmpty() {
+    if (localStorage.getItem('works_index') !== null) return;
+    saveSample(SAMPLE_WORK_ID, sampleData());
+    localStorage.setItem('works_index', JSON.stringify([SAMPLE_WORK_ID]));
+    sessionStorage.setItem('current_work_id', SAMPLE_WORK_ID);
+  }
+
+  // 예전 예시(『나의 해방일지』)를 손대지 않고 그대로 두고 있는 경우에만 『홍길동전』 예시로 바꾼다.
+  // 제목을 직접 바꿨거나 다른 작품을 만들어 뒀다면 그 작품은 건드리지 않는다.
+  function migrateLegacySample() {
+    if (localStorage.getItem(SAMPLE_MIGRATED_KEY) === '1') return;
+    let index;
+    try { index = JSON.parse(localStorage.getItem('works_index') || '[]'); } catch { return; }
+    if (!Array.isArray(index) || index.indexOf(SAMPLE_WORK_ID) === -1) return;
+    let legacy;
+    try { legacy = JSON.parse(localStorage.getItem('work_' + SAMPLE_WORK_ID) || 'null'); } catch { return; }
+    if (!legacy || legacy.title !== LEGACY_SAMPLE_TITLE) return;
+    saveSample(SAMPLE_WORK_ID, sampleData());
+    localStorage.setItem(SAMPLE_MIGRATED_KEY, '1');
+  }
+
+  migrateLegacySample();
+
+  initDefaultsIfEmpty();
+
+  function getWorksIndex() {
+    try { return JSON.parse(localStorage.getItem('works_index') || '[]'); } catch { return []; }
+  }
+  function saveWorksIndex(arr) {
+    localStorage.setItem('works_index', JSON.stringify(arr));
+  }
+  function getWork(id) {
+    try { return JSON.parse(localStorage.getItem('work_' + id) || 'null'); } catch { return null; }
+  }
+  function saveWork(w) {
+    localStorage.setItem('work_' + w.id, JSON.stringify(w));
+  }
+  function getChars(wId) {
+    try { return JSON.parse(localStorage.getItem('chars_' + wId) || '[]'); } catch { return []; }
+  }
+  function saveChars(wId, list) {
+    localStorage.setItem('chars_' + wId, JSON.stringify(list));
+  }
+  function getRels(wId) {
+    try { return JSON.parse(localStorage.getItem('rels_' + wId) || '[]'); } catch { return []; }
+  }
+  function saveRels(wId, list) {
+    localStorage.setItem('rels_' + wId, JSON.stringify(list));
+  }
+
+  let currentWorkId = sessionStorage.getItem('current_work_id') || getWorksIndex()[0];
+  if (!currentWorkId || !getWork(currentWorkId)) {
+    currentWorkId = getWorksIndex()[0];
+  }
+
+  let view = { x: 0, y: 0, scale: 1 }; // 보드 시점: 이동(x, y)과 확대 배율(scale)
+  const MIN_SCALE = 0.35;
+  const MAX_SCALE = 2.2;
+  let connectMode = false;
+  let connectFromId = null;
+
+  const boardWrap = document.getElementById('boardWrap');
+  const canvasStage = document.getElementById('canvasStage');
+  const linksSvg = document.getElementById('linksSvg');
+  const labelsLayer = document.getElementById('labelsLayer');
+  const cardsLayer = document.getElementById('cardsLayer');
+  const emptyHint = document.getElementById('emptyHint');
+  const connectBanner = document.getElementById('connectBanner');
+  const connectModeBtn = document.getElementById('connectModeBtn');
+  const notesPanel = document.getElementById('notesPanel');
+  const tabBoard = document.getElementById('tabBoard');
+  const tabNotes = document.getElementById('tabNotes');
+
+  function applyTransform() {
+    canvasStage.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+  }
+
+  // Mobile tab switch
+  tabBoard.onclick = () => {
+    tabBoard.classList.add('active'); tabNotes.classList.remove('active');
+    boardWrap.style.display = 'block'; notesPanel.classList.remove('show');
+  };
+  tabNotes.onclick = () => {
+    tabNotes.classList.add('active'); tabBoard.classList.remove('active');
+    boardWrap.style.display = 'none'; notesPanel.classList.add('show');
+  };
+
+  // Zoom controls — 보드 가운데를 중심으로 확대·축소
+  function zoomAtPoint(localX, localY, targetScale) {
+    const s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, targetScale));
+    const bx = (localX - view.x) / view.scale;
+    const by = (localY - view.y) / view.scale;
+    view.scale = s;
+    view.x = localX - bx * s;
+    view.y = localY - by * s;
+    applyTransform();
+  }
+  function zoomAtCenter(factor) {
+    const rect = boardWrap.getBoundingClientRect();
+    zoomAtPoint(rect.width / 2, rect.height / 2, +(view.scale * factor).toFixed(3));
+  }
+  document.getElementById('zoomInBtn').onclick = () => zoomAtCenter(1.2);
+  document.getElementById('zoomOutBtn').onclick = () => zoomAtCenter(1 / 1.2);
+  document.getElementById('zoomResetBtn').onclick = () => {
+    view = { x: 0, y: 0, scale: 1 }; applyTransform();
+  };
+
+  // ---- 보드 이동 + 두 손가락 확대/축소 ----
+  const activePointers = new Map();   // pointerId -> { x, y }
+  let boardPan = null;                // 배경을 잡고 한 손가락으로 끌기
+  let pinchInfo = null;               // 두 손가락 핀치
+  let cardDrag = null;                // 카드 하나 끌기 (두 번째 손가락이 오면 취소)
+  let suppressTapUntil = 0;           // 핀치 직후 카드가 잘못 눌리지 않게
+  let suppressClickUntil = 0;         // 이동·확대 직후 관계선이 잘못 눌리지 않게
+
+  function pinchMetrics() {
+    const pts = Array.from(activePointers.values());
+    const a = pts[0], b = pts[1];
+    return {
+      dist: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+      cx: (a.x + b.x) / 2,
+      cy: (a.y + b.y) / 2
+    };
+  }
+
+  function startPinch() {
+    const m = pinchMetrics();
+    const rect = boardWrap.getBoundingClientRect();
+    const lx = m.cx - rect.left;
+    const ly = m.cy - rect.top;
+    pinchInfo = {
+      startDist: m.dist,
+      startScale: view.scale,
+      // 핀치 시작 중심점 아래의 보드 좌표: 손가락이 움직여도 이 점이 중심에 묶여 있게 한다
+      anchorX: (lx - view.x) / view.scale,
+      anchorY: (ly - view.y) / view.scale,
+      rect
+    };
+    // 손가락이 보드 밖으로 조금 나가도 핀치가 끊기지 않도록 보드에서 포인터를 잡는다
+    activePointers.forEach((_, id) => {
+      try { boardWrap.setPointerCapture(id); } catch (err) {}
+    });
+  }
+
+  function cancelCardDrag() {
+    if (!cardDrag) return;
+    cardDrag = null;
+    renderBoard(); // 저장된 좌표로 카드를 되돌린다
+  }
+
+  function isBoardBackground(target) {
+    if (!target || !boardWrap.contains(target)) return false;
+    // 카드·관계 라벨·툴바·줌 버튼 위에서는 배경 이동을 시작하지 않는다
+    return !(target.closest && target.closest('.char-card, .link-label-pill, .board-toolbar, .zoom-controls, .connect-banner, .board-notice, .empty-hint'));
+  }
+
+  boardWrap.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      if (isBoardBackground(e.target)) {
+        boardPan = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: view.x, oy: view.y, moved: false };
+        try { boardWrap.setPointerCapture(e.pointerId); } catch (err) {}
+      } else {
+        boardPan = null;
+      }
+    } else if (activePointers.size === 2) {
+      // 두 번째 손가락이 닿으면 단일 드래그를 즉시 멈추고 핀치로 전환
+      cancelCardDrag();
+      boardPan = null;
+      startPinch();
+      suppressTapUntil = Date.now() + 320;
+    }
+  }, true);
+
+  boardWrap.addEventListener('pointermove', (e) => {
+    const p = activePointers.get(e.pointerId);
+    if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+
+    if (pinchInfo && activePointers.size >= 2) {
+      const m = pinchMetrics();
+      const lx = m.cx - pinchInfo.rect.left;
+      const ly = m.cy - pinchInfo.rect.top;
+      let nextScale = pinchInfo.startScale * (m.dist / pinchInfo.startDist);
+      nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, nextScale));
+      view.scale = nextScale;
+      view.x = lx - pinchInfo.anchorX * nextScale;
+      view.y = ly - pinchInfo.anchorY * nextScale;
+      applyTransform();
+      suppressClickUntil = Date.now() + 300;
+      return;
+    }
+
+    if (boardPan && boardPan.id === e.pointerId) {
+      const dx = e.clientX - boardPan.sx;
+      const dy = e.clientY - boardPan.sy;
+      if (!boardPan.moved && Math.hypot(dx, dy) > 4) boardPan.moved = true;
+      if (boardPan.moved) {
+        view.x = boardPan.ox + dx;
+        view.y = boardPan.oy + dy;
+        applyTransform();
+        suppressClickUntil = Date.now() + 300;
+      }
+    }
+  }, true);
+
+  function endBoardPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (boardPan && boardPan.id === e.pointerId) boardPan = null;
+    if (activePointers.size < 2) pinchInfo = null;
+    if (activePointers.size === 1) {
+      // 핀치에서 손가락 하나를 떼면 남은 손가락으로 계속 이동할 수 있게
+      const rest = activePointers.entries().next().value;
+      if (rest) {
+        boardPan = { id: rest[0], sx: rest[1].x, sy: rest[1].y, ox: view.x, oy: view.y, moved: false };
+      }
+    }
+  }
+  boardWrap.addEventListener('pointerup', endBoardPointer, true);
+  boardWrap.addEventListener('pointercancel', endBoardPointer, true);
+
+  // 이동·확대 직후의 클릭(관계선·라벨 열기)은 무시 (툴바·줌 버튼은 그대로 동작)
+  boardWrap.addEventListener('click', (e) => {
+    if (Date.now() >= suppressClickUntil) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('.board-toolbar, .zoom-controls')) return;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+
+  function renderAll() {
+    const work = getWork(currentWorkId);
+    if (!work) return;
+    document.getElementById('headerWorkTitle').textContent = work.title || '제목 없음';
+
+    // Notes panel
+    document.getElementById('workTitleInput').value = work.title || '';
+    document.getElementById('workDateInput').value = work.date || '';
+    document.getElementById('workReviewInput').value = work.review || '';
+    document.getElementById('workAnalysisInput').value = work.analysis || '';
+    renderStars(work.rating || 0);
+    renderWorkMeta(work);
+
+    // Board
+    renderBoard();
+  }
+
+  function renderStars(rating) {
+    const wrap = document.getElementById('starsWrap');
+    wrap.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'star-btn' + (i <= rating ? ' on' : '');
+      b.textContent = '★';
+      b.onclick = () => {
+        const w = getWork(currentWorkId);
+        w.rating = (w.rating === i) ? 0 : i;
+        saveWork(w);
+        renderStars(w.rating);
+      };
+      wrap.appendChild(b);
+    }
+  }
+
+  // ---- 장르 · 세계관 ----
+  const genreChipsEl = document.getElementById('genreChips');
+  const universeChipsEl = document.getElementById('universeChips');
+  const universeInput = document.getElementById('universeInput');
+
+  function genreOf(w) {
+    if (!w || typeof w.genre !== 'string') return '';
+    return w.genre.trim();
+  }
+  function universeOf(w) {
+    if (!w || typeof w.universe !== 'string') return '';
+    return w.universe.trim();
+  }
+  function knownUniverses(excludeId) {
+    const out = [];
+    getWorksIndex().forEach(id => {
+      if (id === excludeId) return;
+      const u = universeOf(getWork(id));
+      if (u && out.indexOf(u) === -1) out.push(u);
+    });
+    return out;
+  }
+  function renderChips(container, items, selected, onPick) {
+    container.innerHTML = '';
+    items.forEach(item => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (selected === item ? ' active' : '');
+      b.textContent = item;
+      b.setAttribute('aria-pressed', selected === item ? 'true' : 'false');
+      b.onclick = () => onPick(item);
+      container.appendChild(b);
+    });
+  }
+  function genreChoices(current) {
+    const list = GENRES.slice();
+    if (current && list.indexOf(current) === -1) list.push(current);
+    return list;
+  }
+  function renderUniverseChips(container, current, excludeId, onPick) {
+    container.innerHTML = '';
+    const list = knownUniverses(excludeId);
+    if (!list.length) return;
+    const lab = document.createElement('span');
+    lab.className = 'chip-label';
+    lab.textContent = '지난 세계관';
+    container.appendChild(lab);
+    list.forEach(u => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (current === u ? ' active' : '');
+      b.textContent = u;
+      b.onclick = () => onPick(u);
+      container.appendChild(b);
+    });
+  }
+  function patchWork(patch) {
+    const w = getWork(currentWorkId);
+    if (!w) return null;
+    Object.keys(patch).forEach(k => { w[k] = patch[k]; });
+    saveWork(w);
+    return w;
+  }
+  function pickGenre(g) {
+    const cur = genreOf(getWork(currentWorkId));
+    const next = cur === g ? '' : g;
+    patchWork({ genre: next });
+    renderChips(genreChipsEl, genreChoices(next), next, pickGenre);
+  }
+  function pickUniverse(u) {
+    universeInput.value = u;
+    patchWork({ universe: u });
+    renderUniverseChips(universeChipsEl, u, currentWorkId, pickUniverse);
+  }
+  universeInput.addEventListener('input', () => { patchWork({ universe: universeInput.value }); });
+  universeInput.addEventListener('change', () => {
+    const v = universeInput.value.trim();
+    universeInput.value = v;
+    patchWork({ universe: v });
+    renderUniverseChips(universeChipsEl, v, currentWorkId, pickUniverse);
+  });
+  function renderWorkMeta(work) {
+    const g = genreOf(work);
+    renderChips(genreChipsEl, genreChoices(g), g, pickGenre);
+    universeInput.value = universeOf(work);
+    renderUniverseChips(universeChipsEl, universeOf(work), currentWorkId, pickUniverse);
+  }
+
+  function renderBoard() {
+    const chars = getChars(currentWorkId);
+    const rels = getRels(currentWorkId);
+    emptyHint.style.display = chars.length === 0 ? 'block' : 'none';
+
+    // 지금 작품의 사진만 캐시에 남겨 둔다
+    const wanted = {};
+    chars.forEach(c => { if (c.photo) wanted[c.photo] = true; });
+    Object.keys(photoCache).forEach(k => { if (!wanted[k]) delete photoCache[k]; });
+
+    // Clear existing
+    Array.from(linksSvg.querySelectorAll('.rel-group')).forEach(el => el.remove());
+    labelsLayer.innerHTML = '';
+    cardsLayer.innerHTML = '';
+
+    const charMap = {};
+    chars.forEach(c => { charMap[c.id] = c; });
+
+    // Draw links
+    rels.forEach(r => {
+      const a = charMap[r.from];
+      const b = charMap[r.to];
+      if (!a || !b) return;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'rel-group');
+
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const pad = 42;
+      const x1 = a.x + (dx / dist) * Math.min(pad, dist * 0.35);
+      const y1 = a.y + (dy / dist) * Math.min(pad, dist * 0.35);
+      const x2 = b.x - (dx / dist) * Math.min(pad, dist * 0.35);
+      const y2 = b.y - (dy / dist) * Math.min(pad, dist * 0.35);
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', r.color || '#5B4B8A');
+      line.setAttribute('stroke-width', '2.5');
+      if (r.dir === 'one') {
+        line.setAttribute('marker-end', 'url(#arrow-' + (r.color || '#5B4B8A').replace('#','') + ')');
+      }
+      g.appendChild(line);
+
+      const hit = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      hit.setAttribute('x1', x1); hit.setAttribute('y1', y1);
+      hit.setAttribute('x2', x2); hit.setAttribute('y2', y2);
+      hit.setAttribute('stroke', 'transparent');
+      hit.setAttribute('stroke-width', '20');
+      hit.setAttribute('class', 'link-hit');
+      hit.onclick = () => openRelSheet(r.id);
+      g.appendChild(hit);
+
+      linksSvg.appendChild(g);
+
+      const pill = document.createElement('div');
+      pill.className = 'link-label-pill';
+      pill.style.left = ((a.x + b.x) / 2) + 'px';
+      pill.style.top = ((a.y + b.y) / 2) + 'px';
+      pill.style.borderColor = r.color || 'var(--border)';
+      pill.textContent = r.label || '관계';
+      pill.onclick = (ev) => { ev.stopPropagation(); openRelSheet(r.id); };
+      labelsLayer.appendChild(pill);
+    });
+
+    // Draw cards
+    chars.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'char-card' + (connectFromId === c.id ? ' selected' : '');
+      card.dataset.charId = c.id;
+      card.style.left = c.x + 'px';
+      card.style.top = c.y + 'px';
+
+      const av = document.createElement('div');
+      av.className = 'char-avatar';
+      const cNames = namesOf(c);
+      const primaryName = cNames[0] || '이름 없음';
+      if (c.photo) {
+        warmPhoto(c.photo);
+        const img = document.createElement('img');
+        img.src = c.photo;
+        img.alt = primaryName;
+        av.appendChild(img);
+      } else {
+        av.textContent = primaryName.slice(0, 1);
+      }
+      card.appendChild(av);
+
+      const nm = document.createElement('div');
+      nm.className = 'char-name';
+      nm.textContent = primaryName;
+      card.appendChild(nm);
+
+      if (cNames.length > 1) {
+        const alt = document.createElement('div');
+        alt.className = 'char-altnames';
+        alt.textContent = cNames.slice(1).join(' · ');
+        card.appendChild(alt);
+      }
+
+      if (c.note) {
+        const nt = document.createElement('div');
+        nt.className = 'char-note';
+        nt.textContent = c.note;
+        card.appendChild(nt);
+      }
+
+      // Drag or tap (두 손가락이 오면 핀치로 넘기고 이 카드 끌기는 취소)
+      card.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (activePointers.size > 1 || Date.now() < suppressTapUntil) return;
+        cardDrag = { pointerId: e.pointerId, sx: e.clientX, sy: e.clientY, ox: c.x, oy: c.y, moved: false, charId: c.id };
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      card.addEventListener('pointermove', (e) => {
+        if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
+        const dx = (e.clientX - cardDrag.sx) / view.scale;
+        const dy = (e.clientY - cardDrag.sy) / view.scale;
+        if (Math.hypot(dx, dy) > 5) cardDrag.moved = true;
+        if (cardDrag.moved && !connectMode) {
+          c.x = Math.round(cardDrag.ox + dx);
+          c.y = Math.round(cardDrag.oy + dy);
+          card.style.left = c.x + 'px';
+          card.style.top = c.y + 'px';
+          updateLinesLive(c.id, c.x, c.y);
+        }
+      });
+      card.addEventListener('pointerup', (e) => {
+        if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
+        const wasMoved = cardDrag.moved;
+        cardDrag = null;
+        if (wasMoved && !connectMode) {
+          const list = getChars(currentWorkId);
+          const item = list.find(x => x.id === c.id);
+          if (item) { item.x = c.x; item.y = c.y; saveChars(currentWorkId, list); }
+          renderBoard();
+        } else if (Date.now() >= suppressTapUntil) {
+          handleCardTap(c.id);
+        }
+      });
+      card.addEventListener('pointercancel', (e) => {
+        if (cardDrag && cardDrag.pointerId === e.pointerId) cardDrag = null;
+      });
+
+      cardsLayer.appendChild(card);
+    });
+  }
+
+  function updateLinesLive(charId, nx, ny) {
+    // Lightweight re-render on drag end; during drag we re-render links quickly
+    const chars = getChars(currentWorkId);
+    const target = chars.find(x => x.id === charId);
+    if (target) { target.x = nx; target.y = ny; }
+    // Quick redraw of SVG lines only
+    const rels = getRels(currentWorkId);
+    const charMap = {}; chars.forEach(c => { charMap[c.id] = c; });
+    Array.from(linksSvg.querySelectorAll('.rel-group')).forEach(el => el.remove());
+    labelsLayer.innerHTML = '';
+    rels.forEach(r => {
+      const a = charMap[r.from], b = charMap[r.to];
+      if (!a || !b) return;
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'rel-group');
+      const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 1, pad = 42;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', a.x + (dx/dist)*Math.min(pad, dist*0.35));
+      line.setAttribute('y1', a.y + (dy/dist)*Math.min(pad, dist*0.35));
+      line.setAttribute('x2', b.x - (dx/dist)*Math.min(pad, dist*0.35));
+      line.setAttribute('y2', b.y - (dy/dist)*Math.min(pad, dist*0.35));
+      line.setAttribute('stroke', r.color || '#5B4B8A');
+      line.setAttribute('stroke-width', '2.5');
+      if (r.dir === 'one') line.setAttribute('marker-end', 'url(#arrow-' + (r.color || '#5B4B8A').replace('#','') + ')');
+      g.appendChild(line);
+      linksSvg.appendChild(g);
+
+      const pill = document.createElement('div');
+      pill.className = 'link-label-pill';
+      pill.style.left = ((a.x + b.x) / 2) + 'px';
+      pill.style.top = ((a.y + b.y) / 2) + 'px';
+      pill.style.borderColor = r.color || 'var(--border)';
+      pill.textContent = r.label || '관계';
+      labelsLayer.appendChild(pill);
+    });
+  }
+
+  function handleCardTap(charId) {
+    if (!connectMode) {
+      openCharSheet(charId);
+      return;
+    }
+    if (!connectFromId) {
+      connectFromId = charId;
+      connectBanner.textContent = '연결할 두 번째 인물을 눌러 줘';
+      renderBoard();
+    } else if (connectFromId === charId) {
+      connectFromId = null;
+      connectBanner.textContent = '첫 번째 인물을 눌러 줘';
+      renderBoard();
+    } else {
+      const rels = getRels(currentWorkId);
+      const newRel = { id: uid('r'), from: connectFromId, to: charId, label: '관계', dir: 'both', color: '#5B4B8A' };
+      rels.push(newRel);
+      saveRels(currentWorkId, rels);
+      connectMode = false;
+      connectFromId = null;
+      connectModeBtn.classList.remove('active');
+      connectBanner.classList.remove('show');
+      renderBoard();
+      openRelSheet(newRel.id);
+    }
+  }
+
+  connectModeBtn.onclick = () => {
+    connectMode = !connectMode;
+    connectFromId = null;
+    connectModeBtn.classList.toggle('active', connectMode);
+    connectBanner.textContent = '첫 번째 인물을 눌러 줘';
+    connectBanner.classList.toggle('show', connectMode);
+    renderBoard();
+  };
+
+  // Add Character
+  document.getElementById('addCharBtn').onclick = () => {
+    openCharSheet(null);
+  };
+
+  // Character Sheet
+  let editingCharId = null;
+  let tempPhoto = '';
+  const charBackdrop = document.getElementById('charBackdrop');
+  const charPhotoPreview = document.getElementById('charPhotoPreview');
+  const charNamesList = document.getElementById('charNamesList');
+  const charNoteInput = document.getElementById('charNoteInput');
+  const charQuotesInput = document.getElementById('charQuotesInput');
+  const charDetailInput = document.getElementById('charDetailInput');
+  const deleteCharBtn = document.getElementById('deleteCharBtn');
+  const photoHint = document.getElementById('photoHint');
+
+  function firstEnteredName() {
+    const inputs = charNamesList.querySelectorAll('input');
+    for (let i = 0; i < inputs.length; i++) {
+      const parts = String(inputs[i].value || '').split(/[,、]/);
+      for (let j = 0; j < parts.length; j++) {
+        const t = parts[j].trim();
+        if (t) return t;
+      }
+    }
+    return '';
+  }
+
+  function refreshNameRows() {
+    Array.prototype.forEach.call(charNamesList.children, (row, i) => {
+      const inp = row.querySelector('input');
+      if (inp) inp.placeholder = i === 0 ? '이름 (예: 홍길동)' : '또 다른 이름 (자 · 호 · 별명)';
+    });
+  }
+
+  function addNameRow(value) {
+    const row = document.createElement('div');
+    row.className = 'name-row';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.value = value || '';
+    inp.setAttribute('aria-label', '이름');
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'name-del';
+    del.textContent = '✕';
+    del.setAttribute('aria-label', '이 이름 빼기');
+    del.onclick = () => {
+      if (charNamesList.children.length <= 1) {
+        inp.value = '';
+        inp.focus();
+        return;
+      }
+      row.remove();
+      refreshNameRows();
+      if (!tempPhoto) updatePhotoPreview();
+    };
+    inp.addEventListener('input', () => { if (!tempPhoto) updatePhotoPreview(); });
+    row.appendChild(inp);
+    row.appendChild(del);
+    charNamesList.appendChild(row);
+    refreshNameRows();
+    return inp;
+  }
+
+  function setNameRows(names) {
+    charNamesList.innerHTML = '';
+    const list = (names && names.length) ? names : [''];
+    list.forEach(n => addNameRow(n));
+    refreshNameRows();
+  }
+
+  function parseNamesFromRows() {
+    const out = [];
+    Array.prototype.forEach.call(charNamesList.querySelectorAll('input'), inp => {
+      String(inp.value || '').split(/[,、]/).forEach(part => {
+        const t = part.trim();
+        if (t && out.indexOf(t) === -1) out.push(t);
+      });
+    });
+    return out;
+  }
+
+  document.getElementById('addNameBtn').onclick = () => {
+    const inp = addNameRow('');
+    inp.focus();
+  };
+
+  function openCharSheet(charId) {
+    editingCharId = charId;
+    deleteCharBtn.classList.remove('confirming');
+    deleteCharBtn.textContent = '삭제';
+    photoHint.classList.remove('show');
+    if (charId) {
+      const c = getChars(currentWorkId).find(x => x.id === charId);
+      if (!c) return;
+      document.getElementById('charSheetTitle').textContent = '인물 편집';
+      setNameRows(namesOf(c));
+      charNoteInput.value = c.note || '';
+      charQuotesInput.value = (typeof c.quotes === 'string') ? c.quotes : '';
+      charDetailInput.value = (typeof c.detail === 'string') ? c.detail : '';
+      tempPhoto = c.photo || '';
+      deleteCharBtn.style.display = 'inline-block';
+    } else {
+      document.getElementById('charSheetTitle').textContent = '새 인물 추가';
+      setNameRows([]);
+      charNoteInput.value = '';
+      charQuotesInput.value = '';
+      charDetailInput.value = '';
+      tempPhoto = '';
+      deleteCharBtn.style.display = 'none';
+    }
+    updatePhotoPreview();
+    charBackdrop.classList.add('show');
+    charBackdrop.querySelector('.sheet').scrollTop = 0;
+  }
+
+  const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCaption = document.getElementById('lightboxCaption');
+
+  function openLightbox(src, names) {
+    if (!src) return;
+    const list = (names || []).filter(Boolean);
+    lightboxImg.src = src;
+    lightboxImg.alt = list.length ? list.join(' · ') : '인물 사진';
+    lightboxCaption.textContent = list.join(' · ');
+    lightbox.classList.add('show');
+    document.getElementById('lightboxClose').focus({ preventScroll: true });
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('show');
+    lightboxImg.removeAttribute('src');
+  }
+
+  document.getElementById('lightboxClose').onclick = closeLightbox;
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightbox.classList.contains('show')) closeLightbox();
+  });
+
+  function updatePhotoPreview() {
+    charPhotoPreview.innerHTML = '';
+    const hasPhoto = !!tempPhoto;
+    if (hasPhoto) {
+      const img = document.createElement('img');
+      img.src = tempPhoto;
+      charPhotoPreview.appendChild(img);
+    } else {
+      charPhotoPreview.textContent = (firstEnteredName() || '?').slice(0, 1);
+    }
+    charPhotoPreview.classList.toggle('zoomable', hasPhoto);
+    photoPreviewWrap.classList.toggle('has-photo', hasPhoto);
+    if (hasPhoto) {
+      charPhotoPreview.setAttribute('role', 'button');
+      charPhotoPreview.setAttribute('aria-label', '사진 크게 보기');
+      charPhotoPreview.tabIndex = 0;
+    } else {
+      charPhotoPreview.removeAttribute('role');
+      charPhotoPreview.removeAttribute('aria-label');
+      charPhotoPreview.tabIndex = -1;
+    }
+  }
+
+  // 사진이 있을 때만 미리보기를 눌러 크게 본다 (없으면 파일 선택으로 넘기지 않는다)
+  charPhotoPreview.addEventListener('click', () => {
+    if (!tempPhoto) return;
+    openLightbox(tempPhoto, parseNamesFromRows());
+  });
+  charPhotoPreview.addEventListener('keydown', (e) => {
+    if (!tempPhoto) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openLightbox(tempPhoto, parseNamesFromRows());
+    }
+  });
+
+  // ---- Photo cropper ----
+  const cropBackdrop = document.getElementById('cropBackdrop');
+  const cropViewport = document.getElementById('cropViewport');
+  const cropImg = document.getElementById('cropImg');
+  const cropZoomInput = document.getElementById('cropZoom');
+
+  const crop = {
+    img: null, baseScale: 1, zoom: 1, tx: 0, ty: 0,
+    vw: 0, vh: 0, drag: null, pinch: null,
+    pointers: new Map()
+  };
+
+  document.getElementById('charPhotoInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        if (!img.naturalWidth || !img.naturalHeight) { photoHint.classList.add('show'); return; }
+        photoHint.classList.remove('show');
+        openCropper(img);
+      };
+      img.onerror = () => { photoHint.classList.add('show'); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = () => { photoHint.classList.add('show'); };
+    reader.readAsDataURL(file);
+  });
+
+  function openCropper(img) {
+    crop.img = img;
+    crop.pointers.clear();
+    crop.drag = null;
+    crop.pinch = null;
+    crop.vw = 0; crop.vh = 0;
+    cropImg.style.width = '0px';
+    cropImg.style.height = '0px';
+    cropImg.src = img.src;
+    cropBackdrop.classList.add('show');
+    // 모달이 화면에 붙은 뒤에 크기를 재서 배치한다
+    requestAnimationFrame(() => requestAnimationFrame(layoutCropper));
+  }
+
+  function layoutCropper() {
+    if (!crop.img) return;
+    const vw = cropViewport.clientWidth;
+    const vh = cropViewport.clientHeight;
+    if (!vw || !vh) return;
+    crop.vw = vw; crop.vh = vh;
+    crop.baseScale = Math.max(vw / crop.img.naturalWidth, vh / crop.img.naturalHeight);
+    crop.zoom = 1;
+    crop.tx = 0;
+    crop.ty = 0;
+    cropZoomInput.value = '1';
+    paintCropper();
+  }
+
+  function paintCropper() {
+    if (!crop.img || !crop.vw) return;
+    crop.zoom = Math.min(4, Math.max(1, crop.zoom));
+    const k = crop.baseScale * crop.zoom;
+    const w = crop.img.naturalWidth * k;
+    const h = crop.img.naturalHeight * k;
+    const maxTx = Math.max(0, (w - crop.vw) / 2);
+    const maxTy = Math.max(0, (h - crop.vh) / 2);
+    crop.tx = Math.min(maxTx, Math.max(-maxTx, crop.tx));
+    crop.ty = Math.min(maxTy, Math.max(-maxTy, crop.ty));
+    cropImg.style.width = w + 'px';
+    cropImg.style.height = h + 'px';
+    cropImg.style.transform = 'translate(-50%, -50%) translate(' + crop.tx + 'px, ' + crop.ty + 'px)';
+    cropZoomInput.value = String(crop.zoom);
+  }
+
+  function closeCropper() {
+    cropBackdrop.classList.remove('show');
+    crop.img = null;
+    crop.pointers.clear();
+    crop.drag = null;
+    crop.pinch = null;
+    cropImg.removeAttribute('src');
+  }
+
+  function applyCrop() {
+    if (!crop.img || !crop.vw) { closeCropper(); return; }
+    const OUT = 400;
+    const k = crop.baseScale * crop.zoom;
+    const sw = crop.vw / k;
+    const sh = crop.vh / k;
+    const sx = crop.img.naturalWidth / 2 - ((crop.vw / 2) + crop.tx) / k;
+    const sy = crop.img.naturalHeight / 2 - ((crop.vh / 2) + crop.ty) / k;
+    const canvas = document.createElement('canvas');
+    canvas.width = OUT; canvas.height = OUT;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, OUT, OUT);
+    try {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+    } catch (err) { /* 무시 */ }
+    ctx.drawImage(crop.img, sx, sy, sw, sh, 0, 0, OUT, OUT);
+    tempPhoto = canvas.toDataURL('image/jpeg', 0.86);
+    updatePhotoPreview();
+    closeCropper();
+  }
+
+  function cropPoints() {
+    return Array.from(crop.pointers.values());
+  }
+
+  cropViewport.addEventListener('pointerdown', (e) => {
+    if (!crop.img) return;
+    e.preventDefault();
+    try { cropViewport.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+    crop.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (crop.pointers.size === 1) {
+      crop.drag = { sx: e.clientX, sy: e.clientY, tx: crop.tx, ty: crop.ty };
+      crop.pinch = null;
+    } else if (crop.pointers.size === 2) {
+      const p = cropPoints();
+      crop.drag = null;
+      crop.pinch = { dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, zoom: crop.zoom };
+    }
+  });
+
+  cropViewport.addEventListener('pointermove', (e) => {
+    if (!crop.pointers.has(e.pointerId)) return;
+    e.preventDefault();
+    crop.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (crop.pointers.size >= 2 && crop.pinch) {
+      const p = cropPoints();
+      const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
+      crop.zoom = Math.min(4, Math.max(1, crop.pinch.zoom * (dist / crop.pinch.dist)));
+      paintCropper();
+      return;
+    }
+    if (crop.drag) {
+      crop.tx = crop.drag.tx + (e.clientX - crop.drag.sx);
+      crop.ty = crop.drag.ty + (e.clientY - crop.drag.sy);
+      paintCropper();
+    }
+  });
+
+  function endCropPointer(e) {
+    crop.pointers.delete(e.pointerId);
+    const p = cropPoints();
+    if (p.length === 2) {
+      crop.pinch = { dist: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1, zoom: crop.zoom };
+      crop.drag = null;
+    } else if (p.length === 1) {
+      crop.pinch = null;
+      crop.drag = { sx: p[0].x, sy: p[0].y, tx: crop.tx, ty: crop.ty };
+    } else {
+      crop.pinch = null;
+      crop.drag = null;
+    }
+  }
+  cropViewport.addEventListener('pointerup', endCropPointer);
+  cropViewport.addEventListener('pointercancel', endCropPointer);
+
+  cropViewport.addEventListener('wheel', (e) => {
+    if (!crop.img) return;
+    e.preventDefault();
+    crop.zoom = Math.min(4, Math.max(1, crop.zoom * (e.deltaY < 0 ? 1.08 : 0.92)));
+    paintCropper();
+  }, { passive: false });
+
+  cropZoomInput.addEventListener('input', () => {
+    crop.zoom = parseFloat(cropZoomInput.value) || 1;
+    paintCropper();
+  });
+
+  document.getElementById('cropApplyBtn').onclick = applyCrop;
+  document.getElementById('cropCancelBtn').onclick = closeCropper;
+  document.getElementById('cropCloseBtn').onclick = closeCropper;
+  cropBackdrop.addEventListener('click', (e) => { if (e.target === cropBackdrop) closeCropper(); });
+
+  document.getElementById('clearPhotoBtn').onclick = () => {
+    tempPhoto = '';
+    updatePhotoPreview();
+  };
+
+  document.getElementById('closeCharSheet').onclick = () => charBackdrop.classList.remove('show');
+  charBackdrop.onclick = (e) => { if (e.target === charBackdrop) charBackdrop.classList.remove('show'); };
+
+  document.getElementById('saveCharBtn').onclick = () => {
+    const names = parseNamesFromRows();
+    const name = names[0] || '이름 없음';
+    const note = charNoteInput.value.trim();
+    const quotes = charQuotesInput.value.trim();
+    const detail = charDetailInput.value.trim();
+    const chars = getChars(currentWorkId);
+    if (editingCharId) {
+      const c = chars.find(x => x.id === editingCharId);
+      if (c) { c.name = name; c.names = names; c.note = note; c.quotes = quotes; c.detail = detail; c.photo = tempPhoto; }
+    } else {
+      const rect = boardWrap.getBoundingClientRect();
+      const cx = Math.round(((rect.width / 2) - view.x) / view.scale + (Math.random() * 40 - 20));
+      const cy = Math.round(((rect.height / 2) - view.y) / view.scale + (Math.random() * 40 - 20));
+      chars.push({ id: uid('c'), name, names, note, quotes, detail, photo: tempPhoto, x: cx, y: cy });
+    }
+    saveChars(currentWorkId, chars);
+    charBackdrop.classList.remove('show');
+    renderBoard();
+  };
+
+  deleteCharBtn.onclick = () => {
+    if (!deleteCharBtn.classList.contains('confirming')) {
+      deleteCharBtn.classList.add('confirming');
+      deleteCharBtn.textContent = '한 번 더 누르면 삭제';
+      return;
+    }
+    const chars = getChars(currentWorkId).filter(x => x.id !== editingCharId);
+    const rels = getRels(currentWorkId).filter(r => r.from !== editingCharId && r.to !== editingCharId);
+    saveChars(currentWorkId, chars);
+    saveRels(currentWorkId, rels);
+    charBackdrop.classList.remove('show');
+    renderBoard();
+  };
+
+  // Relation Sheet
+  let editingRelId = null;
+  let tempRelDir = 'both';
+  let tempRelColor = '#5B4B8A';
+  const relBackdrop = document.getElementById('relBackdrop');
+  const relLabelInput = document.getElementById('relLabelInput');
+  const deleteRelBtn = document.getElementById('deleteRelBtn');
+
+  function openRelSheet(relId) {
+    editingRelId = relId;
+    const r = getRels(currentWorkId).find(x => x.id === relId);
+    if (!r) return;
+    deleteRelBtn.classList.remove('confirming');
+    deleteRelBtn.textContent = '선 지우기';
+    relLabelInput.value = r.label || '';
+    tempRelDir = r.dir || 'both';
+    tempRelColor = r.color || '#5B4B8A';
+    renderRelOptions();
+    relBackdrop.classList.add('show');
+  }
+
+  function renderRelOptions() {
+    document.getElementById('dirBothBtn').style.borderColor = tempRelDir === 'both' ? 'var(--accent)' : 'var(--border)';
+    document.getElementById('dirOneBtn').style.borderColor = tempRelDir === 'one' ? 'var(--accent)' : 'var(--border)';
+    const row = document.getElementById('relColorRow');
+    row.innerHTML = '';
+    COLORS.forEach(col => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'color-dot' + (tempRelColor === col ? ' active' : '');
+      d.style.background = col;
+      d.onclick = () => { tempRelColor = col; renderRelOptions(); };
+      row.appendChild(d);
+    });
+  }
+
+  document.getElementById('dirBothBtn').onclick = () => { tempRelDir = 'both'; renderRelOptions(); };
+  document.getElementById('dirOneBtn').onclick = () => { tempRelDir = 'one'; renderRelOptions(); };
+  document.getElementById('dirFlipBtn').onclick = () => {
+    const rels = getRels(currentWorkId);
+    const r = rels.find(x => x.id === editingRelId);
+    if (r) { const t = r.from; r.from = r.to; r.to = t; saveRels(currentWorkId, rels); renderBoard(); }
+  };
+
+  document.getElementById('closeRelSheet').onclick = () => relBackdrop.classList.remove('show');
+  relBackdrop.onclick = (e) => { if (e.target === relBackdrop) relBackdrop.classList.remove('show'); };
+
+  document.getElementById('saveRelBtn').onclick = () => {
+    const rels = getRels(currentWorkId);
+    const r = rels.find(x => x.id === editingRelId);
+    if (r) {
+      r.label = relLabelInput.value.trim() || '관계';
+      r.dir = tempRelDir;
+      r.color = tempRelColor;
+      saveRels(currentWorkId, rels);
+    }
+    relBackdrop.classList.remove('show');
+    renderBoard();
+  };
+
+  deleteRelBtn.onclick = () => {
+    if (!deleteRelBtn.classList.contains('confirming')) {
+      deleteRelBtn.classList.add('confirming');
+      deleteRelBtn.textContent = '한 번 더 누르면 삭제';
+      return;
+    }
+    const rels = getRels(currentWorkId).filter(x => x.id !== editingRelId);
+    saveRels(currentWorkId, rels);
+    relBackdrop.classList.remove('show');
+    renderBoard();
+  };
+
+  // Notes inputs auto-save
+  ['workTitleInput', 'workDateInput', 'workReviewInput', 'workAnalysisInput'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const w = getWork(currentWorkId);
+      if (!w) return;
+      w.title = document.getElementById('workTitleInput').value;
+      w.date = document.getElementById('workDateInput').value;
+      w.review = document.getElementById('workReviewInput').value;
+      w.analysis = document.getElementById('workAnalysisInput').value;
+      saveWork(w);
+      document.getElementById('headerWorkTitle').textContent = w.title || '제목 없음';
+    });
+  });
+
+  // Delete Work
+  const deleteWorkBtn = document.getElementById('deleteWorkBtn');
+  deleteWorkBtn.onclick = () => {
+    if (!deleteWorkBtn.classList.contains('confirming')) {
+      deleteWorkBtn.classList.add('confirming');
+      deleteWorkBtn.textContent = '정말 삭제할까요? (한 번 더 누르기)';
+      return;
+    }
+    let idx = getWorksIndex().filter(id => id !== currentWorkId);
+    localStorage.removeItem('work_' + currentWorkId);
+    localStorage.removeItem('chars_' + currentWorkId);
+    localStorage.removeItem('rels_' + currentWorkId);
+    if (idx.length === 0) {
+      const newId = uid('work');
+      const today = new Date().toISOString().slice(0, 10);
+      saveWork({ id: newId, title: '새 작품', date: today, rating: 0, review: '', analysis: '' });
+      saveChars(newId, []);
+      saveRels(newId, []);
+      idx = [newId];
+    }
+    saveWorksIndex(idx);
+    currentWorkId = idx[0];
+    sessionStorage.setItem('current_work_id', currentWorkId);
+    deleteWorkBtn.classList.remove('confirming');
+    deleteWorkBtn.textContent = '이 작품 삭제';
+    renderAll();
+  };
+
+  // Work Switcher Sheet
+  const workBackdrop = document.getElementById('workBackdrop');
+  const workListContainer = document.getElementById('workListContainer');
+  const workViewSegBtns = Array.prototype.slice.call(document.querySelectorAll('#workViewSeg button'));
+  let workView = 'all';
+
+  function workGroupKey(w) {
+    if (workView === 'genre') return genreOf(w) || NO_GENRE;
+    return universeOf(w) || NO_UNIVERSE;
+  }
+
+  function buildWorkGroups() {
+    const ids = getWorksIndex().filter(id => getWork(id));
+    if (workView === 'all') return [{ title: null, items: ids }];
+    const map = {};
+    const order = [];
+    ids.forEach(id => {
+      const k = workGroupKey(getWork(id));
+      if (!map[k]) { map[k] = []; order.push(k); }
+      map[k].push(id);
+    });
+    let keys;
+    if (workView === 'genre') {
+      const rank = k => {
+        if (k === NO_GENRE) return 999;
+        const gi = GENRES.indexOf(k);
+        return gi === -1 ? 900 : gi;
+      };
+      keys = order.slice().sort((a, b) => rank(a) - rank(b));
+    } else {
+      keys = order.slice().sort((a, b) => {
+        if (a === NO_UNIVERSE) return 1;
+        if (b === NO_UNIVERSE) return -1;
+        return a.localeCompare(b, 'ko');
+      });
+    }
+    return keys.map(k => ({ title: k, items: map[k] }));
+  }
+
+  function selectWork(id) {
+    currentWorkId = id;
+    sessionStorage.setItem('current_work_id', id);
+    view = { x: 0, y: 0, scale: 1 };
+    applyTransform();
+    workBackdrop.classList.remove('show');
+    renderAll();
+  }
+
+  function makeWorkItem(id) {
+    const w = getWork(id);
+    const item = document.createElement('div');
+    item.className = 'work-item' + (id === currentWorkId ? ' active' : '');
+    item.setAttribute('role', 'button');
+    item.tabIndex = 0;
+
+    const body = document.createElement('div');
+    body.className = 'work-item-body';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'work-item-title';
+    titleEl.textContent = w.title || '제목 없음';
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'work-item-meta';
+    const metaBits = [];
+    if (genreOf(w)) metaBits.push(genreOf(w));
+    if (universeOf(w)) metaBits.push(universeOf(w));
+    metaEl.textContent = metaBits.length ? metaBits.join(' · ') : '장르 미지정';
+
+    const subEl = document.createElement('div');
+    subEl.className = 'work-item-sub';
+    const subBits = [];
+    if (w.date) subBits.push(w.date);
+    subBits.push('★ ' + (w.rating || 0));
+    const cCount = getChars(id).length;
+    if (cCount) subBits.push('인물 ' + cCount + '명');
+    subEl.textContent = subBits.join(' · ');
+
+    body.appendChild(titleEl);
+    body.appendChild(metaEl);
+    body.appendChild(subEl);
+
+    const go = document.createElement('span');
+    go.className = 'work-item-go';
+    go.textContent = '›';
+
+    item.appendChild(body);
+    item.appendChild(go);
+
+    item.onclick = () => selectWork(id);
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectWork(id); }
+    });
+    return item;
+  }
+
+  function renderWorkList() {
+    workListContainer.innerHTML = '';
+    buildWorkGroups().forEach(group => {
+      const wrap = document.createElement('div');
+      wrap.className = 'work-group';
+      if (group.title !== null) {
+        const head = document.createElement('div');
+        head.className = 'work-group-head';
+        const nm = document.createElement('span');
+        nm.textContent = group.title;
+        const cnt = document.createElement('span');
+        cnt.className = 'count';
+        cnt.textContent = group.items.length + '편';
+        head.appendChild(nm);
+        head.appendChild(cnt);
+        wrap.appendChild(head);
+      }
+      const items = document.createElement('div');
+      items.className = 'work-group-items';
+      group.items.forEach(id => items.appendChild(makeWorkItem(id)));
+      wrap.appendChild(items);
+      workListContainer.appendChild(wrap);
+    });
+    if (!workListContainer.children.length) {
+      const empty = document.createElement('div');
+      empty.className = 'work-group-head';
+      empty.textContent = '아직 기록한 작품이 없어.';
+      workListContainer.appendChild(empty);
+    }
+  }
+
+  workViewSegBtns.forEach(btn => {
+    btn.onclick = () => {
+      workView = btn.dataset.view || 'all';
+      workViewSegBtns.forEach(b => b.classList.toggle('active', b === btn));
+      renderWorkList();
+    };
+  });
+
+  document.getElementById('workSwitchBtn').onclick = () => {
+    renderWorkList();
+    workBackdrop.classList.add('show');
+  };
+  document.getElementById('closeWorkSheet').onclick = () => workBackdrop.classList.remove('show');
+  workBackdrop.onclick = (e) => { if (e.target === workBackdrop) workBackdrop.classList.remove('show'); };
+
+  // New Work Sheet
+  const newWorkBackdrop = document.getElementById('newWorkBackdrop');
+  const newWorkTitleInput = document.getElementById('newWorkTitleInput');
+  const newUniverseInput = document.getElementById('newUniverseInput');
+  const newGenreChipsEl = document.getElementById('newGenreChips');
+  const newUniverseChipsEl = document.getElementById('newUniverseChips');
+  let newGenre = '';
+
+  function setNewGenre(g) {
+    newGenre = (newGenre === g) ? '' : g;
+    renderChips(newGenreChipsEl, genreChoices(newGenre), newGenre, setNewGenre);
+  }
+  function setNewUniverse(u) {
+    newUniverseInput.value = u;
+    renderUniverseChips(newUniverseChipsEl, u, null, setNewUniverse);
+  }
+
+  function todayLocal() {
+    const d = new Date();
+    const p2 = n => (n < 10 ? '0' + n : String(n));
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  document.getElementById('newWorkBtn').onclick = () => {
+    newGenre = '';
+    newWorkTitleInput.value = '';
+    newUniverseInput.value = '';
+    renderChips(newGenreChipsEl, genreChoices(''), '', setNewGenre);
+    renderUniverseChips(newUniverseChipsEl, '', null, setNewUniverse);
+    newWorkBackdrop.classList.add('show');
+  };
+
+  function createWorkFromSheet() {
+    const title = newWorkTitleInput.value.trim() || '새 작품';
+    const universe = newUniverseInput.value.trim();
+    const newId = uid('work');
+    const idx = getWorksIndex();
+    idx.unshift(newId);
+    saveWorksIndex(idx);
+    saveWork({ id: newId, title, date: todayLocal(), rating: 0, review: '', analysis: '', genre: newGenre, universe });
+    saveChars(newId, []);
+    saveRels(newId, []);
+    currentWorkId = newId;
+    sessionStorage.setItem('current_work_id', newId);
+    view = { x: 0, y: 0, scale: 1 };
+    applyTransform();
+    newWorkBackdrop.classList.remove('show');
+    workBackdrop.classList.remove('show');
+    renderAll();
+  }
+
+  document.getElementById('createWorkBtn').onclick = createWorkFromSheet;
+  document.getElementById('closeNewWorkSheet').onclick = () => newWorkBackdrop.classList.remove('show');
+  newWorkBackdrop.onclick = (e) => { if (e.target === newWorkBackdrop) newWorkBackdrop.classList.remove('show'); };
+  newWorkTitleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); createWorkFromSheet(); }
+  });
+
+  // ---- 관계도 이미지로 저장 ----
+  const EXPORT = {
+    bg: '#FAF7F2', dot: '#E4DCCB', surface: '#FFFFFF', surface2: '#F2ECE1',
+    text: '#1E1D1A', muted: '#767066', border: '#E6DFD3', accent: '#5B4B8A'
+  };
+  const CARD = { w: 112, padTop: 10, padBottom: 9, avatar: 52, gap: 6, nameLH: 16.5, altLH: 13.5, noteLH: 14 };
+  const FONT = "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif";
+  let boardNoticeTimer = null;
+
+  function showBoardNotice(msg) {
+    const el = document.getElementById('boardNotice');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (boardNoticeTimer) clearTimeout(boardNoticeTimer);
+    boardNoticeTimer = setTimeout(() => {
+      el.classList.remove('show');
+      boardNoticeTimer = null;
+    }, 2800);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function fitText(ctx, text, maxW) {
+    const s = String(text == null ? '' : text);
+    if (ctx.measureText(s).width <= maxW) return s;
+    let t = s;
+    while (t.length > 0 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t ? t + '…' : '';
+  }
+
+  function wrapLines(ctx, text, maxW, maxLines) {
+    const out = [];
+    let rest = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+    while (rest && out.length < maxLines) {
+      if (out.length === maxLines - 1) { out.push(fitText(ctx, rest, maxW)); break; }
+      let lo = 1, hi = rest.length, best = 1;
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        if (ctx.measureText(rest.slice(0, mid)).width <= maxW) { best = mid; lo = mid + 1; }
+        else { hi = mid - 1; }
+      }
+      if (best >= rest.length) { out.push(rest); break; }
+      let cut = best;
+      const sp = rest.lastIndexOf(' ', best);
+      if (sp > 0) cut = sp;
+      out.push(rest.slice(0, cut).trim());
+      rest = rest.slice(cut).trim();
+    }
+    return out.filter(l => l);
+  }
+
+  function cardMetrics(ctx, c) {
+    const names = namesOf(c);
+    const alt = names.length > 1 ? names.slice(1).join(' · ') : '';
+    const note = (typeof c.note === 'string') ? c.note.trim() : '';
+    const textW = CARD.w - 16;
+    ctx.font = '600 10.5px ' + FONT;
+    const altLines = alt ? wrapLines(ctx, alt, textW, 2).length : 0;
+    let h = CARD.padTop + CARD.avatar + CARD.gap + CARD.nameLH;
+    if (altLines) h += (CARD.gap - 2) + altLines * CARD.altLH;
+    if (note) h += CARD.gap + CARD.noteLH;
+    h += CARD.padBottom;
+    return { h, alt, note, names };
+  }
+
+  function drawBoardCanvas(work, chars, rels, photoById) {
+    const measure = document.createElement('canvas').getContext('2d');
+    if (!measure) return null;
+
+    const charMap = {};
+    chars.forEach(c => { charMap[c.id] = c; });
+    const metrics = {};
+    chars.forEach(c => { metrics[c.id] = cardMetrics(measure, c); });
+
+    const links = [];
+    rels.forEach(r => {
+      const a = charMap[r.from], b = charMap[r.to];
+      if (!a || !b) return;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist, uy = dy / dist;
+      const gap = Math.min(42, dist * 0.35);
+      const label = r.label || '관계';
+      measure.font = '600 12px ' + FONT;
+      const pw = Math.round(measure.measureText(label).width + 22);
+      links.push({
+        r, label,
+        x1: a.x + ux * gap, y1: a.y + uy * gap,
+        x2: b.x - ux * gap, y2: b.y - uy * gap,
+        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+        pw, ph: 25, angle: Math.atan2(dy, dx)
+      });
+    });
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    chars.forEach(c => {
+      const m = metrics[c.id];
+      minX = Math.min(minX, c.x - CARD.w / 2);
+      maxX = Math.max(maxX, c.x + CARD.w / 2);
+      minY = Math.min(minY, c.y - m.h / 2);
+      maxY = Math.max(maxY, c.y + m.h / 2);
+    });
+    links.forEach(l => {
+      minX = Math.min(minX, l.x - l.pw / 2);
+      maxX = Math.max(maxX, l.x + l.pw / 2);
+      minY = Math.min(minY, l.y - l.ph / 2);
+      maxY = Math.max(maxY, l.y + l.ph / 2);
+    });
+    if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 200; maxY = 200; }
+
+    const PAD = 56, HEADER = 104, FOOT = 34, MIN_W = 400;
+    const boardW = Math.max(1, maxX - minX);
+    const boardH = Math.max(1, maxY - minY);
+    const cssW = Math.ceil(Math.max(MIN_W, boardW + PAD * 2));
+    const cssH = Math.ceil(HEADER + boardH + PAD + FOOT);
+
+    let dpr = 2;
+    const MAX_DIM = 4096, MAX_AREA = 14e6;
+    if (cssW * dpr > MAX_DIM) dpr = MAX_DIM / cssW;
+    if (cssH * dpr > MAX_DIM) dpr = Math.min(dpr, MAX_DIM / cssH);
+    if (cssW * cssH * dpr * dpr > MAX_AREA) dpr = Math.sqrt(MAX_AREA / (cssW * cssH));
+    dpr = Math.max(1, Math.min(2, dpr));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.scale(dpr, dpr);
+
+    // 배경 + 점 무늬
+    ctx.fillStyle = EXPORT.bg;
+    ctx.fillRect(0, 0, cssW, cssH);
+    const step = 22;
+    const dotCanvas = document.createElement('canvas');
+    dotCanvas.width = step;
+    dotCanvas.height = step;
+    const dotCtx = dotCanvas.getContext('2d');
+    if (dotCtx) {
+      dotCtx.fillStyle = EXPORT.dot;
+      dotCtx.beginPath();
+      dotCtx.arc(step / 2, step / 2, 1.2, 0, Math.PI * 2);
+      dotCtx.fill();
+      const pat = ctx.createPattern(dotCanvas, 'repeat');
+      if (pat) {
+        ctx.fillStyle = pat;
+        ctx.fillRect(0, HEADER - 6, cssW, cssH - (HEADER - 6));
+      }
+    }
+
+    // 헤더 (작품 제목 · 장르/세계관 · 날짜)
+    const title = work.title || '제목 없음';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = EXPORT.text;
+    ctx.font = '700 25px Hahmlet, ' + FONT;
+    ctx.fillText(fitText(ctx, title, cssW - PAD * 2), PAD, 54);
+
+    const subBits = [];
+    if (genreOf(work)) subBits.push(genreOf(work));
+    if (universeOf(work)) subBits.push(universeOf(work));
+    if (work.date) subBits.push(work.date);
+    ctx.font = '600 12.5px ' + FONT;
+    ctx.fillStyle = EXPORT.muted;
+    ctx.fillText(fitText(ctx, subBits.join('  ·  ') || '작품 기록', cssW - PAD * 2), PAD, 78);
+
+    ctx.fillStyle = EXPORT.accent;
+    roundRect(ctx, PAD, 90, 44, 3, 1.5);
+    ctx.fill();
+
+    ctx.strokeStyle = EXPORT.border;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(PAD, HEADER - 12);
+    ctx.lineTo(cssW - PAD, HEADER - 12);
+    ctx.stroke();
+
+    // 보드
+    ctx.save();
+    ctx.translate((cssW - boardW) / 2 - minX, HEADER - minY);
+
+    links.forEach(l => {
+      const col = l.r.color || EXPORT.accent;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+      if (l.r.dir === 'one') {
+        ctx.save();
+        ctx.translate(l.x2, l.y2);
+        ctx.rotate(l.angle);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-11, -5.5);
+        ctx.lineTo(-11, 5.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+
+    links.forEach(l => {
+      roundRect(ctx, l.x - l.pw / 2, l.y - l.ph / 2, l.pw, l.ph, l.ph / 2);
+      ctx.fillStyle = EXPORT.surface;
+      ctx.fill();
+      ctx.strokeStyle = l.r.color || EXPORT.border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = EXPORT.text;
+      ctx.font = '600 12px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(l.label, l.x, l.y + 0.5);
+    });
+
+    chars.forEach(c => {
+      const m = metrics[c.id];
+      const left = c.x - CARD.w / 2;
+      const top = c.y - m.h / 2;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(30, 29, 26, 0.10)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      roundRect(ctx, left, top, CARD.w, m.h, 18);
+      ctx.fillStyle = EXPORT.surface;
+      ctx.fill();
+      ctx.restore();
+      roundRect(ctx, left, top, CARD.w, m.h, 18);
+      ctx.strokeStyle = EXPORT.border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // 아바타 (사진 또는 이니셜)
+      const avR = CARD.avatar / 2;
+      const avCx = c.x;
+      const avCy = top + CARD.padTop + avR;
+      const photo = photoById[c.id];
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = EXPORT.surface2;
+      ctx.fill();
+      if (photo && photo.naturalWidth) {
+        ctx.save();
+        ctx.clip();
+        const s = Math.max((avR * 2) / photo.naturalWidth, (avR * 2) / photo.naturalHeight);
+        const dw = photo.naturalWidth * s, dh = photo.naturalHeight * s;
+        ctx.drawImage(photo, avCx - dw / 2, avCy - dh / 2, dw, dh);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = EXPORT.accent;
+        ctx.font = '700 19px ' + FONT;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(fitText(ctx, (m.names[0] || '?').slice(0, 1), avR * 2 - 8), avCx, avCy + 1);
+      }
+      ctx.beginPath();
+      ctx.arc(avCx, avCy, avR, 0, Math.PI * 2);
+      ctx.strokeStyle = EXPORT.border;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+
+      // 이름 · 다른 이름 · 한 줄 설명
+      const textW = CARD.w - 16;
+      let ty = top + CARD.padTop + CARD.avatar + CARD.gap;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = EXPORT.text;
+      ctx.font = '700 13px ' + FONT;
+      ctx.fillText(fitText(ctx, m.names[0] || '이름 없음', textW), c.x, ty + 1.5);
+      ty += CARD.nameLH;
+
+      if (m.alt) {
+        ctx.fillStyle = EXPORT.muted;
+        ctx.font = '600 10.5px ' + FONT;
+        ty += CARD.gap - 2;
+        const altLines = wrapLines(ctx, m.alt, textW, 2);
+        altLines.forEach((ln, i) => { ctx.fillText(ln, c.x, ty + i * CARD.altLH); });
+        ty += altLines.length * CARD.altLH;
+      }
+      if (m.note) {
+        ctx.fillStyle = EXPORT.muted;
+        ctx.font = '500 11px ' + FONT;
+        ty += CARD.gap;
+        ctx.fillText(fitText(ctx, m.note, textW), c.x, ty + 1);
+      }
+    });
+
+    ctx.restore();
+
+    // 푸터
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 10.5px ' + FONT;
+    ctx.fillStyle = EXPORT.muted;
+    ctx.globalAlpha = 0.7;
+    ctx.fillText('인물 ' + chars.length + '명  ·  관계 ' + links.length + '개', PAD, cssH - 16);
+    ctx.textAlign = 'right';
+    ctx.fillText('작품 기록 & 인물 관계도', cssW - PAD, cssH - 16);
+    ctx.globalAlpha = 1;
+
+    return canvas;
+  }
+
+  function loadPhoto(src) {
+    if (!src) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function sanitizeFileName(s) {
+    const t = String(s == null ? '' : s)
+      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return (t || '작품').slice(0, 60);
+  }
+
+  function downloadDataUrl(dataUrl, fileName) {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = fileName;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+  }
+
+  async function exportBoardImage() {
+    const work = getWork(currentWorkId);
+    const chars = getChars(currentWorkId);
+    const rels = getRels(currentWorkId);
+    if (!work) return;
+    if (!chars.length) {
+      showBoardNotice('아직 인물이 없어. 인물 카드를 먼저 만들어 줘.');
+      return;
+    }
+    const btn = document.getElementById('saveImageBtn');
+    if (!btn || btn.disabled) return;
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '그리는 중…';
+    try {
+      const ready = chars.every(c => !c.photo || (photoCache[c.photo] && photoCache[c.photo].naturalWidth > 0));
+      let photos;
+      if (ready) {
+        photos = chars.map(c => (c.photo ? photoCache[c.photo] : null));
+      } else {
+        photos = await Promise.all(chars.map(c => loadPhoto(c.photo)));
+      }
+      const photoById = {};
+      chars.forEach((c, i) => { photoById[c.id] = photos[i]; });
+      const canvas = drawBoardCanvas(work, chars, rels, photoById);
+      if (!canvas) throw new Error('no-canvas');
+      const dataUrl = canvas.toDataURL('image/png');
+      downloadDataUrl(dataUrl, sanitizeFileName(work.title || '작품') + '-관계도.png');
+      showBoardNotice('관계도 이미지를 만들었어. 저장하거나 공유해 줘.');
+    } catch (err) {
+      showBoardNotice('이미지를 만들지 못했어. 잠시 뒤 다시 해 봐.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = original;
+    }
+  }
+
+  document.getElementById('saveImageBtn').onclick = () => { exportBoardImage(); };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
