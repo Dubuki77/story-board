@@ -1361,10 +1361,12 @@
     return [];
   }
 
-  // 예시 작품: 『홍길동전』(허균, 조선시대 고전소설 · 저작권 만료). 사진은 넣지 않고 이니셜 아바타로만 채운다.
+  // 예시 작품: 『홍길동전』(허균, 조선시대 고전소설 · 저작권 만료). 홍길동만 썬하트 로고 사진을 넣어 사진 아바타가 어떻게 보이는지 보여 준다.
   const SAMPLE_WORK_ID = 'work_sample_1';
   const LEGACY_SAMPLE_TITLE = '나의 해방일지';
   const SAMPLE_MIGRATED_KEY = 'sample_migrated_honggildong';
+  // 예시 인물 사진으로 쓰는 썬하트 로고(192×192 정사각 PNG, 흰 배경). 작품 목록·관계도 아바타에 그대로 쓰인다.
+  const SUNHEART_LOGO_URL = 'data:image/png;base64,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';
 
   function sampleData() {
     const work = {
@@ -1382,7 +1384,7 @@
         id: 'c1', name: '홍길동', names: ['홍길동', '길동', '율도국 왕'], note: '율도국의 왕이 된 서자',
         quotes: '“아비를 아비라, 형을 형이라 부르지 못한다면 무엇 하러 이 세상에 났겠는가.” — 호부호형을 허하라',
         detail: '홍 판서의 서자로 태어나 아버지와 형을 이름으로 부르지 못했다. 집을 나와 도술을 익혔고, 활빈당을 이끌어 탐관오리를 벌이고 백성을 도왔다. 마침내 율도국을 세워 왕이 되었다.',
-        photo: '', x: 188, y: 258
+        photo: SUNHEART_LOGO_URL, x: 188, y: 258
       },
       {
         id: 'c2', name: '홍 판서', names: ['홍 판서'], note: '서자를 알아보지 못한 아버지',
@@ -1442,6 +1444,36 @@
   migrateLegacySample();
 
   initDefaultsIfEmpty();
+
+  // 이미 『홍길동전』 예시를 저장해 둔 사람에게도 홍길동 사진을 한 번만 채운다.
+  // 홍길동의 사진이 비어 있을 때만 넣으므로, 직접 다른 사진으로 바꿨거나 지운 경우는 건드리지 않는다.
+  const SAMPLE_PHOTO_MIGRATED_KEY = 'sample_photo_honggildong_v1';
+  let samplePhotoSeededNow = false;   // 이번 화면에서 사진을 채웠는지 (동기화가 옛 데이터로 덮으면 한 번 되돌린다)
+  // 홍길동 사진이 비어 있을 때만 채운다. 직접 다른 사진으로 바꿨거나 지운 인물은 건드리지 않는다.
+  function fillSampleHonggildongPhoto() {
+    let chars;
+    try { chars = JSON.parse(localStorage.getItem('chars_' + SAMPLE_WORK_ID) || 'null'); } catch { return false; }
+    if (!Array.isArray(chars)) return false;
+    let changed = false;
+    chars.forEach(c => {
+      if (!c || typeof c !== 'object' || c.photo) return;
+      if (namesOf(c).indexOf('홍길동') === -1) return;
+      c.photo = SUNHEART_LOGO_URL;
+      changed = true;
+    });
+    if (changed) saveChars(SAMPLE_WORK_ID, chars);
+    return changed;
+  }
+  function migrateSampleHonggildongPhoto() {
+    if (localStorage.getItem(SAMPLE_PHOTO_MIGRATED_KEY) === '1') return;
+    let index;
+    try { index = JSON.parse(localStorage.getItem('works_index') || '[]'); } catch { return; }
+    if (!Array.isArray(index) || index.indexOf(SAMPLE_WORK_ID) === -1) return;
+    samplePhotoSeededNow = fillSampleHonggildongPhoto();
+    localStorage.setItem(SAMPLE_PHOTO_MIGRATED_KEY, '1');
+  }
+
+  migrateSampleHonggildongPhoto();
 
   // 관계선 팔레트가 딥 파스텔 톤으로 바뀌면서, 예전 팔레트로 저장된 관계선 색을 새 톤으로 한 번 옮긴다.
   const REL_PALETTE_MIGRATED_KEY = 'rel_palette_muted_v1';
@@ -4316,6 +4348,8 @@
       var added = 0;
       if (row && !isEmptyData(row.data)) {
         added = mergeRemoteIntoLocal(row.data).added;
+        // 클라우드에 옛 예시가 올라가 있으면 방금 채운 홍길동 사진이 덮여 사라진다 — 한 번 되돌린다.
+        if (samplePhotoSeededNow) fillSampleHonggildongPhoto();
         refreshUiAfterSync();
       }
       await uploadData(collectLocalData());
