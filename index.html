@@ -178,6 +178,35 @@
     box-shadow: 0 4px 14px rgba(43, 47, 58, 0.22);
   }
 
+  /* 그룹 상자: 소속 인물 카드를 감싸는 은은한 파스텔 박스 (카드 뒤 z-index 2) */
+  .group-box {
+    position: absolute;
+    border-radius: 24px;
+    border: 1.6px dashed #C0B4E6;
+    background: rgba(234, 228, 250, 0.62);
+    z-index: 2;
+    cursor: grab;
+    touch-action: none;
+    -webkit-user-select: none; user-select: none;
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .group-box:active { cursor: grabbing; }
+  .group-box.selected {
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .group-badge {
+    position: absolute; top: 7px; left: 12px;
+    max-width: calc(100% - 24px);
+    display: inline-block;
+    background: var(--surface); color: var(--text);
+    border: 1.4px solid #C0B4E6;
+    border-radius: 999px; padding: 3px 10px;
+    font-size: 12px; font-weight: 700; line-height: 16px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 1px 6px rgba(43, 47, 58, 0.07);
+    pointer-events: none;
+  }
+
   /* Ultra-simple character card */
   .char-card {
     position: absolute;
@@ -278,9 +307,37 @@
   .tool-btn.icon-btn:disabled { opacity: 0.3; }
   @media (max-width: 380px) {
     .board-toolbar { gap: 5px; padding: 5px; }
-    .tool-btn { font-size: 12px; padding: 7px 10px; }
+    .tool-btn { font-size: 12px; padding: 7px 9px; }
     .tool-btn.icon-btn { width: 30px; padding: 7px 0; font-size: 14px; }
+    /* 360px 폭: 이미지 저장은 아이콘만 남겨 한 줄에 다 들어가게 한다 */
+    .tool-btn .tool-label { display: none; }
+    #saveImageBtn { width: 30px; padding: 7px 0; font-size: 14px; text-align: center; }
   }
+
+  /* 그룹 편집 시트의 소속 인물 고르기 */
+  .group-member-list {
+    display: flex; flex-direction: column; gap: 6px;
+    max-height: 210px; overflow-y: auto;
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 8px; background: var(--bg);
+  }
+  .group-member-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .group-member-item.on { border-color: var(--accent); background: var(--accent-soft); }
+  .group-member-item input { width: 16px; height: 16px; accent-color: var(--accent); flex-shrink: 0; }
+  .group-member-item .gm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .group-member-item .gm-note { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
+  .group-hint { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; line-height: 1.4; }
+  .group-empty { font-size: 12.5px; color: var(--muted); padding: 6px; text-align: center; }
+  .group-color-dot {
+    width: 34px; height: 34px; border-radius: 12px;
+    border: 2px solid transparent; cursor: pointer; padding: 0;
+  }
+  .group-color-dot.active { border-color: var(--text); }
 
   /* Notes / Review panel */
   .notes-panel {
@@ -391,6 +448,47 @@
     -webkit-tap-highlight-color: transparent;
   }
   .backup-btn:active { background: var(--accent-soft); }
+  .backup-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* 선택 모드 + 선택 액션 바 */
+  .select-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 8px 10px; background: var(--surface);
+    border: 1px solid var(--accent); border-radius: 14px;
+  }
+  .select-bar[hidden] { display: none; }
+  .select-count { font-size: 12.5px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .select-actions { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .select-actions .btn-sm { padding: 7px 10px; font-size: 12px; }
+  .select-actions .btn-sm.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+  .select-actions .btn-sm.danger.confirming { background: var(--danger); color: #fff; }
+  .select-actions .btn-sm:disabled { opacity: 0.45; }
+  .wl-check {
+    width: 20px; height: 20px; flex-shrink: 0;
+    border-radius: 6px; border: 1.6px solid var(--border);
+    background: var(--surface); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; line-height: 1;
+  }
+  .wl-check.on { background: var(--accent); border-color: var(--accent); }
+  tr.selected-row td { background: var(--accent-soft); }
+  .wl-card.selected-card { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .col-check { width: 34px; }
+  .col-order { width: 78px; }
+  .wl-order { display: flex; gap: 4px; justify-content: flex-end; }
+  .wl-order button, .wl-card-order button {
+    width: 28px; height: 26px; padding: 0;
+    border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text);
+    font-size: 10px; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wl-order button:active, .wl-card-order button:active { background: var(--accent-soft); }
+  .wl-order button:disabled, .wl-card-order button:disabled { opacity: 0.32; cursor: default; }
+  .wl-card-order { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; justify-content: center; }
+  .wl-card-order button { width: 26px; height: 22px; }
+  .wl-card .wl-check { margin-top: 1px; }
   .backup-info {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
     padding: 12px 14px; display: flex; flex-direction: column; gap: 4px;
@@ -404,6 +502,12 @@
     gap: 10px; flex-wrap: wrap;
   }
   .list-count { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .list-notice {
+    display: none; font-size: 12.5px; font-weight: 700; color: var(--ok);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 12px; line-height: 1.4;
+  }
+  .list-notice.show { display: block; }
   .list-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin: 2px 4px 0; }
   .wl-empty {
     text-align: center; color: var(--muted); font-size: 13.5px;
@@ -931,6 +1035,7 @@
             </marker>
           </defs>
         </svg>
+        <div id="groupsLayer"></div>
         <div id="labelsLayer"></div>
         <div id="cardsLayer"></div>
       </div>
@@ -940,8 +1045,9 @@
       <div class="board-notice" id="boardNotice" role="status" aria-live="polite"></div>
       <div class="board-toolbar">
         <button type="button" class="tool-btn primary" id="addCharBtn">+ 인물</button>
+        <button type="button" class="tool-btn" id="addGroupBtn" title="그룹으로 묶기" aria-label="그룹으로 묶기">👥 그룹</button>
         <button type="button" class="tool-btn" id="connectModeBtn" title="관계 잇기" aria-label="관계 잇기">🔗 관계</button>
-        <button type="button" class="tool-btn" id="saveImageBtn">🖼 이미지 저장</button>
+        <button type="button" class="tool-btn" id="saveImageBtn"><span aria-hidden="true">🖼</span><span class="tool-label"> 이미지 저장</span></button>
         <button type="button" class="tool-btn icon-btn" id="undoBtn" disabled aria-label="되돌리기 (Ctrl+Z)" title="되돌리기 (Ctrl+Z)"><span aria-hidden="true">↩</span></button>
         <button type="button" class="tool-btn icon-btn" id="redoBtn" disabled aria-label="앞으로 되돌리기 (Ctrl+Shift+Z)" title="앞으로 되돌리기 (Ctrl+Shift+Z)"><span aria-hidden="true">↪</span></button>
       </div>
@@ -1027,11 +1133,21 @@
           </div>
           <div class="list-side">
           <span class="list-count" id="listCount"></span>
+          <button type="button" class="backup-btn" id="selectModeBtn" aria-pressed="false" title="작품 여러 개를 골라 한 번에 지우기">☑ 선택</button>
           <button type="button" class="backup-btn" id="backupExportBtn" title="모든 작품을 JSON 파일로 저장">💾 백업</button>
           <label class="backup-btn" id="backupImportBtn" for="backupFileInput" title="JSON 백업 파일 불러오기" role="button" tabindex="0">📂 복원</label>
           <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none">
           </div>
         </div>
+        <div class="select-bar" id="selectBar" hidden>
+          <span class="select-count" id="selectCount">0개 선택</span>
+          <div class="select-actions">
+            <button type="button" class="btn-sm" id="selectAllBtn">전체 선택</button>
+            <button type="button" class="btn-sm" id="selectNoneBtn">선택 해제</button>
+            <button type="button" class="btn-sm danger" id="selectDeleteBtn">선택 삭제 (0개)</button>
+          </div>
+        </div>
+        <div class="list-notice" id="listNotice" role="status" aria-live="polite"></div>
         <div id="workListContainer"></div>
         <p class="list-hint">장르·세계관은 감상·분석 탭에서 언제든 바꿀 수 있어. 행을 누르면 그 작품의 관계도로 가.</p>
       </div>
@@ -1114,10 +1230,44 @@
         <span>직접 고르기</span>
       </label>
     </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">선 모양</div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-sm" id="relStyleStraightBtn">기본 (╱)</button>
+        <button type="button" class="btn-sm" id="relStyleOrthoBtn">직각 (└)</button>
+      </div>
+    </div>
     <button type="button" class="btn-sm rel-add-same" id="addRelSamePairBtn">+ 이 두 인물에 관계 하나 더</button>
     <div class="sheet-actions">
       <button type="button" class="btn-danger" id="deleteRelBtn">선 지우기</button>
       <button type="button" class="btn-primary" id="saveRelBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Group Edit Sheet -->
+<div class="backdrop" id="groupBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="groupSheetTitle">새 그룹</span>
+      <button type="button" class="close-x" id="closeGroupSheet" aria-label="닫기">✕</button>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">그룹 이름</div>
+      <input type="text" id="groupNameInput" placeholder="예: 쌍둥이 형제, 어벤져스, 활빈당">
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">함께 묶을 인물</div>
+      <div class="group-member-list" id="groupMemberList"></div>
+      <p class="group-hint" id="groupMemberHint">한 명 이상 고르면 카드가 은은한 박스로 묶여. 박스를 끌면 안의 인물이 같이 움직여.</p>
+    </div>
+    <div>
+      <div class="field-label" style="margin-bottom:6px;">상자 색</div>
+      <div class="color-row" id="groupColorRow"></div>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-danger" id="deleteGroupBtn">그룹 삭제</button>
+      <button type="button" class="btn-primary" id="saveGroupBtn">저장</button>
     </div>
   </div>
 </div>
@@ -1552,6 +1702,17 @@
     localStorage.setItem('rels_' + wId, JSON.stringify(list));
     noteLocalChange();
   }
+  // 그룹: 인물 카드를 은은한 파스텔 박스로 묶어 두는 단위. 관계선의 출발·도착도 될 수 있다.
+  function getGroups(wId) {
+    try {
+      const list = JSON.parse(localStorage.getItem('groups_' + wId) || '[]');
+      return Array.isArray(list) ? list : [];
+    } catch { return []; }
+  }
+  function saveGroups(wId, list) {
+    localStorage.setItem('groups_' + wId, JSON.stringify(Array.isArray(list) ? list : []));
+    noteLocalChange();
+  }
 
   let currentWorkId = sessionStorage.getItem('current_work_id') || getWorksIndex()[0];
   if (!currentWorkId || !getWork(currentWorkId)) {
@@ -1563,10 +1724,13 @@
   const MAX_SCALE = 2.2;
   let connectMode = false;
   let connectFromId = null;
+  const CONNECT_FIRST_MSG = '첫 번째 인물이나 그룹을 눌러 줘';
+  const CONNECT_SECOND_MSG = '연결할 두 번째 인물이나 그룹을 눌러 줘';
 
   const boardWrap = document.getElementById('boardWrap');
   const canvasStage = document.getElementById('canvasStage');
   const linksSvg = document.getElementById('linksSvg');
+  const groupsLayer = document.getElementById('groupsLayer');
   const labelsLayer = document.getElementById('labelsLayer');
   const cardsLayer = document.getElementById('cardsLayer');
   const emptyHint = document.getElementById('emptyHint');
@@ -1604,7 +1768,7 @@
 
   function snapshotState(workId) {
     const id = workId || currentWorkId;
-    return { workId: id, chars: deepCopy(getChars(id)), rels: deepCopy(getRels(id)) };
+    return { workId: id, chars: deepCopy(getChars(id)), rels: deepCopy(getRels(id)), groups: deepCopy(getGroups(id)) };
   }
 
   function statesEqual(a, b) {
@@ -1638,16 +1802,19 @@
   function resetTransientUi() {
     cardDrag = null;
     labelDrag = null;
+    groupDrag = null;
     connectMode = false;
     connectFromId = null;
     connectModeBtn.classList.remove('active');
     connectBanner.classList.remove('show');
-    connectBanner.textContent = '첫 번째 인물을 눌러 줘';
+    connectBanner.textContent = CONNECT_FIRST_MSG;
     charBackdrop.classList.remove('show');
     relBackdrop.classList.remove('show');
+    if (groupBackdrop) groupBackdrop.classList.remove('show');
     if (cropBackdrop && cropBackdrop.classList.contains('show')) closeCropper();
     editingCharId = null;
     editingRelId = null;
+    editingGroupId = null;
     tempPhoto = '';
   }
 
@@ -1655,6 +1822,7 @@
     if (!snap || snap.workId !== currentWorkId) return false;
     saveChars(currentWorkId, deepCopy(snap.chars));
     saveRels(currentWorkId, deepCopy(snap.rels));
+    saveGroups(currentWorkId, deepCopy(snap.groups || []));
     resetTransientUi();
     renderBoard();
     updateHistoryButtons();
@@ -1841,6 +2009,7 @@
   let pinchInfo = null;               // 두 손가락 핀치
   let cardDrag = null;                // 카드 하나 끌기 (두 번째 손가락이 오면 취소)
   let labelDrag = null;               // 관계 라벨 하나 끌기 (두 번째 손가락이 오면 취소)
+  let groupDrag = null;               // 그룹 하나 끌기 = 소속 인물 모두 함께 이동
   let suppressTapUntil = 0;           // 핀치 직후 카드가 잘못 눌리지 않게
   let suppressClickUntil = 0;         // 이동·확대 직후 관계선이 잘못 눌리지 않게
 
@@ -1882,7 +2051,7 @@
   function isBoardBackground(target) {
     if (!target || !boardWrap.contains(target)) return false;
     // 카드·관계 라벨·툴바·줌 버튼 위에서는 배경 이동을 시작하지 않는다
-    return !(target.closest && target.closest('.char-card, .link-label-pill, .board-toolbar, .zoom-controls, .connect-banner, .board-notice, .empty-hint'));
+    return !(target.closest && target.closest('.char-card, .group-box, .link-label-pill, .board-toolbar, .zoom-controls, .connect-banner, .board-notice, .empty-hint'));
   }
 
   boardWrap.addEventListener('pointerdown', (e) => {
@@ -2218,6 +2387,19 @@
     const a = String(r.from || ''), b = String(r.to || '');
     return a < b ? a + '|' + b : b + '|' + a;
   }
+  // 카드·그룹 상자 가운데에서 (tx, ty) 방향으로 상자 테두리(과 pad)를 나가는 점.
+  // 그룹은 카드보다 커서 중심에서의 거리만으로는 선이 상자 안에서 시작되므로 이 점을 쓴다.
+  function boxEdgePoint(entity, box, tx, ty, pad) {
+    const hw = (box ? box.hw : 56) + (pad || 0);
+    const hh = (box ? box.hh : 62) + (pad || 0);
+    const dx = tx - entity.x, dy = ty - entity.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const d = Math.min(ux ? hw / Math.abs(ux) : Infinity, uy ? hh / Math.abs(uy) : Infinity);
+    if (!isFinite(d)) return { x: tx, y: ty };
+    return { x: entity.x + ux * d, y: entity.y + uy * d };
+  }
+
   // 한 관계의 선 시작·끝, 라벨 자리, 곡선 제어점을 계산한다.
   // 라벨이 기본 자리에서 벗어나 있으면(r.dx·r.dy) 2차 베지에 곡선의 t=0.5가 정확히 라벨 중심이
   // 되도록 제어점을 잡는다. 그래서 라벨을 어느 방향으로 끌어도 선이 라벨을 지나며 같이 휘어 온다.
@@ -2226,10 +2408,19 @@
     const dx = b.x - a.x, dy = b.y - a.y;
     const dist = Math.hypot(dx, dy) || 1;
     const gap = Math.min(42, dist * 0.35);
-    const x1 = a.x + (dx / dist) * gap;
-    const y1 = a.y + (dy / dist) * gap;
+    let x1 = a.x + (dx / dist) * gap;
+    let y1 = a.y + (dy / dist) * gap;
     let x2 = b.x - (dx / dist) * gap;
     let y2 = b.y - (dy / dist) * gap;
+    // 그룹 상자는 커서 중심에서 42px은 아직 상자 안쪽이다. 그룹이 걸린 선은 상자 테두리 밖에서 시작한다.
+    if (a.isGroup) {
+      const p = boxEdgePoint(a, boxFor(a.id || r.from), b.x, b.y, 2);
+      x1 = p.x; y1 = p.y;
+    }
+    if (b.isGroup && r.dir !== 'one') {
+      const p = boxEdgePoint(b, boxFor(b.id || r.to), a.x, a.y, 2);
+      x2 = p.x; y2 = p.y;
+    }
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     const labelX = baseLabelX + offX;
     const labelY = baseLabelY + offY;
@@ -2248,6 +2439,55 @@
     return { x1, y1, x2, y2, mx, my, cx, cy, labelX, labelY, endAngle };
   }
 
+  // 직각(└) 경로: 상자 테두리에서 나가 라벨 자리를 정확히 지나 도착 상자 테두리에 닿는
+  // 수직·수평 구간으로 꺾는다. 가로/세로 거리 중 긴 쪽을 먼저 가는 쪽으로 잡는다.
+  function orthoGeometry(r, a, b, labelX, labelY, boxFor) {
+    const boxA = boxFor(a.id || r.from);
+    const boxB = boxFor(b.id || r.to);
+    const startPad = 2;
+    const endPad = (r.dir === 'one') ? REL_ARROW_GAP : 2;
+    const hwA = (boxA ? boxA.hw : 56) + startPad, hhA = (boxA ? boxA.hh : 62) + startPad;
+    const hwB = (boxB ? boxB.hw : 56) + endPad, hhB = (boxB ? boxB.hh : 62) + endPad;
+    const horizFirst = Math.abs(b.x - a.x) >= Math.abs(b.y - a.y);
+    const sx = Math.sign(b.x - a.x) || 1;
+    const sy = Math.sign(b.y - a.y) || 1;
+
+    let x1, y1;
+    if (horizFirst) { x1 = a.x + sx * hwA; y1 = a.y; }
+    else { x1 = a.x; y1 = a.y + sy * hhA; }
+
+    let pts;
+    if (horizFirst) {
+      pts = [[x1, y1], [labelX, y1], [labelX, labelY], [b.x, labelY], [b.x, b.y]];
+    } else {
+      pts = [[x1, y1], [x1, labelY], [labelX, labelY], [labelX, b.y], [b.x, b.y]];
+    }
+    // 마지막 구간이 도착 상자 테두리에 닿는 곳으로 끝점을 당긴다 (화살표가 상자 밖에 보이게)
+    const prev = pts[pts.length - 2];
+    const last = pts[pts.length - 1];
+    let ex, ey;
+    if (Math.abs(last[0] - prev[0]) < 0.01) {
+      const dir = Math.sign(last[1] - prev[1]) || 1;
+      ex = last[0]; ey = b.y - dir * hhB;
+    } else {
+      const dir = Math.sign(last[0] - prev[0]) || 1;
+      ex = b.x - dir * hwB; ey = last[1];
+    }
+    pts[pts.length - 1] = [ex, ey];
+    // 같은 자리에 겹치거나 거꾸로 가는 중간 점은 합친다
+    const clean = [];
+    pts.forEach(p => {
+      const q = clean[clean.length - 1];
+      if (q && Math.abs(q[0] - p[0]) < 0.01 && Math.abs(q[1] - p[1]) < 0.01) return;
+      clean.push(p);
+    });
+    const endAngle = Math.atan2(ey - prev[1], ex - prev[0]);
+    return {
+      x1, y1, x2: ex, y2: ey, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2,
+      cx: null, cy: null, labelX, labelY, endAngle, ortho: true, points: clean
+    };
+  }
+
   function layoutRelations(rels, charMap, boxOf) {
     const groups = {};
     const order = [];
@@ -2259,7 +2499,7 @@
       groups[key].push(r);
     });
     const n2 = (v) => Math.round(v * 100) / 100;
-    const boxFor = (id) => (boxOf ? boxOf(id) : relationCardBox(id));
+    const boxFor = (id) => (boxOf ? boxOf(id) : entityBoxOf(id));
     const out = [];
     order.forEach(key => {
       const group = groups[key];
@@ -2268,13 +2508,18 @@
         const baseLabelX = (a.x + b.x) / 2;
         const baseLabelY = (a.y + b.y) / 2 + (group.length > 1 ? idx * REL_LABEL_GAP : 0);
         const offX = Number(r.dx) || 0, offY = Number(r.dy) || 0;
-        const G = relationGeometry(r, a, b, baseLabelX, baseLabelY, offX, offY,
-                                   group.length > 1 && idx > 0, boxFor);
+        const ortho = r.style === 'ortho';
+        const G = ortho
+          ? orthoGeometry(r, a, b, baseLabelX + offX, baseLabelY + offY, boxFor)
+          : relationGeometry(r, a, b, baseLabelX, baseLabelY, offX, offY,
+                             group.length > 1 && idx > 0, boxFor);
         out.push({
           r, a, b,
           x1: n2(G.x1), y1: n2(G.y1), x2: n2(G.x2), y2: n2(G.y2),
           mx: n2(G.mx), my: n2(G.my),
           cx: G.cx == null ? null : n2(G.cx), cy: G.cy == null ? null : n2(G.cy),
+          ortho: !!G.ortho,
+          points: G.points ? G.points.map(p => [n2(p[0]), n2(p[1])]) : null,
           labelX: n2(G.labelX), labelY: n2(G.labelY), endAngle: G.endAngle,
           baseLabelX: n2(baseLabelX), baseLabelY: n2(baseLabelY),
           idx, groupLen: group.length,
@@ -2293,6 +2538,76 @@
       if (el && el.offsetWidth && el.offsetHeight) { w = el.offsetWidth; h = el.offsetHeight; }
     } catch (err) { /* 잴 수 없으면 기본 크기 */ }
     return { hw: w / 2, hh: h / 2 };
+  }
+
+  // ---- 그룹 상자 계산 ----
+  // 소속 인물 카드들의 바운딩 박스를 여백(좌우 20 · 상단 라벨 36 · 하단 20)으로 감싼다.
+  const GROUP_PAD = { x: 20, top: 36, bottom: 20 };
+  function groupBounds(g, charMap, boxOf) {
+    const ids = (g && Array.isArray(g.memberIds)) ? g.memberIds : [];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, n = 0;
+    ids.forEach(id => {
+      const c = charMap && charMap[id];
+      if (!c) return;
+      const b = boxOf ? boxOf(id) : relationCardBox(id);
+      minX = Math.min(minX, c.x - b.hw); maxX = Math.max(maxX, c.x + b.hw);
+      minY = Math.min(minY, c.y - b.hh); maxY = Math.max(maxY, c.y + b.hh);
+      n++;
+    });
+    if (!n) return null;
+    const x = minX - GROUP_PAD.x, y = minY - GROUP_PAD.top;
+    const w = (maxX - minX) + GROUP_PAD.x * 2;
+    const h = (maxY - minY) + GROUP_PAD.top + GROUP_PAD.bottom;
+    return { x, y, w, h, cx: x + w / 2, cy: y + h / 2 };
+  }
+
+  // 관계선 대상(인물 카드 또는 그룹 상자)의 반폭·반높이
+  function entityBoxOf(id) {
+    const g = getGroups(currentWorkId).find(x => x.id === id);
+    if (g) {
+      const charMap = {};
+      getChars(currentWorkId).forEach(c => { charMap[c.id] = c; });
+      const b = groupBounds(g, charMap, relationCardBox);
+      if (b) return { hw: b.w / 2, hh: b.h / 2 };
+    }
+    return relationCardBox(id);
+  }
+
+  // 관계선을 그릴 대상들: 인물 카드 + 그룹 상자(가운데·크기). from/to 어느 쪽에도 올 수 있다.
+  function buildEntities(chars, groups, boxOf) {
+    const charMap = {};
+    chars.forEach(c => { charMap[c.id] = c; });
+    const entities = {};
+    chars.forEach(c => { entities[c.id] = { id: c.id, x: c.x, y: c.y, isGroup: false, char: c }; });
+    (groups || []).forEach(g => {
+      const b = groupBounds(g, charMap, boxOf);
+      if (!b) return;
+      entities[g.id] = { id: g.id, x: b.cx, y: b.cy, isGroup: true, group: g, bounds: b };
+    });
+    return { entities, charMap };
+  }
+
+  // 그룹 상자 색: 은은한 파스텔. 라이트·다크 테마별로 다른 톤을 쓴다.
+  const GROUP_COLORS = ['lavender', 'mint', 'peach', 'butter', 'sky', 'rose'];
+  const GROUP_PALETTE = {
+    lavender: { light: { bg: '#E9E3FA', border: '#BEB2E6' }, dark: { bg: '#332E48', border: '#5B5180' } },
+    mint:     { light: { bg: '#E0F1E8', border: '#A9D2BE' }, dark: { bg: '#25382F', border: '#46705D' } },
+    peach:    { light: { bg: '#FBE7D9', border: '#E6BA9C' }, dark: { bg: '#3C2E26', border: '#6F5445' } },
+    butter:   { light: { bg: '#F8F0D6', border: '#DBC48B' }, dark: { bg: '#37311F', border: '#6B5E39' } },
+    sky:      { light: { bg: '#DFECF9', border: '#ABCCE8' }, dark: { bg: '#25323E', border: '#45647F' } },
+    rose:     { light: { bg: '#FAE2E9', border: '#E3AFC0' }, dark: { bg: '#3B2830', border: '#6F4B59' } }
+  };
+  function groupColorOf(g, theme) {
+    const key = GROUP_COLORS.indexOf(g && g.color) !== -1 ? g.color : GROUP_COLORS[0];
+    const p = GROUP_PALETTE[key];
+    const mode = (theme || currentTheme()) === 'dark' ? 'dark' : 'light';
+    return { bg: p[mode].bg, border: p[mode].border, key };
+  }
+  function hexToRgba(hex, alpha) {
+    const m = /^#([0-9a-fA-F]{6})$/.exec(String(hex || ''));
+    if (!m) return hex;
+    const v = parseInt(m[1], 16);
+    return 'rgba(' + ((v >> 16) & 255) + ', ' + ((v >> 8) & 255) + ', ' + (v & 255) + ', ' + alpha + ')';
   }
 
   // 화살표 머리가 도착 카드의 바깥 테두리 바로 앞에 또렷이 보이도록,
@@ -2333,6 +2648,9 @@
   }
 
   function relPathD(L) {
+    if (L.ortho && L.points && L.points.length > 1) {
+      return 'M ' + L.points.map(p => p[0] + ' ' + p[1]).join(' L ');
+    }
     return L.cx == null
       ? 'M ' + L.x1 + ' ' + L.y1 + ' L ' + L.x2 + ' ' + L.y2
       : 'M ' + L.x1 + ' ' + L.y1 + ' Q ' + L.cx + ' ' + L.cy + ' ' + L.x2 + ' ' + L.y2;
@@ -2340,15 +2658,18 @@
 
   // 라벨을 끄는 동안 선을 그 자리에서 다시 그리기 위해 관계별 SVG 요소를 기억해 둔다
   const relDomById = new Map();
-  function drawRelLinks(charMap) {
-    if (!charMap) {
-      charMap = {};
-      getChars(currentWorkId).forEach(c => { charMap[c.id] = c; });
+  // 카드·그룹 상자 DOM (그룹 드래그 중 위치를 바로 옮기고 잴 때 쓴다)
+  const cardElById = new Map();
+  const groupElById = new Map();
+  function drawRelLinks(entities) {
+    if (!entities) {
+      const chars = getChars(currentWorkId);
+      entities = buildEntities(chars, getGroups(currentWorkId), relationCardBox).entities;
     }
     Array.from(linksSvg.querySelectorAll('.rel-group')).forEach(el => el.remove());
     labelsLayer.innerHTML = '';
     relDomById.clear();
-    layoutRelations(getRels(currentWorkId), charMap).forEach(L => {
+    layoutRelations(getRels(currentWorkId), entities).forEach(L => {
       const r = L.r;
       const col = relColor(r);
       const d = relPathD(L);
@@ -2408,8 +2729,10 @@
   function previewRelDrag(relId, offX, offY) {
     const d = relDomById.get(relId);
     if (!d) return;
-    const G = relationGeometry(d.r, d.a, d.b, d.L.baseLabelX, d.L.baseLabelY, offX, offY,
-                               d.L.forceCurve, relationCardBox);
+    const G = (d.r.style === 'ortho')
+      ? orthoGeometry(d.r, d.a, d.b, d.L.baseLabelX + offX, d.L.baseLabelY + offY, entityBoxOf)
+      : relationGeometry(d.r, d.a, d.b, d.L.baseLabelX, d.L.baseLabelY, offX, offY,
+                         d.L.forceCurve, entityBoxOf);
     const path = relPathD(G);
     d.line.setAttribute('d', path);
     if (d.hit) d.hit.setAttribute('d', path);
@@ -2493,7 +2816,7 @@
 
   function renderBoard() {
     const chars = getChars(currentWorkId);
-    const rels = getRels(currentWorkId);
+    const groups = getGroups(currentWorkId);
     emptyHint.style.display = chars.length === 0 ? 'block' : 'none';
 
     // 지금 작품의 사진만 캐시에 남겨 둔다
@@ -2504,15 +2827,15 @@
     // Clear existing
     Array.from(linksSvg.querySelectorAll('.rel-group')).forEach(el => el.remove());
     labelsLayer.innerHTML = '';
+    groupsLayer.innerHTML = '';
     cardsLayer.innerHTML = '';
+    groupElById.clear();
+    cardElById.clear();
 
     const charMap = {};
     chars.forEach(c => { charMap[c.id] = c; });
 
-    // Draw links (같은 두 인물 사이 관계가 여러 개면 라벨을 아래로 쌓고 선을 곡선으로 벌림)
-    drawRelLinks(charMap);
-
-    // Draw cards
+    // Draw cards (그룹 상자·화살표가 카드의 실제 크기에 맞춰지도록 카드를 먼저 그린다)
     chars.forEach(c => {
       const card = document.createElement('div');
       card.className = 'char-card' + (connectFromId === c.id ? ' selected' : '');
@@ -2597,19 +2920,169 @@
       });
 
       cardsLayer.appendChild(card);
+      cardElById.set(c.id, card);
     });
+
+    // 그룹 상자: 소속 카드를 감싸는 은은한 점선 박스 (카드 뒤)
+    renderGroupBoxes(groups, charMap);
+
+    // 관계선 (같은 두 인물 사이 관계가 여러 개면 라벨을 아래로 쌓고 선을 곡선으로 벌림)
+    drawRelLinks(buildEntities(chars, groups, relationCardBox).entities);
 
     updateHistoryButtons();
   }
 
+  function updateLinesLiveAll() {
+    const chars = getChars(currentWorkId);
+    const groups = getGroups(currentWorkId);
+    const built = buildEntities(chars, groups, relationCardBox);
+    refreshGroupsLive(built.charMap);
+    drawRelLinks(built.entities);
+  }
+
+  // ---- 그룹 상자 그리기 ----
+  // 소속 카드를 감싸는 은은한 점선 박스 + 상단 왼쪽 이름 배지. 배지·테두리를 누르면 그룹 편집,
+  // 상자(빈 곳)를 끌면 소속 인물 카드가 한꺼번에 움직인다.
+  function renderGroupBoxes(groups, charMap) {
+    groupElById.clear();
+    (groups || []).forEach(g => {
+      const b = groupBounds(g, charMap, relationCardBox);
+      if (!b) return;
+      const col = groupColorOf(g);
+      const el = document.createElement('div');
+      el.className = 'group-box' + (connectFromId === g.id ? ' selected' : '');
+      el.dataset.groupId = g.id;
+      el.style.left = b.x + 'px';
+      el.style.top = b.y + 'px';
+      el.style.width = b.w + 'px';
+      el.style.height = b.h + 'px';
+      el.style.borderColor = col.border;
+      el.style.background = hexToRgba(col.bg, currentTheme() === 'dark' ? 0.5 : 0.62);
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', (g.name || '그룹') + ' 그룹 편집');
+
+      const badge = document.createElement('span');
+      badge.className = 'group-badge';
+      badge.style.borderColor = col.border;
+      badge.textContent = g.name || '그룹';
+      el.appendChild(badge);
+
+      attachGroupInteractions(el, g);
+      groupsLayer.appendChild(el);
+      groupElById.set(g.id, el);
+    });
+  }
+
+  // 카드 하나를 끄는 동안에도 그룹 상자가 따라 리사이즈되게 위치만 다시 잡는다
+  function refreshGroupsLive(charMap) {
+    (getGroups(currentWorkId) || []).forEach(g => {
+      const el = groupElById.get(g.id);
+      if (!el) return;
+      const b = groupBounds(g, charMap, relationCardBox);
+      if (!b) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      el.style.left = b.x + 'px';
+      el.style.top = b.y + 'px';
+      el.style.width = b.w + 'px';
+      el.style.height = b.h + 'px';
+    });
+  }
+
+  const GROUP_DRAG_SLOP = 5;
+  function attachGroupInteractions(el, g) {
+    el.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      if (activePointers.size > 1 || Date.now() < suppressTapUntil) return;
+      const chars = getChars(currentWorkId);
+      const members = chars.filter(c => (g.memberIds || []).indexOf(c.id) !== -1);
+      if (!members.length) return;
+      groupDrag = {
+        pointerId: e.pointerId,
+        groupId: g.id,
+        el,
+        sx: e.clientX,
+        sy: e.clientY,
+        start: members.map(c => ({ id: c.id, x: c.x, y: c.y })),
+        dx: 0,
+        dy: 0,
+        moved: false
+      };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!groupDrag || groupDrag.pointerId !== e.pointerId) return;
+      if (connectMode) return;   // 관계 잇기 중에는 그룹을 끌지 않고 선택만 된다
+      const rawX = e.clientX - groupDrag.sx;
+      const rawY = e.clientY - groupDrag.sy;
+      if (!groupDrag.moved && Math.hypot(rawX, rawY) <= GROUP_DRAG_SLOP) return;
+      if (!groupDrag.moved) {
+        groupDrag.moved = true;
+        suppressClickUntil = Date.now() + 300;
+      }
+      const dx = rawX / view.scale, dy = rawY / view.scale;
+      groupDrag.dx = dx; groupDrag.dy = dy;
+      const chars = getChars(currentWorkId);
+      groupDrag.start.forEach(s => {
+        const c = chars.find(x => x.id === s.id);
+        if (!c) return;
+        c.x = Math.round(s.x + dx);
+        c.y = Math.round(s.y + dy);
+        const cardEl = cardElById.get(c.id);
+        if (cardEl) { cardEl.style.left = c.x + 'px'; cardEl.style.top = c.y + 'px'; }
+      });
+      const charMap = {};
+      chars.forEach(c => { charMap[c.id] = c; });
+      refreshGroupsLive(charMap);
+      const built = buildEntities(chars, getGroups(currentWorkId), relationCardBox);
+      drawRelLinks(built.entities);
+    });
+
+    el.addEventListener('pointerup', (e) => {
+      if (!groupDrag || groupDrag.pointerId !== e.pointerId) return;
+      const state = groupDrag;
+      groupDrag = null;
+      if (!state.moved) {
+        if (Date.now() >= suppressTapUntil) handleGroupTap(state.groupId);
+        return;
+      }
+      const list = getChars(currentWorkId);
+      let changed = false;
+      state.start.forEach(s => {
+        const item = list.find(x => x.id === s.id);
+        if (!item) return;
+        const nx = Math.round(s.x + state.dx), ny = Math.round(s.y + state.dy);
+        if (item.x !== nx || item.y !== ny) changed = true;
+        item.x = nx; item.y = ny;
+      });
+      if (changed) {
+        pushUndo();          // 드래그 전 좌표가 저장된 상태를 쌓는다
+        saveChars(currentWorkId, list);
+      }
+      renderBoard();
+    });
+
+    el.addEventListener('pointercancel', (e) => {
+      if (groupDrag && groupDrag.pointerId === e.pointerId) {
+        groupDrag = null;
+        renderBoard();
+      }
+    });
+  }
+
+  function handleGroupTap(groupId) {
+    if (connectMode) { handleEntityTap(groupId); return; }
+    openGroupSheet(groupId);
+  }
+
   function updateLinesLive(charId, nx, ny) {
-    // 카드 끄는 동안 선·라벨만 다시 그린다
+    // 카드 끄는 동안 선·라벨·그룹 상자만 다시 그린다
     const chars = getChars(currentWorkId);
     const target = chars.find(x => x.id === charId);
     if (target) { target.x = nx; target.y = ny; }
-    const charMap = {};
-    chars.forEach(c => { charMap[c.id] = c; });
-    drawRelLinks(charMap);
+    const built = buildEntities(chars, getGroups(currentWorkId), relationCardBox);
+    refreshGroupsLive(built.charMap);
+    drawRelLinks(built.entities);
   }
 
   function handleCardTap(charId) {
@@ -2617,17 +3090,23 @@
       openCharSheet(charId);
       return;
     }
+    handleEntityTap(charId);
+  }
+
+  // 관계 잇기: 인물 카드뿐 아니라 그룹 상자도 출발·도착이 될 수 있다.
+  function handleEntityTap(entityId) {
+    if (!connectMode) return;
     if (!connectFromId) {
-      connectFromId = charId;
-      connectBanner.textContent = '연결할 두 번째 인물을 눌러 줘';
+      connectFromId = entityId;
+      connectBanner.textContent = CONNECT_SECOND_MSG;
       renderBoard();
-    } else if (connectFromId === charId) {
+    } else if (connectFromId === entityId) {
       connectFromId = null;
-      connectBanner.textContent = '첫 번째 인물을 눌러 줘';
+      connectBanner.textContent = CONNECT_FIRST_MSG;
       renderBoard();
     } else {
       const rels = getRels(currentWorkId);
-      const newRel = { id: uid('r'), from: connectFromId, to: charId, label: '관계', dir: 'both', color: REL_DEFAULT };
+      const newRel = { id: uid('r'), from: connectFromId, to: entityId, label: '관계', dir: 'both', color: REL_DEFAULT };
       pushUndo();
       rels.push(newRel);
       saveRels(currentWorkId, rels);
@@ -2644,7 +3123,7 @@
     connectMode = !connectMode;
     connectFromId = null;
     connectModeBtn.classList.toggle('active', connectMode);
-    connectBanner.textContent = '첫 번째 인물을 눌러 줘';
+    connectBanner.textContent = CONNECT_FIRST_MSG;
     connectBanner.classList.toggle('show', connectMode);
     renderBoard();
   };
@@ -3046,10 +3525,20 @@
     }
     const before = snapshotState();
     const chars = getChars(currentWorkId).filter(x => x.id !== editingCharId);
-    const rels = getRels(currentWorkId).filter(r => r.from !== editingCharId && r.to !== editingCharId);
+    // 지운 인물은 그룹에서도 빼고, 남은 인물이 없는 그룹은 함께 지운다.
+    const oldGroups = getGroups(currentWorkId);
+    const groups = oldGroups.map(g => {
+      const ids = (g.memberIds || []).filter(id => id !== editingCharId);
+      return Object.assign({}, g, { memberIds: ids });
+    }).filter(g => (g.memberIds || []).length > 0);
+    const goneGroupIds = oldGroups.filter(g => groups.every(x => x.id !== g.id)).map(g => g.id);
+    const rels = getRels(currentWorkId).filter(r =>
+      r.from !== editingCharId && r.to !== editingCharId &&
+      goneGroupIds.indexOf(r.from) === -1 && goneGroupIds.indexOf(r.to) === -1);
     pushUndo(before);
     saveChars(currentWorkId, chars);
     saveRels(currentWorkId, rels);
+    saveGroups(currentWorkId, groups);
     charBackdrop.classList.remove('show');
     renderBoard();
   };
@@ -3058,6 +3547,7 @@
   let editingRelId = null;
   let tempRelDir = 'both';
   let tempRelColor = REL_DEFAULT;
+  let tempRelStyle = 'straight';
   const relBackdrop = document.getElementById('relBackdrop');
   const relLabelInput = document.getElementById('relLabelInput');
   const deleteRelBtn = document.getElementById('deleteRelBtn');
@@ -3071,6 +3561,7 @@
     relLabelInput.value = r.label || '';
     tempRelDir = r.dir || 'both';
     tempRelColor = relColorLight(r);
+    tempRelStyle = r.style === 'ortho' ? 'ortho' : 'straight';
     renderRelOptions();
     relBackdrop.classList.add('show');
   }
@@ -3078,6 +3569,10 @@
   function renderRelOptions() {
     document.getElementById('dirBothBtn').style.borderColor = tempRelDir === 'both' ? 'var(--accent)' : 'var(--border)';
     document.getElementById('dirOneBtn').style.borderColor = tempRelDir === 'one' ? 'var(--accent)' : 'var(--border)';
+    const straightBtn = document.getElementById('relStyleStraightBtn');
+    const orthoBtn = document.getElementById('relStyleOrthoBtn');
+    if (straightBtn) straightBtn.style.borderColor = tempRelStyle === 'straight' ? 'var(--accent)' : 'var(--border)';
+    if (orthoBtn) orthoBtn.style.borderColor = tempRelStyle === 'ortho' ? 'var(--accent)' : 'var(--border)';
     updateRelDirPreview();
     const row = document.getElementById('relColorRow');
     row.innerHTML = '';
@@ -3098,7 +3593,16 @@
     if (customWrap) customWrap.classList.toggle('active', validHex && COLORS.indexOf(pick) === -1);
   }
 
-  // 지금 연결된 방향을 「홍길동 → 활빈당」처럼 바로 보여 준다.
+  // 지금 연결된 방향을 「홍길동 → 활빈당」처럼 바로 보여 준다. (그룹 상자도 이름으로)
+  function entityNameOf(id, byId, groups) {
+    const g = (groups || []).find(x => x.id === id);
+    if (g) return (g.name || '그룹') + ' 그룹';
+    const c = byId[id];
+    if (!c) return '? ';
+    const names = namesOf(c);
+    return names[0] || '이름 없음';
+  }
+
   function updateRelDirPreview() {
     const el = document.getElementById('relDirPreview');
     if (!el) return;
@@ -3106,13 +3610,8 @@
     if (!r) { el.textContent = ''; return; }
     const byId = {};
     getChars(currentWorkId).forEach(c => { byId[c.id] = c; });
-    const nameOf = (id) => {
-      const c = byId[id];
-      if (!c) return '? ';
-      const names = namesOf(c);
-      return names[0] || '이름 없음';
-    };
-    const a = nameOf(r.from), b = nameOf(r.to);
+    const groups = getGroups(currentWorkId);
+    const a = entityNameOf(r.from, byId, groups), b = entityNameOf(r.to, byId, groups);
     const one = tempRelDir === 'one';
     el.textContent = one ? (a + ' → ' + b) : (a + ' — ' + b);
     el.setAttribute('aria-label', one ? (a + '에서 ' + b + ' 방향') : (a + '와 ' + b + ' 양방향'));
@@ -3131,7 +3630,7 @@
     if (!cur) return;
     const before = snapshotState();
     pushUndo(before);
-    const newRel = { id: uid('r'), from: cur.from, to: cur.to, label: '관계', dir: 'both', color: REL_DEFAULT };
+    const newRel = { id: uid('r'), from: cur.from, to: cur.to, label: '관계', dir: 'both', color: REL_DEFAULT, style: tempRelStyle };
     rels.push(newRel);
     saveRels(currentWorkId, rels);
     renderBoard();
@@ -3140,6 +3639,8 @@
 
   document.getElementById('dirBothBtn').onclick = () => { tempRelDir = 'both'; renderRelOptions(); };
   document.getElementById('dirOneBtn').onclick = () => { tempRelDir = 'one'; renderRelOptions(); };
+  document.getElementById('relStyleStraightBtn').onclick = () => { tempRelStyle = 'straight'; renderRelOptions(); };
+  document.getElementById('relStyleOrthoBtn').onclick = () => { tempRelStyle = 'ortho'; renderRelOptions(); };
   document.getElementById('dirFlipBtn').onclick = () => {
     const rels = getRels(currentWorkId);
     const r = rels.find(x => x.id === editingRelId);
@@ -3174,6 +3675,7 @@
       r.label = relLabelInput.value.trim() || '관계';
       r.dir = tempRelDir;
       r.color = tempRelColor;
+      r.style = tempRelStyle;
       if (!statesEqual(before.rels, rels)) pushUndo(before);
       saveRels(currentWorkId, rels);
     }
@@ -3194,6 +3696,141 @@
     relBackdrop.classList.remove('show');
     renderBoard();
   };
+
+  // ---- 그룹 편집 시트 ----
+  let editingGroupId = null;
+  let tempGroupColor = GROUP_COLORS[0];
+  const groupBackdrop = document.getElementById('groupBackdrop');
+  const groupNameInput = document.getElementById('groupNameInput');
+  const groupMemberList = document.getElementById('groupMemberList');
+  const deleteGroupBtn = document.getElementById('deleteGroupBtn');
+
+  function openGroupSheet(groupId) {
+    const chars = getChars(currentWorkId);
+    if (!chars.length) {
+      showBoardNotice('먼저 인물을 만들어 줘. 인물 카드를 그룹으로 묶을 수 있어.');
+      return;
+    }
+    editingGroupId = groupId || null;
+    deleteGroupBtn.classList.remove('confirming');
+    deleteGroupBtn.textContent = '그룹 삭제';
+    const g = groupId ? getGroups(currentWorkId).find(x => x.id === groupId) : null;
+    document.getElementById('groupSheetTitle').textContent = g ? '그룹 편집' : '새 그룹';
+    groupNameInput.value = g ? (g.name || '') : '';
+    tempGroupColor = (g && GROUP_COLORS.indexOf(g.color) !== -1) ? g.color : GROUP_COLORS[0];
+    const picked = g && Array.isArray(g.memberIds) ? g.memberIds.slice() : [];
+    renderGroupMemberList(chars, picked);
+    renderGroupColorRow();
+    deleteGroupBtn.style.display = g ? 'inline-block' : 'none';
+    groupBackdrop.classList.add('show');
+  }
+
+  function renderGroupMemberList(chars, picked) {
+    groupMemberList.innerHTML = '';
+    if (!chars.length) {
+      const empty = document.createElement('div');
+      empty.className = 'group-empty';
+      empty.textContent = '묶을 인물이 아직 없어.';
+      groupMemberList.appendChild(empty);
+      return;
+    }
+    chars.forEach(c => {
+      const row = document.createElement('label');
+      row.className = 'group-member-item' + (picked.indexOf(c.id) !== -1 ? ' on' : '');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = c.id;
+      cb.checked = picked.indexOf(c.id) !== -1;
+      cb.addEventListener('change', () => {
+        row.classList.toggle('on', !!cb.checked);
+      });
+      const nm = document.createElement('span');
+      nm.className = 'gm-name';
+      nm.textContent = namesOf(c)[0] || '이름 없음';
+      row.appendChild(cb);
+      row.appendChild(nm);
+      if (c.note) {
+        const nt = document.createElement('span');
+        nt.className = 'gm-note';
+        nt.textContent = c.note;
+        row.appendChild(nt);
+      }
+      groupMemberList.appendChild(row);
+    });
+  }
+
+  function pickedGroupMembers() {
+    const out = [];
+    Array.prototype.forEach.call(groupMemberList.querySelectorAll('input'), inp => {
+      if (inp.checked) out.push(inp.value);
+    });
+    return out;
+  }
+
+  function renderGroupColorRow() {
+    const row = document.getElementById('groupColorRow');
+    row.innerHTML = '';
+    GROUP_COLORS.forEach(key => {
+      const p = GROUP_PALETTE[key];
+      const mode = currentTheme() === 'dark' ? 'dark' : 'light';
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'group-color-dot' + (tempGroupColor === key ? ' active' : '');
+      d.style.background = p[mode].bg;
+      d.style.borderColor = tempGroupColor === key ? 'var(--text)' : p[mode].border;
+      d.setAttribute('aria-label', '상자 색 ' + key);
+      d.onclick = () => { tempGroupColor = key; renderGroupColorRow(); };
+      row.appendChild(d);
+    });
+  }
+
+  document.getElementById('saveGroupBtn').onclick = () => {
+    const memberIds = pickedGroupMembers();
+    if (!memberIds.length) {
+      showBoardNotice('그룹에 넣을 인물을 한 명 이상 골라 줘.');
+      return;
+    }
+    const name = groupNameInput.value.trim() || '그룹';
+    const before = snapshotState();
+    const groups = getGroups(currentWorkId);
+    if (editingGroupId) {
+      const g = groups.find(x => x.id === editingGroupId);
+      if (g) { g.name = name; g.memberIds = memberIds; g.color = tempGroupColor; }
+    } else {
+      groups.push({ id: uid('g'), name, memberIds, color: tempGroupColor });
+    }
+    if (!statesEqual(before.groups, groups)) pushUndo(before);
+    saveGroups(currentWorkId, groups);
+    groupBackdrop.classList.remove('show');
+    renderBoard();
+  };
+
+  deleteGroupBtn.onclick = () => {
+    if (!editingGroupId) return;
+    if (!deleteGroupBtn.classList.contains('confirming')) {
+      deleteGroupBtn.classList.add('confirming');
+      deleteGroupBtn.textContent = '한 번 더 누르면 삭제';
+      return;
+    }
+    removeGroupsByIds([editingGroupId]);
+    groupBackdrop.classList.remove('show');
+    renderBoard();
+  };
+
+  // 그룹을 지우면 그 그룹에 이어진 관계선도 같이 지운다.
+  function removeGroupsByIds(ids) {
+    if (!ids || !ids.length) return;
+    const before = snapshotState();
+    const groups = getGroups(currentWorkId).filter(g => ids.indexOf(g.id) === -1);
+    const rels = getRels(currentWorkId).filter(r => ids.indexOf(r.from) === -1 && ids.indexOf(r.to) === -1);
+    pushUndo(before);
+    saveGroups(currentWorkId, groups);
+    saveRels(currentWorkId, rels);
+  }
+
+  document.getElementById('closeGroupSheet').onclick = () => groupBackdrop.classList.remove('show');
+  groupBackdrop.onclick = (e) => { if (e.target === groupBackdrop) groupBackdrop.classList.remove('show'); };
+  document.getElementById('addGroupBtn').onclick = () => openGroupSheet(null);
 
   // Notes inputs auto-save
   ['workTitleInput', 'workDateInput', 'workReviewInput', 'workAnalysisInput'].forEach(id => {
@@ -3222,12 +3859,14 @@
     localStorage.removeItem('work_' + currentWorkId);
     localStorage.removeItem('chars_' + currentWorkId);
     localStorage.removeItem('rels_' + currentWorkId);
+    localStorage.removeItem('groups_' + currentWorkId);
     if (idx.length === 0) {
       const newId = uid('work');
       const today = new Date().toISOString().slice(0, 10);
       saveWork({ id: newId, title: '새 작품', date: today, rating: 0, review: '', analysis: '' });
       saveChars(newId, []);
       saveRels(newId, []);
+      saveGroups(newId, []);
       idx = [newId];
     }
     saveWorksIndex(idx);
@@ -3247,6 +3886,138 @@
   const workViewSegBtns = Array.prototype.slice.call(document.querySelectorAll('#workViewSeg button'));
   let workView = 'all';
   let searchQuery = '';
+
+  // ---- 선택 모드·순서 바꾸기 ----
+  let selectMode = false;
+  let selectedWorkIds = [];
+
+  function isWorkSelected(id) { return selectedWorkIds.indexOf(id) !== -1; }
+
+  // 목록 화면 안에서도 결과를 볼 수 있게 잠깐 뜨는 안내
+  let listNoticeTimer = null;
+  function showListNotice(msg) {
+    const el = document.getElementById('listNotice');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (listNoticeTimer) clearTimeout(listNoticeTimer);
+    listNoticeTimer = setTimeout(() => {
+      el.classList.remove('show');
+      listNoticeTimer = null;
+    }, 2800);
+  }
+  function toggleWorkSelection(id) {
+    const i = selectedWorkIds.indexOf(id);
+    if (i === -1) selectedWorkIds.push(id); else selectedWorkIds.splice(i, 1);
+    renderWorkList();
+  }
+  // 순서 버튼은 ‘전체’ 보고 검색 중이 아닐 때만 (장르·세계관별에서는 묶음 안 순서만 바뀌어 헷갈린다)
+  function showOrderButtons() { return workView === 'all' && searchTokens().length === 0; }
+
+  function moveWorkInIndex(id, dir) {
+    const idx = getWorksIndex();
+    const i = idx.indexOf(id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= idx.length) return false;
+    idx.splice(i, 1);
+    idx.splice(j, 0, id);
+    saveWorksIndex(idx);   // localStorage 저장 + (로그인 상태면) 클라우드 자동 동기화 + 백업 순서에 그대로 반영
+    renderWorkList();
+    return true;
+  }
+
+  function makeOrderButtons(id, compact) {
+    const wrap = document.createElement('div');
+    wrap.className = compact ? 'wl-card-order' : 'wl-order';
+    const idx = getWorksIndex();
+    const i = idx.indexOf(id);
+    const defs = [['▲', -1, '위로 이동'], ['▼', 1, '아래로 이동']];
+    defs.forEach(d => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = d[0];
+      b.setAttribute('aria-label', d[2]);
+      b.title = d[2];
+      b.disabled = i < 0 || (d[1] < 0 ? i === 0 : i >= idx.length - 1);
+      b.onclick = (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        if (e && e.preventDefault) e.preventDefault();
+        moveWorkInIndex(id, d[1]);
+      };
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+
+  function selectableIdsInList() {
+    const tokens = searchTokens();
+    return getWorksIndex().filter(id => {
+      if (!getWork(id)) return false;
+      if (!tokens.length) return true;
+      return matchWork(id, tokens).matched;
+    });
+  }
+
+  function updateSelectBar() {
+    const bar = document.getElementById('selectBar');
+    const btn = document.getElementById('selectModeBtn');
+    if (btn) {
+      btn.classList.toggle('on', selectMode);
+      btn.setAttribute('aria-pressed', selectMode ? 'true' : 'false');
+      btn.textContent = selectMode ? '✕ 선택 끝' : '☑ 선택';
+    }
+    if (bar) bar.hidden = !selectMode;
+    const cnt = document.getElementById('selectCount');
+    if (cnt) cnt.textContent = selectedWorkIds.length + '개 선택';
+    const del = document.getElementById('selectDeleteBtn');
+    if (del) {
+      del.textContent = '선택 삭제 (' + selectedWorkIds.length + '개)';
+      del.disabled = selectedWorkIds.length === 0;
+      del.classList.remove('confirming');
+    }
+    const allBtn = document.getElementById('selectAllBtn');
+    if (allBtn) allBtn.disabled = selectableIdsInList().every(id => isWorkSelected(id));
+    const noneBtn = document.getElementById('selectNoneBtn');
+    if (noneBtn) noneBtn.disabled = selectedWorkIds.length === 0;
+  }
+
+  // 선택한 작품들을 지운다 (인물·관계·그룹 데이터까지 함께). 지금 보고 있던 작품이면 남은 작품으로 전환.
+  function deleteWorksByIds(ids) {
+    const list = (ids || []).filter(id => getWork(id));
+    if (!list.length) return 0;
+    let idx = getWorksIndex().filter(id => list.indexOf(id) === -1);
+    list.forEach(id => {
+      clearHistoryFor(id);
+      try {
+        localStorage.removeItem('work_' + id);
+        localStorage.removeItem('chars_' + id);
+        localStorage.removeItem('rels_' + id);
+        localStorage.removeItem('groups_' + id);
+      } catch (e) { /* 저장소를 못 지워도 목록에서는 빠진다 */ }
+    });
+    if (!idx.length) {
+      const newId = uid('work');
+      saveWork({ id: newId, title: '새 작품', date: todayLocal(), rating: 0, review: '', analysis: '' });
+      saveChars(newId, []);
+      saveRels(newId, []);
+      saveGroups(newId, []);
+      idx = [newId];
+    }
+    saveWorksIndex(idx);
+    const currentGone = list.indexOf(currentWorkId) !== -1;
+    if (currentGone) {
+      currentWorkId = idx[0];
+      sessionStorage.setItem('current_work_id', currentWorkId);
+      view = { x: 0, y: 0, scale: 1 };
+      applyTransform();
+      renderAll();
+    }
+    selectedWorkIds = [];
+    renderWorkList();
+    if (activeTab === 'list') showListNotice(list.length + '개 작품을 지웠어.' + (currentGone ? ' 남은 작품으로 옮겼어.' : ''));
+    else showBoardNotice(list.length + '개 작품을 지웠어.');
+    return list.length;
+  }
 
   function normalizeText(v) {
     return String(v == null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim();
@@ -3374,6 +4145,18 @@
     tr.setAttribute('role', 'button');
     tr.tabIndex = 0;
     if (id === currentWorkId) tr.classList.add('active-row');
+    if (selectMode && isWorkSelected(id)) tr.classList.add('selected-row');
+
+    if (selectMode) {
+      const tdCheck = cell('td', 'col-check');
+      const box = document.createElement('span');
+      box.className = 'wl-check' + (isWorkSelected(id) ? ' on' : '');
+      box.setAttribute('role', 'checkbox');
+      box.setAttribute('aria-checked', isWorkSelected(id) ? 'true' : 'false');
+      box.textContent = isWorkSelected(id) ? '✓' : '';
+      tdCheck.appendChild(box);
+      tr.appendChild(tdCheck);
+    }
 
     const tdTitle = cell('td', 'col-title');
     const wtMain = document.createElement('div');
@@ -3432,9 +4215,22 @@
     }
     tr.appendChild(tdNames);
 
-    tr.onclick = () => gotoWork(id);
+    if (showOrderButtons()) {
+      const tdOrder = cell('td', 'col-order');
+      tdOrder.appendChild(makeOrderButtons(id, false));
+      tr.appendChild(tdOrder);
+    }
+
+    tr.onclick = () => {
+      if (selectMode) { toggleWorkSelection(id); return; }
+      gotoWork(id);
+    };
     tr.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gotoWork(id); }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (selectMode) { toggleWorkSelection(id); return; }
+        gotoWork(id);
+      }
     });
     return tr;
   }
@@ -3444,9 +4240,19 @@
     const w = getWork(id);
     const m = tokens.length ? matchWork(id, tokens) : { names: [] };
     const card = document.createElement('div');
-    card.className = 'wl-card' + (id === currentWorkId ? ' active-card' : '');
+    card.className = 'wl-card' + (id === currentWorkId ? ' active-card' : '')
+      + (selectMode && isWorkSelected(id) ? ' selected-card' : '');
     card.setAttribute('role', 'button');
     card.tabIndex = 0;
+
+    if (selectMode) {
+      const box = document.createElement('span');
+      box.className = 'wl-check' + (isWorkSelected(id) ? ' on' : '');
+      box.setAttribute('role', 'checkbox');
+      box.setAttribute('aria-checked', isWorkSelected(id) ? 'true' : 'false');
+      box.textContent = isWorkSelected(id) ? '✓' : '';
+      card.appendChild(box);
+    }
 
     const body = document.createElement('div');
     body.className = 'wl-card-body';
@@ -3487,16 +4293,26 @@
       body.appendChild(sub);
     }
 
-    const go = document.createElement('span');
-    go.className = 'wl-go';
-    go.textContent = '›';
-
     card.appendChild(workPosterThumb(w, 'wl-poster'));
     card.appendChild(body);
-    card.appendChild(go);
-    card.onclick = () => gotoWork(id);
+    if (showOrderButtons()) {
+      card.appendChild(makeOrderButtons(id, true));
+    } else {
+      const go = document.createElement('span');
+      go.className = 'wl-go';
+      go.textContent = '›';
+      card.appendChild(go);
+    }
+    card.onclick = () => {
+      if (selectMode) { toggleWorkSelection(id); return; }
+      gotoWork(id);
+    };
     card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gotoWork(id); }
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (selectMode) { toggleWorkSelection(id); return; }
+        gotoWork(id);
+      }
     });
     return card;
   }
@@ -3507,6 +4323,10 @@
     const groups = buildWorkGroups();
     let total = 0;
     groups.forEach(g => { total += g.items.length; });
+
+    // 목록에 없는 작품(지워진 것)은 선택에서 빼 준다.
+    selectedWorkIds = selectedWorkIds.filter(id => !!getWork(id));
+    updateSelectBar();
 
     if (listCountEl) {
       listCountEl.textContent = tokens.length
@@ -3547,11 +4367,20 @@
       table.className = 'wl-table';
       const thead = document.createElement('thead');
       const htr = document.createElement('tr');
-      ['작품명', '장르', '세계관', '별점', '기록 날짜', '인물 수 · 주요 인물'].forEach((label, i) => {
+      const headCells = [];
+      if (selectMode) headCells.push({ label: '선택', className: 'col-check' });
+      headCells.push({ label: '작품명', className: 'col-title' });
+      headCells.push({ label: '장르' });
+      headCells.push({ label: '세계관' });
+      headCells.push({ label: '별점' });
+      headCells.push({ label: '기록 날짜' });
+      headCells.push({ label: '인물 수 · 주요 인물', className: 'col-names' });
+      if (showOrderButtons()) headCells.push({ label: '순서', className: 'col-order' });
+      headCells.forEach(hc => {
         const th = document.createElement('th');
-        th.textContent = label;
+        th.textContent = hc.label;
         th.setAttribute('scope', 'col');
-        if (i === 0 || i === 5) th.className = i === 0 ? 'col-title' : 'col-names';
+        if (hc.className) th.className = hc.className;
         htr.appendChild(th);
       });
       thead.appendChild(htr);
@@ -3579,6 +4408,34 @@
       renderWorkList();
     };
   });
+
+  // 선택 모드 · 전체 선택 · 선택 해제 · 선택 삭제(두 번 누르기로 확인)
+  document.getElementById('selectModeBtn').onclick = () => {
+    selectMode = !selectMode;
+    if (!selectMode) selectedWorkIds = [];
+    renderWorkList();
+  };
+  document.getElementById('selectAllBtn').onclick = () => {
+    selectableIdsInList().forEach(id => { if (!isWorkSelected(id)) selectedWorkIds.push(id); });
+    renderWorkList();
+  };
+  document.getElementById('selectNoneBtn').onclick = () => {
+    selectedWorkIds = [];
+    renderWorkList();
+  };
+  document.getElementById('selectDeleteBtn').onclick = () => {
+    const btn = document.getElementById('selectDeleteBtn');
+    if (!selectedWorkIds.length) return;
+    if (!btn.classList.contains('confirming')) {
+      btn.classList.add('confirming');
+      btn.textContent = '정말 ' + selectedWorkIds.length + '개 지울까? (한 번 더)';
+      return;
+    }
+    const ids = selectedWorkIds.slice();
+    deleteWorksByIds(ids);
+    if (!selectableIdsInList().length && !selectMode) selectMode = false;
+    updateSelectBar();
+  };
 
   workSearchInput.addEventListener('input', () => {
     searchQuery = workSearchInput.value || '';
@@ -3684,6 +4541,7 @@
     saveWork({ id: newId, title, date: todayLocal(), rating: 0, review: '', analysis: '', genre: newGenre, universe, poster: newPoster });
     saveChars(newId, []);
     saveRels(newId, []);
+    saveGroups(newId, []);
     currentWorkId = newId;
     newPoster = '';
     sessionStorage.setItem('current_work_id', newId);
@@ -3777,7 +4635,7 @@
     return { h, alt, note, names };
   }
 
-  function drawBoardCanvas(work, chars, rels, photoById) {
+  function drawBoardCanvas(work, chars, rels, photoById, groups) {
     const measure = document.createElement('canvas').getContext('2d');
     if (!measure) return null;
 
@@ -3786,10 +4644,19 @@
     const metrics = {};
     chars.forEach(c => { metrics[c.id] = cardMetrics(measure, c); });
 
-    const links = layoutRelations(rels, charMap, (id) => {
+    const groupsArr = Array.isArray(groups) ? groups : [];
+    const boxOf = (id) => {
       const m = metrics[id];
       return m ? { hw: CARD.w / 2, hh: m.h / 2 } : relationCardBox(id);
-    }).map(L => {
+    };
+    const built = buildEntities(chars, groupsArr, boxOf);
+    const groupBoxes = [];
+    groupsArr.forEach(g => {
+      const b = groupBounds(g, built.charMap, boxOf);
+      if (b) groupBoxes.push({ g, b });
+    });
+
+    const links = layoutRelations(rels, built.entities, boxOf).map(L => {
       const label = L.r.label || '관계';
       measure.font = '600 12px ' + FONT;
       const pw = Math.round(measure.measureText(label).width + 22);
@@ -3797,6 +4664,7 @@
         r: L.r, label,
         x1: L.x1, y1: L.y1, x2: L.x2, y2: L.y2,
         cx: L.cx, cy: L.cy,
+        ortho: !!L.ortho, points: L.points,
         x: L.labelX, y: L.labelY,
         pw, ph: 25, angle: L.endAngle
       };
@@ -3809,6 +4677,12 @@
       maxX = Math.max(maxX, c.x + CARD.w / 2);
       minY = Math.min(minY, c.y - m.h / 2);
       maxY = Math.max(maxY, c.y + m.h / 2);
+    });
+    groupBoxes.forEach(gb => {
+      minX = Math.min(minX, gb.b.x);
+      maxX = Math.max(maxX, gb.b.x + gb.b.w);
+      minY = Math.min(minY, gb.b.y);
+      maxY = Math.max(maxY, gb.b.y + gb.b.h);
     });
     links.forEach(l => {
       minX = Math.min(minX, l.x - l.pw / 2);
@@ -3881,15 +4755,51 @@
     ctx.save();
     ctx.translate((cssW - boardW) / 2 - minX, HEADER - minY);
 
+    // 그룹 상자 (카드·선 뒤)
+    groupBoxes.forEach(gb => {
+      const col = groupColorOf(gb.g, 'light');
+      roundRect(ctx, gb.b.x, gb.b.y, gb.b.w, gb.b.h, 24);
+      ctx.fillStyle = hexToRgba(col.bg, 0.62);
+      ctx.fill();
+      ctx.save();
+      ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = col.border;
+      ctx.lineWidth = 1.6;
+      roundRect(ctx, gb.b.x, gb.b.y, gb.b.w, gb.b.h, 24);
+      ctx.stroke();
+      ctx.restore();
+      // 이름 배지
+      const name = gb.g.name || '그룹';
+      ctx.font = '700 12px ' + FONT;
+      const bw = Math.min(gb.b.w - 24, Math.round(ctx.measureText(name).width + 22));
+      const bx = gb.b.x + 12, by = gb.b.y + 7, bh = 22;
+      roundRect(ctx, bx, by, bw, bh, bh / 2);
+      ctx.fillStyle = EXPORT.surface;
+      ctx.fill();
+      ctx.strokeStyle = col.border;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.fillStyle = EXPORT.text;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(fitText(ctx, name, bw - 16), bx + 9, by + bh / 2 + 0.5);
+    });
+
     links.forEach(l => {
       const col = relColorLight(l.r);
       ctx.strokeStyle = col;
       ctx.lineWidth = REL_LINE_WIDTH;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(l.x1, l.y1);
-      if (l.cx == null) ctx.lineTo(l.x2, l.y2);
-      else ctx.quadraticCurveTo(l.cx, l.cy, l.x2, l.y2);
+      if (l.ortho && l.points && l.points.length > 1) {
+        ctx.moveTo(l.points[0][0], l.points[0][1]);
+        for (let i = 1; i < l.points.length; i++) ctx.lineTo(l.points[i][0], l.points[i][1]);
+      } else {
+        ctx.moveTo(l.x1, l.y1);
+        if (l.cx == null) ctx.lineTo(l.x2, l.y2);
+        else ctx.quadraticCurveTo(l.cx, l.cy, l.x2, l.y2);
+      }
       ctx.stroke();
       if (l.r.dir === 'one') {
         ctx.save();
@@ -4056,7 +4966,7 @@
       }
       const photoById = {};
       chars.forEach((c, i) => { photoById[c.id] = photos[i]; });
-      const canvas = drawBoardCanvas(work, chars, rels, photoById);
+      const canvas = drawBoardCanvas(work, chars, rels, photoById, getGroups(currentWorkId));
       if (!canvas) throw new Error('no-canvas');
       const dataUrl = canvas.toDataURL('image/png');
       downloadDataUrl(dataUrl, sanitizeFileName(work.title || '작품') + '-관계도.png');
@@ -4236,13 +5146,14 @@
   // --- 이 기기 데이터 <-> 클라우드 ---
   function collectLocalData() {
     var worksIndex = getWorksIndex();
-    var worksById = {}, charsById = {}, relsById = {};
+    var worksById = {}, charsById = {}, relsById = {}, groupsById = {};
     worksIndex.forEach(function (id) {
       worksById[id] = getWork(id);
       charsById[id] = getChars(id);
       relsById[id] = getRels(id);
+      groupsById[id] = getGroups(id);
     });
-    return { worksIndex: worksIndex, worksById: worksById, charsById: charsById, relsById: relsById };
+    return { worksIndex: worksIndex, worksById: worksById, charsById: charsById, relsById: relsById, groupsById: groupsById };
   }
 
   function isEmptyData(data) {
@@ -4271,13 +5182,14 @@
     var works = remote.worksById || {};
     var chars = remote.charsById || {};
     var rels = remote.relsById || {};
+    var groups = remote.groupsById || {};
     var serverIds = [];
     remoteIndex.forEach(function (id) {
       if (typeof id === 'string' && works[id] && typeof works[id] === 'object') serverIds.push(id);
     });
 
     var localOnly = [];
-    var localChars = {}, localRels = {};
+    var localChars = {}, localRels = {}, localGroups = {};
     getWorksIndex().forEach(function (id) {
       if (serverIds.indexOf(id) !== -1) return;
       if (!getWork(id)) return;
@@ -4285,6 +5197,7 @@
       localOnly.push(id);
       localChars[id] = getChars(id);
       localRels[id] = getRels(id);
+      localGroups[id] = getGroups(id);
     });
 
     var merged = serverIds.concat(localOnly);
@@ -4296,10 +5209,12 @@
         saveWork(works[id]);
         saveChars(id, Array.isArray(chars[id]) ? chars[id] : []);
         saveRels(id, Array.isArray(rels[id]) ? rels[id] : []);
+        saveGroups(id, Array.isArray(groups[id]) ? groups[id] : []);
       });
       localOnly.forEach(function (id) {
         saveChars(id, localChars[id]);
         saveRels(id, localRels[id]);
+        saveGroups(id, localGroups[id]);
       });
       saveWorksIndex(merged);
     } finally {
@@ -4652,7 +5567,8 @@
       worksIndex: data.worksIndex,
       worksById: data.worksById,
       charsById: data.charsById,
-      relsById: data.relsById
+      relsById: data.relsById,
+      groupsById: data.groupsById
     };
   }
 
@@ -4692,7 +5608,8 @@
         id: id,
         work: w,
         chars: Array.isArray(obj.charsById && obj.charsById[id]) ? obj.charsById[id] : [],
-        rels: Array.isArray(obj.relsById && obj.relsById[id]) ? obj.relsById[id] : []
+        rels: Array.isArray(obj.relsById && obj.relsById[id]) ? obj.relsById[id] : [],
+        groups: Array.isArray(obj.groupsById && obj.groupsById[id]) ? obj.groupsById[id] : []
       });
     });
     if (!works.length) return { ok: false, error: '백업에 작품이 하나도 없어.' };
@@ -4720,6 +5637,7 @@
           localStorage.removeItem('work_' + id);
           localStorage.removeItem('chars_' + id);
           localStorage.removeItem('rels_' + id);
+          localStorage.removeItem('groups_' + id);
         } catch (e) { /* 저장소를 못 지워도 아래 목록에는 없어진다 */ }
         clearHistoryFor(id);
       });
@@ -4727,6 +5645,7 @@
         saveWork(w.work);
         saveChars(w.id, w.chars);
         saveRels(w.id, w.rels);
+        saveGroups(w.id, w.groups || []);
       });
       saveWorksIndex(newIds);
       result.replaced = parsed.works.length;
@@ -4737,6 +5656,7 @@
         saveWork(w.work);
         saveChars(w.id, w.chars);
         saveRels(w.id, w.rels);
+        saveGroups(w.id, w.groups || []);
         idx.push(w.id);
         result.added++;
       });
