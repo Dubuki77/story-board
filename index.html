@@ -3786,11 +3786,11 @@
     });
     if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 200; maxY = 200; }
 
-    const PAD = 56, HEADER = 104, FOOT = 34, MIN_W = 400;
+    const PAD = 56, HEADER = 88, BOTTOM = 48, MIN_W = 400;
     const boardW = Math.max(1, maxX - minX);
     const boardH = Math.max(1, maxY - minY);
     const cssW = Math.ceil(Math.max(MIN_W, boardW + PAD * 2));
-    const cssH = Math.ceil(HEADER + boardH + PAD + FOOT);
+    const cssH = Math.ceil(HEADER + boardH + BOTTOM);
 
     let dpr = 2;
     const MAX_DIM = 4096, MAX_AREA = 14e6;
@@ -3826,31 +3826,23 @@
       }
     }
 
-    // 헤더 (작품 제목 · 장르/세계관 · 날짜)
+    // 헤더 — 작품 제목만 남긴다 (장르·세계관·기록 날짜 같은 부가 정보는 넣지 않는다)
     const title = work.title || '제목 없음';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = EXPORT.text;
     ctx.font = '700 25px ' + FONT;
-    ctx.fillText(fitText(ctx, title, cssW - PAD * 2), PAD, 54);
-
-    const subBits = [];
-    if (genreOf(work)) subBits.push(genreOf(work));
-    if (universeOf(work)) subBits.push(universeOf(work));
-    if (work.date) subBits.push(work.date);
-    ctx.font = '600 12.5px ' + FONT;
-    ctx.fillStyle = EXPORT.muted;
-    ctx.fillText(fitText(ctx, subBits.join('  ·  ') || '작품 기록', cssW - PAD * 2), PAD, 78);
+    ctx.fillText(fitText(ctx, title, cssW - PAD * 2), PAD, 46);
 
     ctx.fillStyle = EXPORT.accent;
-    roundRect(ctx, PAD, 90, 44, 3, 1.5);
+    roundRect(ctx, PAD, 58, 44, 3, 1.5);
     ctx.fill();
 
     ctx.strokeStyle = EXPORT.border;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(PAD, HEADER - 12);
-    ctx.lineTo(cssW - PAD, HEADER - 12);
+    ctx.moveTo(PAD, HEADER - 14);
+    ctx.lineTo(cssW - PAD, HEADER - 14);
     ctx.stroke();
 
     // 보드
@@ -3975,17 +3967,6 @@
     });
 
     ctx.restore();
-
-    // 푸터
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = '600 10.5px ' + FONT;
-    ctx.fillStyle = EXPORT.muted;
-    ctx.globalAlpha = 0.7;
-    ctx.fillText('인물 ' + chars.length + '명  ·  관계 ' + links.length + '개', PAD, cssH - 16);
-    ctx.textAlign = 'right';
-    ctx.fillText('작품 기록 & 인물 관계도', cssW - PAD, cssH - 16);
-    ctx.globalAlpha = 1;
 
     return canvas;
   }
