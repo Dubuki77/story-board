@@ -3254,19 +3254,6 @@
       }
     });
 
-    links.forEach(l => {
-      roundRect(ctx, l.x - l.pw / 2, l.y - l.ph / 2, l.pw, l.ph, l.ph / 2);
-      ctx.fillStyle = EXPORT.surface;
-      ctx.fill();
-      ctx.strokeStyle = relColorLight(l.r);
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = EXPORT.text;
-      ctx.font = '600 12px ' + FONT;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(l.label, l.x, l.y + 0.5);
-    });
 
     chars.forEach(c => {
       const m = metrics[c.id];
@@ -3342,6 +3329,21 @@
         ty += CARD.gap;
         ctx.fillText(fitText(ctx, m.note, textW), c.x, ty + 1);
       }
+    });
+
+    // 관계 라벨은 카드 위에 그린다(보드의 라벨 z-index와 같은 순서)
+    links.forEach(l => {
+      roundRect(ctx, l.x - l.pw / 2, l.y - l.ph / 2, l.pw, l.ph, l.ph / 2);
+      ctx.fillStyle = EXPORT.surface;
+      ctx.fill();
+      ctx.strokeStyle = relColorLight(l.r);
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = EXPORT.text;
+      ctx.font = '600 12px ' + FONT;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(l.label, l.x, l.y + 0.5);
     });
 
     ctx.restore();
