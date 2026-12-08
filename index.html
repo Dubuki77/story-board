@@ -641,6 +641,12 @@
   }
   .chip:active { background: var(--surface-2); }
   .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  /* 다크에서는 accent가 밝아서 흰 글자가 묻힌다 → 글자를 어둡게 */
+  html[data-theme="dark"] .chip.active,
+  html[data-theme="dark"] .tool-btn.primary,
+  html[data-theme="dark"] .tool-btn.active,
+  html[data-theme="dark"] .btn-primary,
+  html[data-theme="dark"] .connect-banner { color: #17141F; }
   .chip-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-right: 2px; }
   .universe-input { margin-top: 2px; }
   .char-quotes { min-height: 72px; font-size: 13.5px; }
@@ -652,8 +658,9 @@
   }
   .view-seg button {
     flex: 1; border: none; background: transparent; color: var(--muted);
-    font-size: 13px; font-weight: 600; padding: 7px 10px;
+    font-size: 13px; font-weight: 600; padding: 7px 12px;
     border-radius: 999px; cursor: pointer; font-family: inherit;
+    white-space: nowrap;
   }
   .view-seg button.active {
     background: var(--surface); color: var(--text);
