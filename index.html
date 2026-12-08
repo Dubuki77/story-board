@@ -746,6 +746,12 @@
   .work-item-go { color: var(--muted); font-size: 16px; flex-shrink: 0; padding-left: 4px; }
   #newWorkBackdrop { z-index: 45; }
   .sheet-hint { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: -4px; }
+  .rel-dir-preview {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px dashed var(--border); border-radius: 12px;
+    padding: 9px 12px; font-size: 13.5px; font-weight: 700; color: var(--text);
+    text-align: center; line-height: 1.4; word-break: keep-all; min-height: 38px;
+  }
 
   /* ☁️ 클라우드 로그인·동기화 */
   .cloud-btn {
@@ -1028,7 +1034,8 @@
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">방향</div>
-      <div style="display:flex; gap:8px;">
+      <div class="rel-dir-preview" id="relDirPreview" role="status" aria-live="polite"></div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
         <button type="button" class="btn-sm" id="dirBothBtn">양방향 (—)</button>
         <button type="button" class="btn-sm" id="dirOneBtn">한쪽 (→)</button>
         <button type="button" class="btn-sm" id="dirFlipBtn">방향 뒤집기</button>
@@ -1185,6 +1192,7 @@
   const REL_DEFAULT = '#4F72A8';
   const COLORS = ['#4F72A8', '#6E5FA8', '#C45D72', '#3F8E77', '#B88644', '#8B629E'];
   const REL_LINE_WIDTH = 2;
+  const REL_ARROW_GAP = 6;   // 화살표 끝과 도착 카드 테두리 사이 여백
   const REL_DARK = {
     '#4F72A8': '#8FA8DC',
     '#6E5FA8': '#A696E0',
@@ -1233,10 +1241,10 @@
     const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
     marker.setAttribute('id', id);
     marker.setAttribute('viewBox', '0 0 10 10');
-    marker.setAttribute('refX', '8');
+    marker.setAttribute('refX', '9');
     marker.setAttribute('refY', '5');
-    marker.setAttribute('markerWidth', '6');
-    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('markerWidth', '5');
+    marker.setAttribute('markerHeight', '5');
     marker.setAttribute('orient', 'auto-start-reverse');
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     path.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
@@ -1969,7 +1977,7 @@
     const a = String(r.from || ''), b = String(r.to || '');
     return a < b ? a + '|' + b : b + '|' + a;
   }
-  function layoutRelations(rels, charMap) {
+  function layoutRelations(rels, charMap, boxOf) {
     const groups = {};
     const order = [];
     rels.forEach(r => {
@@ -1980,6 +1988,7 @@
       groups[key].push(r);
     });
     const n2 = (v) => Math.round(v * 100) / 100;
+    const boxFor = (id) => (boxOf ? boxOf(id) : relationCardBox(id));
     const out = [];
     order.forEach(key => {
       const group = groups[key];
@@ -1990,8 +1999,8 @@
         const gap = Math.min(42, dist * 0.35);
         const x1 = a.x + (dx / dist) * gap;
         const y1 = a.y + (dy / dist) * gap;
-        const x2 = b.x - (dx / dist) * gap;
-        const y2 = b.y - (dy / dist) * gap;
+        let x2 = b.x - (dx / dist) * gap;
+        let y2 = b.y - (dy / dist) * gap;
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
         const labelX = mx;
         const labelY = group.length > 1 ? my + idx * REL_LABEL_GAP : my;
@@ -2001,7 +2010,12 @@
           cx = 2 * labelX - mx;
           cy = 2 * labelY - my;
         }
-        const endAngle = (cx == null) ? Math.atan2(y2 - y1, x2 - x1) : Math.atan2(y2 - cy, x2 - cx);
+        // 한쪽(→)이면 끝점을 도착 카드 테두리 밖까지 당겨 화살표가 카드에 가리지 않게 한다.
+        let endAngle = (cx == null) ? Math.atan2(y2 - y1, x2 - x1) : Math.atan2(y2 - cy, x2 - cx);
+        if (r.dir === 'one') {
+          const end = arrowEndPoint(x1, y1, x2, y2, cx, cy, boxFor(b.id || r.to), b);
+          x2 = end.x; y2 = end.y; endAngle = end.angle;
+        }
         out.push({
           r, a, b,
           x1: n2(x1), y1: n2(y1), x2: n2(x2), y2: n2(y2),
@@ -2013,6 +2027,54 @@
     });
     return out;
   }
+
+  // 카드 중심 기준 반폭·반높이. 보드에 그려진 카드가 있으면 그 실제 크기를 쓴다.
+  function relationCardBox(charId) {
+    let w = 112, h = 124;
+    try {
+      const el = cardsLayer && cardsLayer.querySelector('[data-char-id="' + String(charId).replace(/"/g, '') + '"]');
+      if (el && el.offsetWidth && el.offsetHeight) { w = el.offsetWidth; h = el.offsetHeight; }
+    } catch (err) { /* 잴 수 없으면 기본 크기 */ }
+    return { hw: w / 2, hh: h / 2 };
+  }
+
+  // 화살표 머리가 도착 카드의 바깥 테두리 바로 앞에 또렷이 보이도록,
+  // 선(또는 곡선)이 카드 주변 여백 상자를 빠져나가는 지점을 찾는다.
+  function arrowEndPoint(x1, y1, x2, y2, cx, cy, box, center) {
+    const c = center || { x: x2, y: y2 };
+    const hw = (box ? box.hw : 56) + REL_ARROW_GAP;
+    const hh = (box ? box.hh : 62) + REL_ARROW_GAP;
+    const inside = (x, y) => Math.abs(x - c.x) <= hw && Math.abs(y - c.y) <= hh;
+    const angleOf = (px, py) => (cx == null ? Math.atan2(py - y1, px - x1) : Math.atan2(py - cy, px - cx));
+
+    if (!inside(x2, y2)) return { x: x2, y: y2, angle: angleOf(x2, y2) };
+
+    if (cx == null) {
+      // 직선: 카드 중심에서 선 방향으로 카드 테두리(여백 포함)까지의 거리
+      const dx = c.x - x1, dy = c.y - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const d = Math.min(ux ? hw / Math.abs(ux) : Infinity, uy ? hh / Math.abs(uy) : Infinity);
+      if (!isFinite(d) || d >= len) return { x: x2, y: y2, angle: angleOf(x2, y2) };
+      const px = c.x - ux * d, py = c.y - uy * d;
+      return { x: px, y: py, angle: Math.atan2(uy, ux) };
+    }
+
+    // 곡선: 끝에서부터 카드 여백 상자를 빠져나가는 지점을 이분 탐색으로 찾는다
+    const at = (t) => ({
+      x: (1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2,
+      y: (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2
+    });
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 26; i++) {
+      const mid = (lo + hi) / 2;
+      const p = at(mid);
+      if (inside(p.x, p.y)) hi = mid; else lo = mid;
+    }
+    const p = at(hi);
+    return { x: p.x, y: p.y, angle: angleOf(p.x, p.y) };
+  }
+
   function relPathD(L) {
     return L.cx == null
       ? 'M ' + L.x1 + ' ' + L.y1 + ' L ' + L.x2 + ' ' + L.y2
@@ -2653,6 +2715,7 @@
   function renderRelOptions() {
     document.getElementById('dirBothBtn').style.borderColor = tempRelDir === 'both' ? 'var(--accent)' : 'var(--border)';
     document.getElementById('dirOneBtn').style.borderColor = tempRelDir === 'one' ? 'var(--accent)' : 'var(--border)';
+    updateRelDirPreview();
     const row = document.getElementById('relColorRow');
     row.innerHTML = '';
     const pick = String(tempRelColor || '').toUpperCase();
@@ -2670,6 +2733,26 @@
     const validHex = /^#[0-9A-F]{6}$/.test(pick);
     if (picker && validHex) picker.value = pick.toLowerCase();
     if (customWrap) customWrap.classList.toggle('active', validHex && COLORS.indexOf(pick) === -1);
+  }
+
+  // 지금 연결된 방향을 「홍길동 → 활빈당」처럼 바로 보여 준다.
+  function updateRelDirPreview() {
+    const el = document.getElementById('relDirPreview');
+    if (!el) return;
+    const r = getRels(currentWorkId).find(x => x.id === editingRelId);
+    if (!r) { el.textContent = ''; return; }
+    const byId = {};
+    getChars(currentWorkId).forEach(c => { byId[c.id] = c; });
+    const nameOf = (id) => {
+      const c = byId[id];
+      if (!c) return '? ';
+      const names = namesOf(c);
+      return names[0] || '이름 없음';
+    };
+    const a = nameOf(r.from), b = nameOf(r.to);
+    const one = tempRelDir === 'one';
+    el.textContent = one ? (a + ' → ' + b) : (a + ' — ' + b);
+    el.setAttribute('aria-label', one ? (a + '에서 ' + b + ' 방향') : (a + '와 ' + b + ' 양방향'));
   }
 
   function applyPickedColor(value) {
@@ -2697,12 +2780,16 @@
   document.getElementById('dirFlipBtn').onclick = () => {
     const rels = getRels(currentWorkId);
     const r = rels.find(x => x.id === editingRelId);
-    if (r) {
-      pushUndo();
-      const t = r.from; r.from = r.to; r.to = t;
-      saveRels(currentWorkId, rels);
-      renderBoard();
-    }
+    if (!r) return;
+    const before = snapshotState();
+    const t = r.from; r.from = r.to; r.to = t;
+    // 양방향이었다면 뒤집은 방향이 눈에 보이도록 한쪽(→)으로 바꾼다.
+    if (tempRelDir !== 'one') tempRelDir = 'one';
+    r.dir = tempRelDir;
+    if (!statesEqual(before.rels, rels)) pushUndo(before);
+    saveRels(currentWorkId, rels);
+    renderRelOptions();
+    renderBoard();
   };
 
   const relColorPicker = document.getElementById('relColorPicker');
@@ -3290,7 +3377,10 @@
     const metrics = {};
     chars.forEach(c => { metrics[c.id] = cardMetrics(measure, c); });
 
-    const links = layoutRelations(rels, charMap).map(L => {
+    const links = layoutRelations(rels, charMap, (id) => {
+      const m = metrics[id];
+      return m ? { hw: CARD.w / 2, hh: m.h / 2 } : relationCardBox(id);
+    }).map(L => {
       const label = L.r.label || '관계';
       measure.font = '600 12px ' + FONT;
       const pw = Math.round(measure.measureText(label).width + 22);
