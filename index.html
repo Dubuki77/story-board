@@ -1134,6 +1134,30 @@
 
   initDefaultsIfEmpty();
 
+  // 관계선 팔레트가 진한 톤으로 바뀌면서, 예전 팔레트로 저장된 관계선 색을 새 톤으로 한 번 옮긴다.
+  const REL_PALETTE_MIGRATED_KEY = 'rel_palette_muted_v1';
+  const LEGACY_REL_COLORS = {
+    '#5B4B8A': '#3D4659',
+    '#D15B66': '#7D3B4A',
+    '#3E8970': '#2F5E4E',
+    '#C88A2E': '#6E4B3A',
+    '#767066': '#5E3E6E'
+  };
+  function migrateRelPalette() {
+    if (localStorage.getItem(REL_PALETTE_MIGRATED_KEY) === '1') return;
+    getWorksIndex().forEach(id => {
+      const rels = getRels(id);
+      let changed = false;
+      rels.forEach(r => {
+        const next = LEGACY_REL_COLORS[String(r.color || '').toUpperCase()];
+        if (next) { r.color = next; changed = true; }
+      });
+      if (changed) saveRels(id, rels);
+    });
+    localStorage.setItem(REL_PALETTE_MIGRATED_KEY, '1');
+  }
+  migrateRelPalette();
+
   function getWorksIndex() {
     try { return JSON.parse(localStorage.getItem('works_index') || '[]'); } catch { return []; }
   }
