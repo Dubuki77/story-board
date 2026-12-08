@@ -5,35 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>작품 기록 &amp; 인물 관계도</title>
 <style>
-  /* 기본은 라이트 테마(하얀/크림 배경). 다크는 html[data-theme="dark"]일 때만. */
+  /* 기본은 라이트 테마(회색빛 파스텔). 다크는 html[data-theme="dark"]일 때만. */
   :root {
     color-scheme: light;
-    --bg: #FAF7F2;
+    --bg: #F2F3F7;
+    --board: #F6F7FA;
     --surface: #FFFFFF;
-    --surface-2: #F2ECE1;
-    --dot: #DFD7C8;
-    --text: #1E1D1A;
-    --muted: #767066;
-    --border: #E6DFD3;
-    --accent: #5B4B8A;
-    --accent-soft: #EFEBF8;
-    --danger: #C84B55;
-    --shadow: 0 4px 16px rgba(30, 29, 26, 0.08);
-    --shadow-lg: 0 12px 32px rgba(30, 29, 26, 0.14);
+    --surface-2: #E8EAF1;
+    --dot: #D9DCE5;
+    --text: #2B2F3A;
+    --muted: #697082;
+    --border: #DDE0EA;
+    --accent: #6B7AA1;
+    --accent-hover: #5B698F;
+    --accent-soft: #E4E8F2;
+    --star: #C9A66B;
+    --danger: #A8505C;
+    --shadow: 0 4px 16px rgba(43, 47, 58, 0.08);
+    --shadow-lg: 0 12px 32px rgba(43, 47, 58, 0.16);
     --font-ui: 'Pretendard', 'Malgun Gothic', '맑은 고딕', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, sans-serif;
   }
   html[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #151519;
-    --surface: #1F1F26;
-    --surface-2: #282832;
-    --dot: #2E2E3A;
-    --text: #F2EFE9;
-    --muted: #9B968C;
-    --border: #32323E;
-    --accent: #A594E0;
-    --accent-soft: #2C2740;
-    --danger: #E06C75;
+    --bg: #1D2028;
+    --board: #1A1D24;
+    --surface: #262A34;
+    --surface-2: #313644;
+    --dot: #333846;
+    --text: #E6E9F2;
+    --muted: #949CAD;
+    --border: #363B49;
+    --accent: #8E9EC6;
+    --accent-hover: #A3B1D4;
+    --accent-soft: #2C3344;
+    --star: #C9A66B;
+    --danger: #D07A85;
     --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 12px 36px rgba(0, 0, 0, 0.55);
   }
@@ -123,7 +129,7 @@
     position: relative; flex: 1; min-width: 0; height: 100%;
     overflow: hidden; touch-action: none;
     display: none;
-    background-color: var(--bg);
+    background-color: var(--board);
     background-image: radial-gradient(var(--dot) 1.3px, transparent 1.3px);
     background-size: 22px 22px;
   }
@@ -145,8 +151,8 @@
     background: var(--surface); color: var(--text);
     border: 1.5px solid var(--border);
     border-radius: 999px; padding: 3px 10px;
-    font-size: 12px; font-weight: 600; white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(43, 47, 58, 0.08);
     cursor: pointer; user-select: none; z-index: 4;
   }
 
@@ -312,7 +318,7 @@
     border: none; background: transparent; font-size: 22px;
     cursor: pointer; padding: 2px 1px; line-height: 1; color: var(--border);
   }
-  .star-btn.on { color: #E2A93B; }
+  .star-btn.on { color: var(--star); }
 
   /* ---- 탭별 화면 전환 (모바일: 관계도 / 감상·분석 / 작품 목록, PC: 관계도 보드 / 작품 목록) ---- */
   .app[data-tab="board"] .board-wrap { display: block; }
@@ -390,7 +396,7 @@
   .wl-table .col-names { min-width: 170px; }
   .wt-title { font-weight: 700; }
   .wt-sub { font-size: 11.5px; color: var(--accent); margin-top: 3px; font-weight: 600; }
-  .wt-stars { color: #E2A93B; letter-spacing: 1px; white-space: nowrap; }
+  .wt-stars { color: var(--star); letter-spacing: 1px; white-space: nowrap; }
   .wt-stars .off { color: var(--border); }
   .wt-dim { color: var(--muted); }
   .wt-count { font-weight: 600; white-space: nowrap; }
@@ -648,7 +654,8 @@
   html[data-theme="dark"] .tool-btn.primary,
   html[data-theme="dark"] .tool-btn.active,
   html[data-theme="dark"] .btn-primary,
-  html[data-theme="dark"] .connect-banner { color: #17141F; }
+  html[data-theme="dark"] .connect-banner { color: #1D2028; }
+  .tool-btn.primary:hover, .tool-btn.active:hover, .btn-primary:hover { background: var(--accent-hover); }
   .chip-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-right: 2px; }
   .universe-input { margin-top: 2px; }
   .char-quotes { min-height: 72px; font-size: 13.5px; }
@@ -727,20 +734,23 @@
       <div class="canvas-stage" id="canvasStage">
         <svg class="links-layer" id="linksSvg">
           <defs>
-            <marker id="arrow-5B4B8A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B4B8A"/>
+            <marker id="arrow-3D4659" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3D4659"/>
             </marker>
-            <marker id="arrow-D15B66" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#D15B66"/>
+            <marker id="arrow-7D3B4A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7D3B4A"/>
             </marker>
-            <marker id="arrow-3E8970" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3E8970"/>
+            <marker id="arrow-2F5E4E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2F5E4E"/>
             </marker>
-            <marker id="arrow-C88A2E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C88A2E"/>
+            <marker id="arrow-3F4878" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3F4878"/>
             </marker>
-            <marker id="arrow-767066" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#767066"/>
+            <marker id="arrow-6E4B3A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E4B3A"/>
+            </marker>
+            <marker id="arrow-5E3E6E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5E3E6E"/>
             </marker>
           </defs>
         </svg>
@@ -969,7 +979,51 @@
 
 <script>
 (function() {
-  const COLORS = ['#5B4B8A', '#D15B66', '#3E8970', '#C88A2E', '#767066'];
+  // 관계선: 배경 대비가 살아나는 진한 톤. 다크 모드에서는 같은 관계 색을 밝은 톤으로 바꿔 쓴다.
+  const REL_DEFAULT = '#3D4659';
+  const COLORS = ['#3D4659', '#7D3B4A', '#2F5E4E', '#3F4878', '#6E4B3A', '#5E3E6E'];
+  const REL_LINE_WIDTH = 2;
+  const REL_DARK = {
+    '#3D4659': '#B8C3DC',
+    '#7D3B4A': '#C7909B',
+    '#2F5E4E': '#86B7A5',
+    '#3F4878': '#9AA5D9',
+    '#6E4B3A': '#C3A18B',
+    '#5E3E6E': '#B99CCA',
+    // 이전 버전에서 저장된 관계선 색
+    '#5B4B8A': '#A7B2DD',
+    '#D15B66': '#D79AA3',
+    '#3E8970': '#8CBDAB',
+    '#C88A2E': '#CFB183',
+    '#767066': '#A8ADB8'
+  };
+  function relColor(r) {
+    const col = (r && r.color) || REL_DEFAULT;
+    if (currentTheme() !== 'dark') return col;
+    return REL_DARK[col.toUpperCase()] || '#B8C3DC';
+  }
+  // 화살표 머리는 선 색마다 하나씩 필요하다. 팔레트 밖의 예전 색이 와도 그릴 수 있게 그때 만든다.
+  function ensureArrowMarker(color) {
+    const hex = String(color || REL_DEFAULT).replace('#', '').toUpperCase();
+    const id = 'arrow-' + hex;
+    if (linksSvg.querySelector('#' + id)) return id;
+    const defs = linksSvg.querySelector('defs');
+    if (!defs) return id;
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+    marker.setAttribute('id', id);
+    marker.setAttribute('viewBox', '0 0 10 10');
+    marker.setAttribute('refX', '8');
+    marker.setAttribute('refY', '5');
+    marker.setAttribute('markerWidth', '6');
+    marker.setAttribute('markerHeight', '6');
+    marker.setAttribute('orient', 'auto-start-reverse');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M 0 1 L 10 5 L 0 9 z');
+    path.setAttribute('fill', color || REL_DEFAULT);
+    marker.appendChild(path);
+    defs.appendChild(marker);
+    return id;
+  }
   const GENRES = ['드라마', '영화', '소설', '웹소설', '뮤지컬', '연극', '애니·만화', '기타'];
   const NO_GENRE = '미분류';
   const NO_UNIVERSE = '세계관 없음';
@@ -1041,10 +1095,10 @@
       }
     ];
     const rels = [
-      { id: 'r1', from: 'c2', to: 'c1', label: '부자 · 서자', dir: 'both', color: '#D15B66' },
-      { id: 'r2', from: 'c3', to: 'c1', label: '모자', dir: 'both', color: '#3E8970' },
-      { id: 'r3', from: 'c1', to: 'c4', label: '이끔 · 의적 동료', dir: 'one', color: '#C88A2E' },
-      { id: 'r4', from: 'c2', to: 'c3', label: '첩실', dir: 'both', color: '#767066' }
+      { id: 'r1', from: 'c2', to: 'c1', label: '부자 · 서자', dir: 'both', color: '#7D3B4A' },
+      { id: 'r2', from: 'c3', to: 'c1', label: '모자', dir: 'both', color: '#2F5E4E' },
+      { id: 'r3', from: 'c1', to: 'c4', label: '이끔 · 의적 동료', dir: 'one', color: '#6E4B3A' },
+      { id: 'r4', from: 'c2', to: 'c3', label: '첩실', dir: 'both', color: '#5E3E6E' }
     ];
     return { work, chars, rels };
   }
@@ -1332,6 +1386,8 @@
     const next = currentTheme() === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     try { localStorage.setItem(THEME_KEY, next); } catch (err) { /* 저장 실패해도 현재 화면은 바뀐다 */ }
+    // 관계선은 테마마다 다른 톤(라이트=진한 슬레이트, 다크=밝은 슬레이트)을 쓰므로 다시 그린다.
+    if (typeof renderBoard === 'function') renderBoard();
   };
 
   // Zoom controls — 보드 가운데를 중심으로 확대·축소
@@ -1664,12 +1720,13 @@
       const y2 = b.y - (dy / dist) * Math.min(pad, dist * 0.35);
 
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      const col = relColor(r);
       line.setAttribute('x1', x1); line.setAttribute('y1', y1);
       line.setAttribute('x2', x2); line.setAttribute('y2', y2);
-      line.setAttribute('stroke', r.color || '#5B4B8A');
-      line.setAttribute('stroke-width', '2.5');
+      line.setAttribute('stroke', col);
+      line.setAttribute('stroke-width', REL_LINE_WIDTH);
       if (r.dir === 'one') {
-        line.setAttribute('marker-end', 'url(#arrow-' + (r.color || '#5B4B8A').replace('#','') + ')');
+        line.setAttribute('marker-end', 'url(#' + ensureArrowMarker(col) + ')');
       }
       g.appendChild(line);
 
@@ -1688,7 +1745,7 @@
       pill.className = 'link-label-pill';
       pill.style.left = ((a.x + b.x) / 2) + 'px';
       pill.style.top = ((a.y + b.y) / 2) + 'px';
-      pill.style.borderColor = r.color || 'var(--border)';
+      pill.style.borderColor = col;
       pill.textContent = r.label || '관계';
       pill.onclick = (ev) => { ev.stopPropagation(); openRelSheet(r.id); };
       labelsLayer.appendChild(pill);
@@ -1805,9 +1862,10 @@
       line.setAttribute('y1', a.y + (dy/dist)*Math.min(pad, dist*0.35));
       line.setAttribute('x2', b.x - (dx/dist)*Math.min(pad, dist*0.35));
       line.setAttribute('y2', b.y - (dy/dist)*Math.min(pad, dist*0.35));
-      line.setAttribute('stroke', r.color || '#5B4B8A');
-      line.setAttribute('stroke-width', '2.5');
-      if (r.dir === 'one') line.setAttribute('marker-end', 'url(#arrow-' + (r.color || '#5B4B8A').replace('#','') + ')');
+      const col = relColor(r);
+      line.setAttribute('stroke', col);
+      line.setAttribute('stroke-width', REL_LINE_WIDTH);
+      if (r.dir === 'one') line.setAttribute('marker-end', 'url(#' + ensureArrowMarker(col) + ')');
       g.appendChild(line);
       linksSvg.appendChild(g);
 
@@ -1815,7 +1873,7 @@
       pill.className = 'link-label-pill';
       pill.style.left = ((a.x + b.x) / 2) + 'px';
       pill.style.top = ((a.y + b.y) / 2) + 'px';
-      pill.style.borderColor = r.color || 'var(--border)';
+      pill.style.borderColor = col;
       pill.textContent = r.label || '관계';
       labelsLayer.appendChild(pill);
     });
@@ -1836,7 +1894,7 @@
       renderBoard();
     } else {
       const rels = getRels(currentWorkId);
-      const newRel = { id: uid('r'), from: connectFromId, to: charId, label: '관계', dir: 'both', color: '#5B4B8A' };
+      const newRel = { id: uid('r'), from: connectFromId, to: charId, label: '관계', dir: 'both', color: REL_DEFAULT };
       pushUndo();
       rels.push(newRel);
       saveRels(currentWorkId, rels);
@@ -2266,7 +2324,7 @@
   // Relation Sheet
   let editingRelId = null;
   let tempRelDir = 'both';
-  let tempRelColor = '#5B4B8A';
+  let tempRelColor = REL_DEFAULT;
   const relBackdrop = document.getElementById('relBackdrop');
   const relLabelInput = document.getElementById('relLabelInput');
   const deleteRelBtn = document.getElementById('deleteRelBtn');
@@ -2279,7 +2337,7 @@
     deleteRelBtn.textContent = '선 지우기';
     relLabelInput.value = r.label || '';
     tempRelDir = r.dir || 'both';
-    tempRelColor = r.color || '#5B4B8A';
+    tempRelColor = r.color || REL_DEFAULT;
     renderRelOptions();
     relBackdrop.classList.add('show');
   }
@@ -2807,8 +2865,8 @@
 
   // ---- 관계도 이미지로 저장 ----
   const EXPORT = {
-    bg: '#FAF7F2', dot: '#E4DCCB', surface: '#FFFFFF', surface2: '#F2ECE1',
-    text: '#1E1D1A', muted: '#767066', border: '#E6DFD3', accent: '#5B4B8A'
+    bg: '#F6F7FA', dot: '#D9DCE5', surface: '#FFFFFF', surface2: '#E8EAF1',
+    text: '#2B2F3A', muted: '#697082', border: '#DDE0EA', accent: '#6B7AA1'
   };
   const CARD = { w: 112, padTop: 10, padBottom: 9, avatar: 52, gap: 6, nameLH: 16.5, altLH: 13.5, noteLH: 14 };
   const FONT = "Pretendard, -apple-system, BlinkMacSystemFont, sans-serif";
@@ -2997,9 +3055,9 @@
     ctx.translate((cssW - boardW) / 2 - minX, HEADER - minY);
 
     links.forEach(l => {
-      const col = l.r.color || EXPORT.accent;
+      const col = l.r.color || REL_DEFAULT;
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = REL_LINE_WIDTH;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(l.x1, l.y1);
@@ -3024,7 +3082,7 @@
       roundRect(ctx, l.x - l.pw / 2, l.y - l.ph / 2, l.pw, l.ph, l.ph / 2);
       ctx.fillStyle = EXPORT.surface;
       ctx.fill();
-      ctx.strokeStyle = l.r.color || EXPORT.border;
+      ctx.strokeStyle = l.r.color || REL_DEFAULT;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.fillStyle = EXPORT.text;
@@ -3040,7 +3098,7 @@
       const top = c.y - m.h / 2;
 
       ctx.save();
-      ctx.shadowColor = 'rgba(30, 29, 26, 0.10)';
+      ctx.shadowColor = 'rgba(43, 47, 58, 0.10)';
       ctx.shadowBlur = 10;
       ctx.shadowOffsetY = 3;
       roundRect(ctx, left, top, CARD.w, m.h, 18);
