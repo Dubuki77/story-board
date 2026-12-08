@@ -80,10 +80,18 @@
   }
   .work-select-btn .ws-ico { font-size: 12px; color: var(--muted); flex-shrink: 0; }
   .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  /* 썬하트 공식 로고 */
+  /* 썬하트 공식 로고 (누르면 작품 목록으로) */
+  .brand-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; padding: 0; margin: 0; border: 0; border-radius: 9px;
+    background: transparent; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease;
+  }
+  .brand-btn:active { transform: scale(0.92); }
+  .brand-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .brand-logo {
-    width: 30px; height: 30px; flex: 0 0 auto;
-    display: block; -webkit-user-select: none; user-select: none;
+    width: 30px; height: 30px; display: block;
+    -webkit-user-select: none; user-select: none; pointer-events: none;
   }
   @media (max-width: 380px) { .brand-logo { width: 28px; height: 28px; } }
   .pill-btn {
@@ -716,7 +724,9 @@
 <body>
 <div class="app" id="app" data-tab="board" data-panel="open">
   <header>
+    <button type="button" class="brand-btn" id="brandHomeBtn" aria-label="썬하트 · 작품 목록으로 이동" title="작품 목록으로 이동">
     <img class="brand-logo" src="data:image/png;base64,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" alt="썬하트 로고" title="썬하트" width="30" height="30" decoding="async">
+    </button>
     <button class="work-select-btn" id="workSwitchBtn" type="button" aria-label="작품 목록 열기" title="작품 목록">
       <span class="title" id="headerWorkTitle">작품 선택</span>
       <span class="ws-ico" aria-hidden="true">☰</span>
@@ -743,23 +753,23 @@
       <div class="canvas-stage" id="canvasStage">
         <svg class="links-layer" id="linksSvg">
           <defs>
-            <marker id="arrow-3D4659" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3D4659"/>
+            <marker id="arrow-4F72A8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F72A8"/>
             </marker>
-            <marker id="arrow-7D3B4A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#7D3B4A"/>
+            <marker id="arrow-6E5FA8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E5FA8"/>
             </marker>
-            <marker id="arrow-2F5E4E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2F5E4E"/>
+            <marker id="arrow-C45D72" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C45D72"/>
             </marker>
-            <marker id="arrow-3F4878" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3F4878"/>
+            <marker id="arrow-3F8E77" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3F8E77"/>
             </marker>
-            <marker id="arrow-6E4B3A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E4B3A"/>
+            <marker id="arrow-B88644" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#B88644"/>
             </marker>
-            <marker id="arrow-5E3E6E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5E3E6E"/>
+            <marker id="arrow-8B629E" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B629E"/>
             </marker>
           </defs>
         </svg>
@@ -988,28 +998,47 @@
 
 <script>
 (function() {
-  // 관계선: 배경 대비가 살아나는 진한 톤. 다크 모드에서는 같은 관계 색을 밝은 톤으로 바꿔 쓴다.
-  const REL_DEFAULT = '#3D4659';
-  const COLORS = ['#3D4659', '#7D3B4A', '#2F5E4E', '#3F4878', '#6E4B3A', '#5E3E6E'];
+  // 관계선: 회색빛 파스텔 UI 위에서도 또렷하게 읽히는 '딥 파스텔' 톤.
+  // 다크 모드에서는 같은 계열의 선명한 파스텔로 바꿔 쓴다.
+  const REL_DEFAULT = '#4F72A8';
+  const COLORS = ['#4F72A8', '#6E5FA8', '#C45D72', '#3F8E77', '#B88644', '#8B629E'];
   const REL_LINE_WIDTH = 2;
   const REL_DARK = {
+    '#4F72A8': '#8FA8DC',
+    '#6E5FA8': '#A696E0',
+    '#C45D72': '#E08699',
+    '#3F8E77': '#6FC2A9',
+    '#B88644': '#DFB374',
+    '#8B629E': '#BA90CE',
+    // 이전 버전(칙칙한 슬레이트 톤)에서 저장된 관계선 색
     '#3D4659': '#B8C3DC',
     '#7D3B4A': '#C7909B',
     '#2F5E4E': '#86B7A5',
     '#3F4878': '#9AA5D9',
     '#6E4B3A': '#C3A18B',
     '#5E3E6E': '#B99CCA',
-    // 이전 버전에서 저장된 관계선 색
+    // 아주 예전 팔레트
     '#5B4B8A': '#A7B2DD',
     '#D15B66': '#D79AA3',
     '#3E8970': '#8CBDAB',
     '#C88A2E': '#CFB183',
     '#767066': '#A8ADB8'
   };
-  function relColor(r) {
+  // 이전 팔레트로 저장된 색도 지금 팔레트로 그린다(마이그레이션이 돌기 전 화면·내보내기 대비).
+  const REL_OLD_TO_NEW = {
+    '#3D4659': '#4F72A8', '#7D3B4A': '#C45D72', '#2F5E4E': '#3F8E77',
+    '#3F4878': '#6E5FA8', '#6E4B3A': '#B88644', '#5E3E6E': '#8B629E',
+    '#5B4B8A': '#6E5FA8', '#D15B66': '#C45D72', '#3E8970': '#3F8E77',
+    '#C88A2E': '#B88644', '#767066': '#8B629E'
+  };
+  function relColorLight(r) {
     const col = (r && r.color) || REL_DEFAULT;
+    return REL_OLD_TO_NEW[String(col).toUpperCase()] || col;
+  }
+  function relColor(r) {
+    const col = relColorLight(r);
     if (currentTheme() !== 'dark') return col;
-    return REL_DARK[col.toUpperCase()] || '#B8C3DC';
+    return REL_DARK[String(col).toUpperCase()] || '#8FA8DC';
   }
   // 화살표 머리는 선 색마다 하나씩 필요하다. 팔레트 밖의 예전 색이 와도 그릴 수 있게 그때 만든다.
   function ensureArrowMarker(color) {
@@ -1104,10 +1133,10 @@
       }
     ];
     const rels = [
-      { id: 'r1', from: 'c2', to: 'c1', label: '부자 · 서자', dir: 'both', color: '#7D3B4A' },
-      { id: 'r2', from: 'c3', to: 'c1', label: '모자', dir: 'both', color: '#2F5E4E' },
-      { id: 'r3', from: 'c1', to: 'c4', label: '이끔 · 의적 동료', dir: 'one', color: '#6E4B3A' },
-      { id: 'r4', from: 'c2', to: 'c3', label: '첩실', dir: 'both', color: '#5E3E6E' }
+      { id: 'r1', from: 'c2', to: 'c1', label: '부자 · 서자', dir: 'both', color: '#C45D72' },
+      { id: 'r2', from: 'c3', to: 'c1', label: '모자', dir: 'both', color: '#3F8E77' },
+      { id: 'r3', from: 'c1', to: 'c4', label: '이끔 · 의적 동료', dir: 'one', color: '#B88644' },
+      { id: 'r4', from: 'c2', to: 'c3', label: '첩실', dir: 'both', color: '#8B629E' }
     ];
     return { work, chars, rels };
   }
@@ -1143,14 +1172,14 @@
 
   initDefaultsIfEmpty();
 
-  // 관계선 팔레트가 진한 톤으로 바뀌면서, 예전 팔레트로 저장된 관계선 색을 새 톤으로 한 번 옮긴다.
+  // 관계선 팔레트가 딥 파스텔 톤으로 바뀌면서, 예전 팔레트로 저장된 관계선 색을 새 톤으로 한 번 옮긴다.
   const REL_PALETTE_MIGRATED_KEY = 'rel_palette_muted_v1';
   const LEGACY_REL_COLORS = {
-    '#5B4B8A': '#3D4659',
-    '#D15B66': '#7D3B4A',
-    '#3E8970': '#2F5E4E',
-    '#C88A2E': '#6E4B3A',
-    '#767066': '#5E3E6E'
+    '#5B4B8A': '#6E5FA8',
+    '#D15B66': '#C45D72',
+    '#3E8970': '#3F8E77',
+    '#C88A2E': '#B88644',
+    '#767066': '#8B629E'
   };
   function migrateRelPalette() {
     if (localStorage.getItem(REL_PALETTE_MIGRATED_KEY) === '1') return;
@@ -1166,6 +1195,31 @@
     localStorage.setItem(REL_PALETTE_MIGRATED_KEY, '1');
   }
   migrateRelPalette();
+
+  // v1(칙칙한 슬레이트 톤)로 저장된 관계선 색을 딥 파스텔 톤으로 옮긴다.
+  const REL_PALETTE_DEEP_KEY = 'rel_palette_deep_v2';
+  const SLATE_REL_COLORS = {
+    '#3D4659': '#4F72A8',
+    '#7D3B4A': '#C45D72',
+    '#2F5E4E': '#3F8E77',
+    '#3F4878': '#6E5FA8',
+    '#6E4B3A': '#B88644',
+    '#5E3E6E': '#8B629E'
+  };
+  function migrateRelPaletteDeep() {
+    if (localStorage.getItem(REL_PALETTE_DEEP_KEY) === '1') return;
+    getWorksIndex().forEach(id => {
+      const rels = getRels(id);
+      let changed = false;
+      rels.forEach(r => {
+        const next = SLATE_REL_COLORS[String(r.color || '').toUpperCase()];
+        if (next) { r.color = next; changed = true; }
+      });
+      if (changed) saveRels(id, rels);
+    });
+    localStorage.setItem(REL_PALETTE_DEEP_KEY, '1');
+  }
+  migrateRelPaletteDeep();
 
   function getWorksIndex() {
     try { return JSON.parse(localStorage.getItem('works_index') || '[]'); } catch { return []; }
@@ -1386,6 +1440,9 @@
   tabBoard.onclick = () => setTab('board');
   tabNotes.onclick = () => setTab('notes');
   tabList.onclick = () => setTab('list');
+  // 헤더의 썬하트 로고를 누르면 작품 목록(홈)으로
+  const brandHomeBtn = document.getElementById('brandHomeBtn');
+  if (brandHomeBtn) brandHomeBtn.onclick = () => setTab('list');
   panelToggleBtn.onclick = () => setPanel(!panelIsOpen());
   notesCloseBtn.onclick = () => setPanel(false);
   if (typeof window !== 'undefined' && window.addEventListener) {
@@ -2370,7 +2427,7 @@
     deleteRelBtn.textContent = '선 지우기';
     relLabelInput.value = r.label || '';
     tempRelDir = r.dir || 'both';
-    tempRelColor = r.color || REL_DEFAULT;
+    tempRelColor = relColorLight(r);
     renderRelOptions();
     relBackdrop.classList.add('show');
   }
@@ -3088,7 +3145,7 @@
     ctx.translate((cssW - boardW) / 2 - minX, HEADER - minY);
 
     links.forEach(l => {
-      const col = l.r.color || REL_DEFAULT;
+      const col = relColorLight(l.r);
       ctx.strokeStyle = col;
       ctx.lineWidth = REL_LINE_WIDTH;
       ctx.lineCap = 'round';
@@ -3115,7 +3172,7 @@
       roundRect(ctx, l.x - l.pw / 2, l.y - l.ph / 2, l.pw, l.ph, l.ph / 2);
       ctx.fillStyle = EXPORT.surface;
       ctx.fill();
-      ctx.strokeStyle = l.r.color || REL_DEFAULT;
+      ctx.strokeStyle = relColorLight(l.r);
       ctx.lineWidth = 1.5;
       ctx.stroke();
       ctx.fillStyle = EXPORT.text;
