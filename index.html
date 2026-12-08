@@ -192,9 +192,10 @@
   .board-toolbar {
     position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
     display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
-    max-width: calc(100% - 20px);
+    align-items: center;
+    width: max-content; max-width: calc(100% - 16px);
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 999px; padding: 6px; box-shadow: var(--shadow-lg);
+    border-radius: 24px; padding: 6px; box-shadow: var(--shadow-lg);
     z-index: 15;
   }
   .tool-btn {
@@ -203,12 +204,23 @@
     border-radius: 999px; cursor: pointer; font-family: inherit;
     white-space: nowrap;
   }
-  .tool-btn:disabled { opacity: 0.55; }
+  .tool-btn:disabled { opacity: 0.4; cursor: default; }
   .tool-btn.primary {
     background: var(--accent); color: #fff;
   }
   .tool-btn.active {
     background: var(--accent); color: #fff;
+  }
+  /* 되돌리기 / 다시 실행: 좁은 화면에서도 툴바가 넘치지 않게 아이콘만 */
+  .tool-btn.icon-btn {
+    width: 34px; padding: 8px 0; font-size: 15px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tool-btn.icon-btn:disabled { opacity: 0.3; }
+  @media (max-width: 380px) {
+    .board-toolbar { gap: 5px; padding: 5px; }
+    .tool-btn { font-size: 12px; padding: 7px 10px; }
+    .tool-btn.icon-btn { width: 30px; padding: 7px 0; font-size: 14px; }
   }
 
   /* Notes / Review panel */
@@ -470,7 +482,7 @@
 
   /* Board inline notice (이미지 저장 등) */
   .board-notice {
-    position: absolute; left: 50%; bottom: 82px; transform: translate(-50%, 8px);
+    position: absolute; left: 50%; bottom: 100px; transform: translate(-50%, 8px);
     max-width: calc(100% - 32px);
     background: var(--text); color: var(--bg);
     font-size: 13px; font-weight: 600; line-height: 1.4;
@@ -579,8 +591,10 @@
       <div class="board-notice" id="boardNotice" role="status" aria-live="polite"></div>
       <div class="board-toolbar">
         <button type="button" class="tool-btn primary" id="addCharBtn">+ 인물</button>
-        <button type="button" class="tool-btn" id="connectModeBtn">🔗 관계 잇기</button>
+        <button type="button" class="tool-btn" id="connectModeBtn" title="관계 잇기" aria-label="관계 잇기">🔗 관계</button>
         <button type="button" class="tool-btn" id="saveImageBtn">🖼 이미지 저장</button>
+        <button type="button" class="tool-btn icon-btn" id="undoBtn" disabled aria-label="되돌리기 (Ctrl+Z)" title="되돌리기 (Ctrl+Z)"><span aria-hidden="true">↩</span></button>
+        <button type="button" class="tool-btn icon-btn" id="redoBtn" disabled aria-label="앞으로 되돌리기 (Ctrl+Shift+Z)" title="앞으로 되돌리기 (Ctrl+Shift+Z)"><span aria-hidden="true">↪</span></button>
       </div>
     </section>
 
@@ -942,6 +956,137 @@
   const notesPanel = document.getElementById('notesPanel');
   const tabBoard = document.getElementById('tabBoard');
   const tabNotes = document.getElementById('tabNotes');
+  const undoBtn = document.getElementById('undoBtn');
+  const redoBtn = document.getElementById('redoBtn');
+
+  // ---- 되돌리기(Undo) · 다시 실행(Redo) ----
+  // 작품마다 스택을 따로 두어서, 작품을 바꿨을 때 다른 작품 상태로 되돌아가지 않게 한다.
+  const HISTORY_LIMIT = 30;
+  const undoStacks = Object.create(null);
+  const redoStacks = Object.create(null);
+
+  function historyFor(map, workId) {
+    if (!map[workId]) map[workId] = [];
+    return map[workId];
+  }
+  function undoStackOf(workId) { return historyFor(undoStacks, workId); }
+  function redoStackOf(workId) { return historyFor(redoStacks, workId); }
+
+  // 사진(data URL) 문자열은 그대로 두고 배열·객체만 새로 만들어 깊은 복사한다.
+  function deepCopy(value) {
+    if (Array.isArray(value)) return value.map(deepCopy);
+    if (value && typeof value === 'object') {
+      const out = {};
+      Object.keys(value).forEach(k => { out[k] = deepCopy(value[k]); });
+      return out;
+    }
+    return value;
+  }
+
+  function snapshotState(workId) {
+    const id = workId || currentWorkId;
+    return { workId: id, chars: deepCopy(getChars(id)), rels: deepCopy(getRels(id)) };
+  }
+
+  function statesEqual(a, b) {
+    try { return JSON.stringify(a) === JSON.stringify(b); } catch (err) { return false; }
+  }
+
+  function updateHistoryButtons() {
+    if (undoBtn) undoBtn.disabled = undoStackOf(currentWorkId).length === 0;
+    if (redoBtn) redoBtn.disabled = redoStackOf(currentWorkId).length === 0;
+  }
+
+  // 편집을 하기 “전” 상태를 쌓는다. 새 편집이 생기면 다시 실행(Redo) 기록은 버린다.
+  function pushUndo(snapshot) {
+    const snap = snapshot || snapshotState();
+    if (!snap || snap.workId !== currentWorkId) return false;
+    const stack = undoStackOf(currentWorkId);
+    stack.push(snap);
+    while (stack.length > HISTORY_LIMIT) stack.shift();
+    const redo = redoStackOf(currentWorkId);
+    if (redo.length) redo.length = 0;
+    updateHistoryButtons();
+    return true;
+  }
+
+  function clearHistoryFor(workId) {
+    delete undoStacks[workId];
+    delete redoStacks[workId];
+  }
+
+  // 되돌리기·다시 실행 직후: 열려 있던 편집 시트와 연결 모드를 안전하게 정리한다.
+  function resetTransientUi() {
+    cardDrag = null;
+    connectMode = false;
+    connectFromId = null;
+    connectModeBtn.classList.remove('active');
+    connectBanner.classList.remove('show');
+    connectBanner.textContent = '첫 번째 인물을 눌러 줘';
+    charBackdrop.classList.remove('show');
+    relBackdrop.classList.remove('show');
+    if (cropBackdrop && cropBackdrop.classList.contains('show')) closeCropper();
+    editingCharId = null;
+    editingRelId = null;
+    tempPhoto = '';
+  }
+
+  function applySnapshot(snap) {
+    if (!snap || snap.workId !== currentWorkId) return false;
+    saveChars(currentWorkId, deepCopy(snap.chars));
+    saveRels(currentWorkId, deepCopy(snap.rels));
+    resetTransientUi();
+    renderBoard();
+    updateHistoryButtons();
+    return true;
+  }
+
+  function performUndo() {
+    const undo = undoStackOf(currentWorkId);
+    if (!undo.length) { updateHistoryButtons(); return false; }
+    const snap = undo.pop();
+    const redo = redoStackOf(currentWorkId);
+    redo.push(snapshotState());
+    while (redo.length > HISTORY_LIMIT) redo.shift();
+    const ok = applySnapshot(snap);
+    if (!ok) { undo.push(snap); redo.pop(); }
+    updateHistoryButtons();
+    if (ok) showBoardNotice('되돌렸어.');
+    return ok;
+  }
+
+  function performRedo() {
+    const redo = redoStackOf(currentWorkId);
+    if (!redo.length) { updateHistoryButtons(); return false; }
+    const snap = redo.pop();
+    const undo = undoStackOf(currentWorkId);
+    undo.push(snapshotState());
+    while (undo.length > HISTORY_LIMIT) undo.shift();
+    const ok = applySnapshot(snap);
+    if (!ok) { redo.push(snap); undo.pop(); }
+    updateHistoryButtons();
+    if (ok) showBoardNotice('다시 했어.');
+    return ok;
+  }
+
+  undoBtn.onclick = () => { performUndo(); };
+  redoBtn.onclick = () => { performRedo(); };
+
+  // Ctrl+Z / Cmd+Z = 되돌리기, Ctrl+Shift+Z · Ctrl+Y = 다시 실행 (입력 칸 안에서는 글자 편집을 우선)
+  document.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    const target = e.target;
+    const tag = target && target.tagName ? String(target.tagName).toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (target && target.isContentEditable)) return;
+    const key = String(e.key || '').toLowerCase();
+    if (key === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) performRedo(); else performUndo();
+    } else if (key === 'y' && !e.shiftKey) {
+      e.preventDefault();
+      performRedo();
+    }
+  });
 
   function applyTransform() {
     canvasStage.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
@@ -1359,7 +1504,12 @@
         if (wasMoved && !connectMode) {
           const list = getChars(currentWorkId);
           const item = list.find(x => x.id === c.id);
-          if (item) { item.x = c.x; item.y = c.y; saveChars(currentWorkId, list); }
+          if (item && (item.x !== c.x || item.y !== c.y)) {
+            // 저장된(드래그 전) 좌표 상태를 쌓아 두고 새 좌표를 저장한다
+            pushUndo();
+            item.x = c.x; item.y = c.y;
+            saveChars(currentWorkId, list);
+          }
           renderBoard();
         } else if (Date.now() >= suppressTapUntil) {
           handleCardTap(c.id);
@@ -1371,6 +1521,8 @@
 
       cardsLayer.appendChild(card);
     });
+
+    updateHistoryButtons();
   }
 
   function updateLinesLive(charId, nx, ny) {
@@ -1426,6 +1578,7 @@
     } else {
       const rels = getRels(currentWorkId);
       const newRel = { id: uid('r'), from: connectFromId, to: charId, label: '관계', dir: 'both', color: '#5B4B8A' };
+      pushUndo();
       rels.push(newRel);
       saveRels(currentWorkId, rels);
       connectMode = false;
@@ -1818,6 +1971,7 @@
     const note = charNoteInput.value.trim();
     const quotes = charQuotesInput.value.trim();
     const detail = charDetailInput.value.trim();
+    const before = snapshotState();
     const chars = getChars(currentWorkId);
     if (editingCharId) {
       const c = chars.find(x => x.id === editingCharId);
@@ -1828,6 +1982,7 @@
       const cy = Math.round(((rect.height / 2) - view.y) / view.scale + (Math.random() * 40 - 20));
       chars.push({ id: uid('c'), name, names, note, quotes, detail, photo: tempPhoto, x: cx, y: cy });
     }
+    if (!statesEqual(before.chars, chars)) pushUndo(before);
     saveChars(currentWorkId, chars);
     charBackdrop.classList.remove('show');
     renderBoard();
@@ -1839,8 +1994,10 @@
       deleteCharBtn.textContent = '한 번 더 누르면 삭제';
       return;
     }
+    const before = snapshotState();
     const chars = getChars(currentWorkId).filter(x => x.id !== editingCharId);
     const rels = getRels(currentWorkId).filter(r => r.from !== editingCharId && r.to !== editingCharId);
+    pushUndo(before);
     saveChars(currentWorkId, chars);
     saveRels(currentWorkId, rels);
     charBackdrop.classList.remove('show');
@@ -1888,19 +2045,26 @@
   document.getElementById('dirFlipBtn').onclick = () => {
     const rels = getRels(currentWorkId);
     const r = rels.find(x => x.id === editingRelId);
-    if (r) { const t = r.from; r.from = r.to; r.to = t; saveRels(currentWorkId, rels); renderBoard(); }
+    if (r) {
+      pushUndo();
+      const t = r.from; r.from = r.to; r.to = t;
+      saveRels(currentWorkId, rels);
+      renderBoard();
+    }
   };
 
   document.getElementById('closeRelSheet').onclick = () => relBackdrop.classList.remove('show');
   relBackdrop.onclick = (e) => { if (e.target === relBackdrop) relBackdrop.classList.remove('show'); };
 
   document.getElementById('saveRelBtn').onclick = () => {
+    const before = snapshotState();
     const rels = getRels(currentWorkId);
     const r = rels.find(x => x.id === editingRelId);
     if (r) {
       r.label = relLabelInput.value.trim() || '관계';
       r.dir = tempRelDir;
       r.color = tempRelColor;
+      if (!statesEqual(before.rels, rels)) pushUndo(before);
       saveRels(currentWorkId, rels);
     }
     relBackdrop.classList.remove('show');
@@ -1913,7 +2077,9 @@
       deleteRelBtn.textContent = '한 번 더 누르면 삭제';
       return;
     }
+    const before = snapshotState();
     const rels = getRels(currentWorkId).filter(x => x.id !== editingRelId);
+    pushUndo(before);
     saveRels(currentWorkId, rels);
     relBackdrop.classList.remove('show');
     renderBoard();
@@ -1942,6 +2108,7 @@
       return;
     }
     let idx = getWorksIndex().filter(id => id !== currentWorkId);
+    clearHistoryFor(currentWorkId);
     localStorage.removeItem('work_' + currentWorkId);
     localStorage.removeItem('chars_' + currentWorkId);
     localStorage.removeItem('rels_' + currentWorkId);
