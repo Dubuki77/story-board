@@ -2186,6 +2186,36 @@
     const a = String(r.from || ''), b = String(r.to || '');
     return a < b ? a + '|' + b : b + '|' + a;
   }
+  // 한 관계의 선 시작·끝, 라벨 자리, 곡선 제어점을 계산한다.
+  // 라벨이 기본 자리에서 벗어나 있으면(r.dx·r.dy) 2차 베지에 곡선의 t=0.5가 정확히 라벨 중심이
+  // 되도록 제어점을 잡는다. 그래서 라벨을 어느 방향으로 끌어도 선이 라벨을 지나며 같이 휘어 온다.
+  // cx = 2*labelX - 0.5*(x1+x2),  cy = 2*labelY - 0.5*(y1+y2)
+  function relationGeometry(r, a, b, baseLabelX, baseLabelY, offX, offY, forceCurve, boxFor) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const gap = Math.min(42, dist * 0.35);
+    const x1 = a.x + (dx / dist) * gap;
+    const y1 = a.y + (dy / dist) * gap;
+    let x2 = b.x - (dx / dist) * gap;
+    let y2 = b.y - (dy / dist) * gap;
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const labelX = baseLabelX + offX;
+    const labelY = baseLabelY + offY;
+    const curved = !!forceCurve || Math.abs(offX) > 0.01 || Math.abs(offY) > 0.01;
+    const ctrl = () => ({ cx: 2 * labelX - (x1 + x2) / 2, cy: 2 * labelY - (y1 + y2) / 2 });
+    let cx = null, cy = null;
+    if (curved) { const c = ctrl(); cx = c.cx; cy = c.cy; }
+    // 한쪽(→)이면 끝점을 도착 카드 테두리 밖까지 당겨 화살표가 카드에 가리지 않게 한다.
+    if (r.dir === 'one') {
+      const end = arrowEndPoint(x1, y1, x2, y2, cx, cy, boxFor(b.id || r.to), b);
+      x2 = end.x; y2 = end.y;
+      // 끝점이 조금 당겨졌으니 제어점을 다시 잡아 t=0.5가 그대로 라벨 중심을 지나게 한다
+      if (curved) { const c = ctrl(); cx = c.cx; cy = c.cy; }
+    }
+    const endAngle = (cx == null) ? Math.atan2(y2 - y1, x2 - x1) : Math.atan2(y2 - cy, x2 - cx);
+    return { x1, y1, x2, y2, mx, my, cx, cy, labelX, labelY, endAngle };
+  }
+
   function layoutRelations(rels, charMap, boxOf) {
     const groups = {};
     const order = [];
@@ -2203,38 +2233,20 @@
       const group = groups[key];
       group.forEach((r, idx) => {
         const a = charMap[r.from], b = charMap[r.to];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const gap = Math.min(42, dist * 0.35);
-        const x1 = a.x + (dx / dist) * gap;
-        const y1 = a.y + (dy / dist) * gap;
-        let x2 = b.x - (dx / dist) * gap;
-        let y2 = b.y - (dy / dist) * gap;
-        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        // 라벨을 손으로 옮겼으면 그 오프셋(r.dx, r.dy)만큼만 옮겨 그린다. 선·화살표는 그대로.
+        const baseLabelX = (a.x + b.x) / 2;
+        const baseLabelY = (a.y + b.y) / 2 + (group.length > 1 ? idx * REL_LABEL_GAP : 0);
         const offX = Number(r.dx) || 0, offY = Number(r.dy) || 0;
-        const baseLabelX = mx;
-        const baseLabelY = group.length > 1 ? my + idx * REL_LABEL_GAP : my;
-        const labelX = baseLabelX + offX;
-        const labelY = baseLabelY + offY;
-        let cx = null, cy = null;
-        if (group.length > 1 && idx > 0) {
-          // 라벨 중심을 지나는 2차 베지에 곡선: 제어점 = 2*라벨점 - 중점 (옮기기 전 자리 기준)
-          cx = 2 * baseLabelX - mx;
-          cy = 2 * baseLabelY - my;
-        }
-        // 한쪽(→)이면 끝점을 도착 카드 테두리 밖까지 당겨 화살표가 카드에 가리지 않게 한다.
-        let endAngle = (cx == null) ? Math.atan2(y2 - y1, x2 - x1) : Math.atan2(y2 - cy, x2 - cx);
-        if (r.dir === 'one') {
-          const end = arrowEndPoint(x1, y1, x2, y2, cx, cy, boxFor(b.id || r.to), b);
-          x2 = end.x; y2 = end.y; endAngle = end.angle;
-        }
+        const G = relationGeometry(r, a, b, baseLabelX, baseLabelY, offX, offY,
+                                   group.length > 1 && idx > 0, boxFor);
         out.push({
           r, a, b,
-          x1: n2(x1), y1: n2(y1), x2: n2(x2), y2: n2(y2),
-          mx: n2(mx), my: n2(my),
-          cx: cx == null ? null : n2(cx), cy: cy == null ? null : n2(cy),
-          labelX: n2(labelX), labelY: n2(labelY), endAngle
+          x1: n2(G.x1), y1: n2(G.y1), x2: n2(G.x2), y2: n2(G.y2),
+          mx: n2(G.mx), my: n2(G.my),
+          cx: G.cx == null ? null : n2(G.cx), cy: G.cy == null ? null : n2(G.cy),
+          labelX: n2(G.labelX), labelY: n2(G.labelY), endAngle: G.endAngle,
+          baseLabelX: n2(baseLabelX), baseLabelY: n2(baseLabelY),
+          idx, groupLen: group.length,
+          forceCurve: group.length > 1 && idx > 0
         });
       });
     });
@@ -2294,6 +2306,8 @@
       : 'M ' + L.x1 + ' ' + L.y1 + ' Q ' + L.cx + ' ' + L.cy + ' ' + L.x2 + ' ' + L.y2;
   }
 
+  // 라벨을 끄는 동안 선을 그 자리에서 다시 그리기 위해 관계별 SVG 요소를 기억해 둔다
+  const relDomById = new Map();
   function drawRelLinks(charMap) {
     if (!charMap) {
       charMap = {};
@@ -2301,6 +2315,7 @@
     }
     Array.from(linksSvg.querySelectorAll('.rel-group')).forEach(el => el.remove());
     labelsLayer.innerHTML = '';
+    relDomById.clear();
     layoutRelations(getRels(currentWorkId), charMap).forEach(L => {
       const r = L.r;
       const col = relColor(r);
@@ -2339,6 +2354,7 @@
       pill.setAttribute('role', 'button');
       pill.setAttribute('aria-label', (r.label || '관계') + ' 관계 편집 (끌어서 옮길 수 있어)');
       pill.tabIndex = 0;
+      relDomById.set(r.id, { line, hit, r, a: L.a, b: L.b, L });
       attachLabelDrag(pill, r, L);
       labelsLayer.appendChild(pill);
     });
@@ -2353,6 +2369,18 @@
     if (!labelDrag) return;
     labelDrag = null;
     renderBoard(); // 저장된 오프셋 위치로 되돌린다
+  }
+
+  // 드래그 중 미리보기: 그 관계의 선·화살표를 라벨과 같은 자리로 다시 그린다
+  // (라벨을 끌면 선도 그 자리에서 같이 휘어져 따라온다)
+  function previewRelDrag(relId, offX, offY) {
+    const d = relDomById.get(relId);
+    if (!d) return;
+    const G = relationGeometry(d.r, d.a, d.b, d.L.baseLabelX, d.L.baseLabelY, offX, offY,
+                               d.L.forceCurve, relationCardBox);
+    const path = relPathD(G);
+    d.line.setAttribute('d', path);
+    if (d.hit) d.hit.setAttribute('d', path);
   }
 
   function attachLabelDrag(pill, r, L) {
@@ -2391,6 +2419,7 @@
       labelDrag.ny = labelDrag.oy + rawY / view.scale;
       pill.style.left = (labelDrag.baseX + rawX / view.scale) + 'px';
       pill.style.top = (labelDrag.baseY + rawY / view.scale) + 'px';
+      previewRelDrag(labelDrag.relId, labelDrag.nx, labelDrag.ny);
     });
 
     pill.addEventListener('pointerup', (e) => {
