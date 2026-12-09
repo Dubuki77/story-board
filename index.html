@@ -1650,7 +1650,8 @@
   function isSunheartSamplePhoto(src) {
     return typeof src === 'string' && src.indexOf(SUNHEART_PHOTO_SIG) === 0;
   }
-  function fillSampleKongPhoto() {
+  // includeEmpty: 한 번짜리 갱신에서만 사진이 비어 있는 홍길동도 콩이로 채운다 (예전 기본값이 빈 사진이었던 경우).
+  function fillSampleKongPhoto(includeEmpty) {
     let chars;
     try { chars = JSON.parse(localStorage.getItem('chars_' + SAMPLE_WORK_ID) || 'null'); } catch { return false; }
     if (!Array.isArray(chars)) return false;
@@ -1658,7 +1659,8 @@
     chars.forEach(c => {
       if (!c || typeof c !== 'object') return;
       if (namesOf(c).indexOf('홍길동') === -1) return;
-      if (!isSunheartSamplePhoto(c.photo)) return;   // 직접 넣었거나 지운 사진은 그대로 둔다
+      // 직접 넣은 사진은 그대로 둔다. 예전 기본값(썬하트)이거나, 이번 한 번만 비어 있을 때 바꾼다.
+      if (!isSunheartSamplePhoto(c.photo) && !(includeEmpty && !c.photo)) return;
       c.photo = KONG_PHOTO_URL;
       changed = true;
     });
@@ -1670,7 +1672,7 @@
     let index;
     try { index = JSON.parse(localStorage.getItem('works_index') || '[]'); } catch { return; }
     if (!Array.isArray(index) || index.indexOf(SAMPLE_WORK_ID) === -1) return;
-    fillSampleKongPhoto();
+    fillSampleKongPhoto(true);
     localStorage.setItem(SAMPLE_PHOTO_KONG_KEY, '1');
   }
 
