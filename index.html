@@ -1004,6 +1004,8 @@
     font-size: 12px; font-weight: 700; color: var(--accent);
     min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
+  /* 좁은 화면에서는 제목을 생략한다(제목은 위 헤더에 이미 보인다) */
+  @media (max-width: 400px) { .share-bar-work { display: none; } }
   .share-go {
     margin-left: auto; flex-shrink: 0; text-decoration: none;
     border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
@@ -1176,7 +1178,7 @@
 
   <div class="share-bar" id="shareBar" role="status">
     <span class="share-bar-lock" aria-hidden="true">🔒</span>
-    <span class="share-bar-label" id="shareBarLabel">공유된 읽기 전용 작품</span>
+    <span class="share-bar-label" id="shareBarLabel">공유된 읽기 전용 작품<span class="share-bar-work" id="shareBarWork"></span></span>
     <a class="share-go" id="shareGoBtn" href="https://dubuki77.github.io/story-board/">나도 기록하러 가기 →</a>
   </div>
 
@@ -6605,8 +6607,8 @@
       app.setAttribute('data-share', '1');
       app.setAttribute('data-noreview', SHARE_DATA.show.review ? '0' : '1');
     }
-    const barLabel = shareEl('shareBarLabel');
-    if (barLabel) barLabel.textContent = '공유된 읽기 전용 작품 · ' + SHARE_DATA.work.title;
+    const barLabel = shareEl('shareBarWork');
+    if (barLabel) barLabel.textContent = ' · ' + SHARE_DATA.work.title;
     document.title = SHARE_DATA.work.title + ' · 공유된 작품 기록';
 
     applyTransform();
