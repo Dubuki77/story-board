@@ -979,6 +979,126 @@
   .cloud-user-mail { font-size: 14px; font-weight: 700; word-break: break-all; }
   .cloud-user-sub { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
   .cloud-user-sub.err { color: var(--danger); }
+
+  /* ---- 🔗 공유 링크 (?share=...) ---- */
+  /* 공유 내용을 불러오기 전에는 내 보드를 보여 주지 않는다(깜빡임 방지) */
+  html[data-share="1"]:not([data-share-ready="1"]) #app { visibility: hidden; }
+
+  /* 상단 읽기 전용 안내 바 */
+  .share-bar {
+    display: none; align-items: center; gap: 8px;
+    padding: 7px 12px; background: var(--accent-soft);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .app[data-share="1"] .share-bar { display: flex; }
+  .share-bar-lock { font-size: 13px; line-height: 1; flex-shrink: 0; }
+  .share-bar-label {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .share-go {
+    margin-left: auto; flex-shrink: 0; text-decoration: none;
+    border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+    border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 700;
+    white-space: nowrap;
+  }
+  .share-go:active { background: var(--accent-soft); }
+
+  /* 읽기 전용에서는 편집 도구를 숨기고, 저장·공유 버튼만 남긴다 */
+  .app[data-share="1"] #workSwitchBtn { pointer-events: none; }
+  .app[data-share="1"] #workSwitchBtn .ws-ico,
+  .app[data-share="1"] #cloudBtn,
+  .app[data-share="1"] #tabList,
+  .app[data-share="1"] #shareBtn,
+  .app[data-share="1"] #addCharBtn,
+  .app[data-share="1"] #addGroupBtn,
+  .app[data-share="1"] #connectModeBtn,
+  .app[data-share="1"] #undoBtn,
+  .app[data-share="1"] #redoBtn,
+  .app[data-share="1"] #notesPanel { display: none !important; }
+  .app[data-share="1"] .char-card.readonly,
+  .app[data-share="1"] .link-label-pill.readonly { cursor: pointer; }
+  .app[data-share="1"] .group-box { cursor: default; }
+
+  /* 감상·분석을 빼고 공유했으면 그 탭·패널도 보이지 않게 */
+  .app[data-noreview="1"] #tabNotes,
+  .app[data-noreview="1"] #panelToggleBtn,
+  .app[data-noreview="1"] #shareNotesPanel { display: none !important; }
+  .app[data-noreview="1"] .seg { display: none; }
+
+  /* 공유 모달: 보여줄 항목 고르기 */
+  .share-lead { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  .share-opts { display: flex; flex-direction: column; gap: 8px; }
+  .share-opt {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 13px;
+    padding: 10px 12px; cursor: pointer;
+  }
+  .share-opt input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent); flex-shrink: 0; }
+  .share-opt-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .share-opt-name { font-size: 13px; font-weight: 700; }
+  .share-opt-desc { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+  .share-opt.locked { opacity: 0.75; cursor: default; }
+  .share-result { display: none; flex-direction: column; gap: 10px; }
+  .share-result.show { display: flex; }
+  .share-link-row { display: flex; gap: 8px; align-items: center; }
+  .share-link-row input { flex: 1 1 auto; min-width: 0; font-size: 13px; }
+  .share-link-row .btn-sm { flex-shrink: 0; }
+  .share-open-link { text-decoration: none; display: inline-flex; align-items: center; }
+  .share-hint { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
+  /* 읽기 전용 인물·관계 시트 */
+  .share-char-top { display: flex; align-items: center; gap: 14px; }
+  .share-char-names { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .share-char-name { font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .share-char-alt { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .share-block { display: flex; flex-direction: column; gap: 6px; }
+  .share-text { font-size: 13.5px; line-height: 1.62; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+  .share-rel-list { display: flex; flex-direction: column; gap: 6px; }
+  .share-rel-row {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 11px; padding: 9px 11px; font-family: inherit; font-size: 12.5px;
+    text-align: left; cursor: pointer;
+  }
+  .share-rel-row .sr-label { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .share-rel-row .sr-trait { margin-left: auto; flex-shrink: 0; font-size: 11.5px; color: var(--muted); }
+  .share-rel-dir {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    background: var(--accent-soft); border-radius: 10px; padding: 9px 11px;
+  }
+  .share-empty-line { font-size: 12.5px; color: var(--muted); margin: 0; }
+
+  /* 공유받은 감상·분석 (읽기 전용) */
+  .share-poster {
+    width: 84px; height: 112px; object-fit: cover; display: block;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2);
+  }
+  .share-work-title { font-size: 17px; font-weight: 800; line-height: 1.35; }
+  .share-work-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .share-stars { font-size: 19px; letter-spacing: 2px; color: var(--star); line-height: 1.2; }
+  .share-stars .off { color: var(--border); }
+
+  /* 공유 링크를 열 수 없을 때 */
+  .share-fallback {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    align-items: center; justify-content: center; padding: 24px; background: var(--bg);
+  }
+  .share-fallback.show { display: flex; }
+  .share-fallback-inner {
+    max-width: 380px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .share-fallback-emoji { font-size: 34px; line-height: 1; }
+  .share-fallback-title { font-size: 17px; font-weight: 800; margin: 0; }
+  .share-fallback-msg { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; }
+  .share-fallback-btn { margin-top: 6px; text-decoration: none; display: inline-block; }
+
+  /* 좁은 화면에서도 툴바가 넘치지 않게: 공유는 아이콘+짧은 글자를 함께 남긴다 */
+  @media (max-width: 380px) {
+    #shareBtn { padding: 7px 9px; }
+    #shareBtn .tool-label { display: inline; }
+  }
 </style>
 <script>
 /* 저장된 테마를 첫 화면 전에 미리 적용해 깜빡임을 막는다. 기본값은 라이트. */
@@ -989,6 +1109,12 @@
   } catch (err) {
     document.documentElement.setAttribute('data-theme', 'light');
   }
+  /* 공유 링크(?share=...)로 들어온 화면은 공유 내용을 다 불러올 때까지 내 보드를 감춘다. */
+  try {
+    if (/[?&]share=/.test(location.search || '')) {
+      document.documentElement.setAttribute('data-share', '1');
+    }
+  } catch (err) { /* 주소를 읽지 못해도 화면은 그대로 연다 */ }
 })();
 </script>
 </head>
@@ -1013,6 +1139,12 @@
       <button type="button" class="icon-round" id="themeBtn" aria-label="다크 모드로 바꾸기" title="다크 모드로 바꾸기">🌙</button>
     </div>
   </header>
+
+  <div class="share-bar" id="shareBar" role="status">
+    <span class="share-bar-lock" aria-hidden="true">🔒</span>
+    <span class="share-bar-label" id="shareBarLabel">공유된 읽기 전용 작품</span>
+    <a class="share-go" id="shareGoBtn" href="https://dubuki77.github.io/story-board/">나도 기록하러 가기 →</a>
+  </div>
 
   <main>
     <section class="board-wrap" id="boardWrap">
@@ -1058,6 +1190,7 @@
         <button type="button" class="tool-btn" id="addGroupBtn" title="그룹으로 묶기" aria-label="그룹으로 묶기">👥 그룹</button>
         <button type="button" class="tool-btn" id="connectModeBtn" title="관계 잇기" aria-label="관계 잇기">🔗 관계</button>
         <button type="button" class="tool-btn" id="saveImageBtn"><span aria-hidden="true">🖼</span><span class="tool-label"> 이미지 저장</span></button>
+        <button type="button" class="tool-btn" id="shareBtn" title="공유 링크 만들기" aria-label="공유 링크 만들기"><span aria-hidden="true">🔗</span><span class="tool-label"> 공유</span></button>
         <button type="button" class="tool-btn icon-btn" id="undoBtn" disabled aria-label="되돌리기 (Ctrl+Z)" title="되돌리기 (Ctrl+Z)"><span aria-hidden="true">↩</span></button>
         <button type="button" class="tool-btn icon-btn" id="redoBtn" disabled aria-label="앞으로 되돌리기 (Ctrl+Shift+Z)" title="앞으로 되돌리기 (Ctrl+Shift+Z)"><span aria-hidden="true">↪</span></button>
       </div>
@@ -1123,6 +1256,15 @@
           <button type="button" class="btn-danger" id="deleteWorkBtn">이 작품 삭제</button>
         </div>
       </div>
+    </section>
+
+    <!-- 공유받은 감상·분석 (읽기 전용) -->
+    <section class="notes-panel" id="shareNotesPanel" aria-label="공유된 감상·분석">
+      <div class="notes-head">
+        <span class="notes-head-title">감상·분석 <span aria-hidden="true">🔒</span></span>
+        <button type="button" class="close-x" id="shareNotesCloseBtn" aria-label="감상·분석 패널 접기" title="패널 접기">✕</button>
+      </div>
+      <div class="notes-inner" id="shareNotesInner"></div>
     </section>
 
     <section class="list-page" id="listPage" aria-label="작품 목록">
@@ -1402,6 +1544,151 @@
   </div>
 </div>
 
+<!-- Share Modal (무엇을 보여줄지 고르기) -->
+<div class="backdrop" id="shareBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">🔗 공유 링크</span>
+      <button type="button" class="close-x" id="closeShareSheet" aria-label="닫기">✕</button>
+    </div>
+
+    <div id="sharePickView" style="display:flex; flex-direction:column; gap:12px;">
+      <p class="share-lead">같이 보여줄 내용을 골라 줘. 체크한 것만 링크를 연 사람에게 보여. 링크를 받은 사람은 고칠 수는 없어.</p>
+      <div class="share-opts">
+        <label class="share-opt locked">
+          <input type="checkbox" checked disabled aria-label="관계도 (항상 포함)">
+          <span class="share-opt-body">
+            <span class="share-opt-name">관계도 <span class="field-sub">항상 포함</span></span>
+            <span class="share-opt-desc">인물 이름·한 줄 설명·관계선</span>
+          </span>
+        </label>
+        <label class="share-opt">
+          <input type="checkbox" id="shareOptPhoto" checked>
+          <span class="share-opt-body">
+            <span class="share-opt-name">인물 사진</span>
+            <span class="share-opt-desc">카드와 인물 시트의 사진</span>
+          </span>
+        </label>
+        <label class="share-opt">
+          <input type="checkbox" id="shareOptDetail" checked>
+          <span class="share-opt-body">
+            <span class="share-opt-name">자세한 설명</span>
+            <span class="share-opt-desc">인물마다 적어 둔 세부사항</span>
+          </span>
+        </label>
+        <label class="share-opt">
+          <input type="checkbox" id="shareOptTrait" checked>
+          <span class="share-opt-body">
+            <span class="share-opt-name">관계성 태그·메모</span>
+            <span class="share-opt-desc">혐관·구원 같은 태그와 관계 메모</span>
+          </span>
+        </label>
+        <label class="share-opt">
+          <input type="checkbox" id="shareOptReview" checked>
+          <span class="share-opt-body">
+            <span class="share-opt-name">감상·분석</span>
+            <span class="share-opt-desc">별점·날짜·감상 소감·자체 분석·포스터</span>
+          </span>
+        </label>
+        <label class="share-opt">
+          <input type="checkbox" id="shareOptQuotes" checked>
+          <span class="share-opt-body">
+            <span class="share-opt-name">대사</span>
+            <span class="share-opt-desc">인물마다 적어 둔 명대사</span>
+          </span>
+        </label>
+      </div>
+      <div class="auth-msg" id="shareMsg" role="alert" aria-live="assertive"></div>
+      <div class="sheet-actions" id="sharePickActions">
+        <button type="button" class="btn-danger" id="shareCancelBtn">취소</button>
+        <button type="button" class="btn-primary" id="shareCreateBtn">공유 링크 만들기</button>
+      </div>
+    </div>
+
+    <div class="share-result" id="shareResult">
+      <div>
+        <div class="field-label" style="margin-bottom:6px;">공유 링크</div>
+        <div class="share-link-row">
+          <input type="text" id="shareLinkInput" readonly aria-label="공유 링크">
+          <button type="button" class="btn-sm" id="shareCopyBtn">복사</button>
+        </div>
+      </div>
+      <p class="share-hint">이 주소를 연 사람은 체크한 항목만 읽을 수 있고, 고칠 수는 없어. 링크를 아는 사람은 누구나 볼 수 있으니 보여 줄 곳만 나눠 줘.</p>
+      <div class="sheet-actions">
+        <button type="button" class="btn-sm" id="shareAgainBtn">다시 만들기</button>
+        <a class="btn-sm share-open-link" id="shareOpenLink" href="https://dubuki77.github.io/story-board/" target="_blank" rel="noopener">새 창에서 열기</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Shared Character (읽기 전용) -->
+<div class="backdrop" id="shareCharBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">인물</span>
+      <button type="button" class="close-x" id="closeShareChar" aria-label="닫기">✕</button>
+    </div>
+    <div class="share-char-top">
+      <div class="photo-preview-wrap" id="shareCharPhotoWrap">
+        <div class="photo-preview" id="shareCharPhoto"></div>
+      </div>
+      <div class="share-char-names">
+        <span class="share-char-name" id="shareCharName"></span>
+        <span class="share-char-alt" id="shareCharAlt"></span>
+      </div>
+    </div>
+    <div class="share-block" id="shareCharNoteBlock">
+      <span class="field-label">한 줄 설명</span>
+      <div class="share-text" id="shareCharNote"></div>
+    </div>
+    <div class="share-block" id="shareCharQuotesBlock">
+      <span class="field-label">대사</span>
+      <div class="share-text" id="shareCharQuotes"></div>
+    </div>
+    <div class="share-block" id="shareCharDetailBlock">
+      <span class="field-label">자세한 설명</span>
+      <div class="share-text" id="shareCharDetail"></div>
+    </div>
+    <div class="share-block" id="shareCharRelsBlock">
+      <span class="field-label">이어진 관계</span>
+      <div class="share-rel-list" id="shareCharRels"></div>
+    </div>
+    <button type="button" class="btn-sm" id="shareCharDoneBtn">닫기</button>
+  </div>
+</div>
+
+<!-- Shared Relation (읽기 전용) -->
+<div class="backdrop" id="shareRelBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="shareRelSheetTitle">관계</span>
+      <button type="button" class="close-x" id="closeShareRel" aria-label="닫기">✕</button>
+    </div>
+    <div class="share-rel-dir" id="shareRelDir"></div>
+    <div class="share-block" id="shareRelTraitBlock">
+      <span class="field-label">관계성</span>
+      <div class="share-text" id="shareRelTrait"></div>
+    </div>
+    <div class="share-block" id="shareRelMemoBlock">
+      <span class="field-label">관계성 메모</span>
+      <div class="share-text" id="shareRelMemo"></div>
+    </div>
+    <p class="share-empty-line" id="shareRelEmpty">이 관계는 이름과 방향만 공유됐어.</p>
+    <button type="button" class="btn-sm" id="shareRelDoneBtn">닫기</button>
+  </div>
+</div>
+
+<!-- Shared link fallback (못 열었을 때) -->
+<div class="share-fallback" id="shareFallback" role="alert">
+  <div class="share-fallback-inner">
+    <div class="share-fallback-emoji" aria-hidden="true">🔗</div>
+    <h2 class="share-fallback-title" id="shareFallbackTitle">공유된 작품을 찾을 수 없어</h2>
+    <p class="share-fallback-msg" id="shareFallbackMsg">링크가 만료됐거나 주소가 잘못된 것 같아.</p>
+    <a class="btn-primary share-fallback-btn" id="shareFallbackBtn" href="https://dubuki77.github.io/story-board/">내 보드로 돌아가기</a>
+  </div>
+</div>
+
 <!-- Photo Lightbox -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button type="button" class="lightbox-close" id="lightboxClose" aria-label="사진 크게 보기 닫기">✕</button>
@@ -1436,6 +1723,21 @@
 
 <script>
 (function() {
+  // ---- 🔗 공유 링크 상태 ----
+  // 주소에 ?share=... 가 있으면 읽기 전용 공유 화면으로 연다. (아래 공유 모듈 참고)
+  var SHARE_ID = (function () {
+    try {
+      var q = (typeof location !== 'undefined' && location && location.search) || '';
+      var m = /[?&]share=([^&#]*)/.exec(q);
+      if (!m) return '';
+      var v = decodeURIComponent(m[1]);
+      return /^[A-Za-z0-9_-]{4,64}$/.test(v) ? v : '';
+    } catch (err) { return ''; }
+  })();
+  var SHARE_MODE = !!SHARE_ID;
+  var SHARE_DATA = null;          // { work, chars, rels, groups, show }
+  var SHARE_WORK_ID = '__share__'; // 공유 데이터를 이 작품 id처럼 읽게 한다
+
   // 관계선: 회색빛 파스텔 UI 위에서도 또렷하게 읽히는 '딥 파스텔' 톤.
   // 다크 모드에서는 같은 계열의 선명한 파스텔로 바꿔 쓴다.
   const REL_DEFAULT = '#4F72A8';
@@ -1597,6 +1899,7 @@
   }
 
   function initDefaultsIfEmpty() {
+    if (SHARE_MODE) return;   // 공유 링크로 열었을 때는 방문자의 저장소에 예시를 만들지 않는다
     if (localStorage.getItem('works_index') !== null) return;
     saveSample(SAMPLE_WORK_ID, sampleData());
     localStorage.setItem('works_index', JSON.stringify([SAMPLE_WORK_ID]));
@@ -1741,40 +2044,50 @@
     noteLocalChange();
   }
   function getWork(id) {
+    if (SHARE_MODE && SHARE_DATA && id === SHARE_WORK_ID) return SHARE_DATA.work;
     try { return JSON.parse(localStorage.getItem('work_' + id) || 'null'); } catch { return null; }
   }
   function saveWork(w) {
+    if (SHARE_MODE) return;
     localStorage.setItem('work_' + w.id, JSON.stringify(w));
     noteLocalChange();
   }
   function getChars(wId) {
+    if (SHARE_MODE && SHARE_DATA && wId === SHARE_WORK_ID) return SHARE_DATA.chars;
     try { return JSON.parse(localStorage.getItem('chars_' + wId) || '[]'); } catch { return []; }
   }
   function saveChars(wId, list) {
+    if (SHARE_MODE) return;
     localStorage.setItem('chars_' + wId, JSON.stringify(list));
     noteLocalChange();
   }
   function getRels(wId) {
+    if (SHARE_MODE && SHARE_DATA && wId === SHARE_WORK_ID) return SHARE_DATA.rels;
     try { return JSON.parse(localStorage.getItem('rels_' + wId) || '[]'); } catch { return []; }
   }
   function saveRels(wId, list) {
+    if (SHARE_MODE) return;
     localStorage.setItem('rels_' + wId, JSON.stringify(list));
     noteLocalChange();
   }
   // 그룹: 인물 카드를 은은한 파스텔 박스로 묶어 두는 단위. 관계선의 출발·도착도 될 수 있다.
   function getGroups(wId) {
+    if (SHARE_MODE && SHARE_DATA && wId === SHARE_WORK_ID) return SHARE_DATA.groups;
     try {
       const list = JSON.parse(localStorage.getItem('groups_' + wId) || '[]');
       return Array.isArray(list) ? list : [];
     } catch { return []; }
   }
   function saveGroups(wId, list) {
+    if (SHARE_MODE) return;
     localStorage.setItem('groups_' + wId, JSON.stringify(Array.isArray(list) ? list : []));
     noteLocalChange();
   }
 
-  let currentWorkId = sessionStorage.getItem('current_work_id') || getWorksIndex()[0];
-  if (!currentWorkId || !getWork(currentWorkId)) {
+  let currentWorkId = SHARE_MODE
+    ? SHARE_WORK_ID
+    : (sessionStorage.getItem('current_work_id') || getWorksIndex()[0]);
+  if (!SHARE_MODE && (!currentWorkId || !getWork(currentWorkId))) {
     currentWorkId = getWorksIndex()[0];
   }
 
@@ -2764,7 +3077,7 @@
       hit.setAttribute('stroke', 'transparent');
       hit.setAttribute('stroke-width', '20');
       hit.setAttribute('class', 'link-hit');
-      hit.onclick = () => openRelSheet(r.id);
+      hit.onclick = () => (SHARE_MODE ? openShareRelSheet(r.id) : openRelSheet(r.id));
       g.appendChild(hit);
 
       linksSvg.appendChild(g);
@@ -2789,14 +3102,26 @@
       }
       pill.setAttribute('role', 'button');
       pill.setAttribute('aria-label', labelText + (traitText ? ' · ' + traitText : '')
-        + ' 관계 편집 (끌어서 옮길 수 있어)');
+        + (SHARE_MODE ? ' 관계 자세히 보기' : ' 관계 편집 (끌어서 옮길 수 있어)'));
       const memoText = String(r.memo || '').trim();
       if (traitText || memoText) {
         pill.title = [labelText, traitText, memoText].filter(Boolean).join(' · ');
       }
       pill.tabIndex = 0;
       relDomById.set(r.id, { line, hit, r, a: L.a, b: L.b, L });
-      attachLabelDrag(pill, r, L);
+      if (SHARE_MODE) {
+        // 공유 화면: 라벨은 끌 수 없고, 누르면 읽기 전용 관계 시트를 연다
+        pill.classList.add('readonly');
+        pill.onclick = () => { if (Date.now() >= suppressClickUntil) openShareRelSheet(r.id); };
+        pill.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openShareRelSheet(r.id);
+          }
+        });
+      } else {
+        attachLabelDrag(pill, r, L);
+      }
       labelsLayer.appendChild(pill);
     });
   }
@@ -2905,7 +3230,13 @@
   function renderBoard() {
     const chars = getChars(currentWorkId);
     const groups = getGroups(currentWorkId);
-    emptyHint.style.display = chars.length === 0 ? 'block' : 'none';
+    if (SHARE_MODE) {
+      // 읽기 전용: 편집 안내 대신 공유된 보드의 상태만 보여 준다
+      emptyHint.innerHTML = '공유된 관계도에 아직 인물이 없어.';
+      emptyHint.style.display = chars.length === 0 ? 'block' : 'none';
+    } else {
+      emptyHint.style.display = chars.length === 0 ? 'block' : 'none';
+    }
 
     // 지금 작품의 사진만 캐시에 남겨 둔다
     const wanted = {};
@@ -2966,6 +3297,19 @@
       }
 
       // Drag or tap (두 손가락이 오면 핀치로 넘기고 이 카드 끌기는 취소)
+      if (SHARE_MODE) {
+        // 공유 화면: 끌기 없이 누르면 읽기 전용 인물 시트를 연다
+        card.classList.add('readonly');
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', primaryName + ' 자세히 보기');
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openShareCharSheet(c.id);
+          }
+        });
+      }
       card.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         if (activePointers.size > 1 || Date.now() < suppressTapUntil) return;
@@ -2974,6 +3318,7 @@
       });
       card.addEventListener('pointermove', (e) => {
         if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
+        if (SHARE_MODE) return;   // 읽기 전용에서는 카드가 움직이지 않는다
         const dx = (e.clientX - cardDrag.sx) / view.scale;
         const dy = (e.clientY - cardDrag.sy) / view.scale;
         if (Math.hypot(dx, dy) > 5) cardDrag.moved = true;
@@ -3046,16 +3391,17 @@
       el.style.height = b.h + 'px';
       el.style.borderColor = col.border;
       el.style.background = hexToRgba(col.bg, currentTheme() === 'dark' ? 0.5 : 0.62);
-      el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', (g.name || '그룹') + ' 그룹 편집');
-
       const badge = document.createElement('span');
       badge.className = 'group-badge';
       badge.style.borderColor = col.border;
       badge.textContent = g.name || '그룹';
       el.appendChild(badge);
 
-      attachGroupInteractions(el, g);
+      if (!SHARE_MODE) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', (g.name || '그룹') + ' 그룹 편집');
+        attachGroupInteractions(el, g);
+      }
       groupsLayer.appendChild(el);
       groupElById.set(g.id, el);
     });
@@ -3078,6 +3424,7 @@
 
   const GROUP_DRAG_SLOP = 5;
   function attachGroupInteractions(el, g) {
+    if (SHARE_MODE) return;   // 공유 화면에서는 그룹 상자를 끌거나 열지 않는다
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       if (activePointers.size > 1 || Date.now() < suppressTapUntil) return;
@@ -3306,6 +3653,7 @@
   };
 
   function openCharSheet(charId) {
+    if (SHARE_MODE) { openShareCharSheet(charId); return; }
     editingCharId = charId;
     deleteCharBtn.classList.remove('confirming');
     deleteCharBtn.textContent = '삭제';
@@ -3674,6 +4022,7 @@
   relTraitInput.addEventListener('input', renderRelTraitChips);
 
   function openRelSheet(relId) {
+    if (SHARE_MODE) { openShareRelSheet(relId); return; }
     editingRelId = relId;
     const r = getRels(currentWorkId).find(x => x.id === relId);
     if (!r) return;
@@ -3832,6 +4181,7 @@
   const deleteGroupBtn = document.getElementById('deleteGroupBtn');
 
   function openGroupSheet(groupId) {
+    if (SHARE_MODE) return;
     const chars = getChars(currentWorkId);
     if (!chars.length) {
       showBoardNotice('먼저 인물을 만들어 줘. 인물 카드를 그룹으로 묶을 수 있어.');
@@ -5912,11 +6262,580 @@
     if (backdrop) backdrop.onclick = function (e) { if (e.target === backdrop) closeBackupSheet(); };
   })();
 
-  // 처음 화면: PC에서는 옆면 패널을 펼친 상태로 시작한다.
-  setPanel(appEl.getAttribute('data-panel') !== 'closed');
-  setTab('board');
-  renderAll();
-  initCloud();
+  // ---- 🔗 선택 공유 링크 ----
+  // 공유한 작품은 Supabase의 shared_storyboards 표에 짧은 id로 저장하고,
+  // https://dubuki77.github.io/story-board/?share=<id> 주소로 읽기 전용 화면을 연다.
+  const SHARE_PUBLIC_BASE = 'https://dubuki77.github.io/story-board/';
+  const SHARE_TABLE = 'shared_storyboards';
+  const SHARE_ID_LEN = 12;
+  const SHARE_ID_CHARS = 'abcdefghijkmnpqrstuvwxyz23456789';
+
+  function shareEl(id) { return document.getElementById(id); }
+
+  function makeShareId(len) {
+    const n = len || SHARE_ID_LEN;
+    let out = '';
+    try {
+      if (typeof window !== 'undefined' && window.crypto && window.crypto.getRandomValues && typeof Uint32Array === 'function') {
+        const buf = new Uint32Array(n);
+        window.crypto.getRandomValues(buf);
+        for (let i = 0; i < n; i++) out += SHARE_ID_CHARS.charAt(buf[i] % SHARE_ID_CHARS.length);
+        return out;
+      }
+    } catch (err) { out = ''; /* 아래 Math.random으로 */ }
+    for (let j = 0; j < n; j++) out += SHARE_ID_CHARS.charAt(Math.floor(Math.random() * SHARE_ID_CHARS.length));
+    return out;
+  }
+
+  // 네트워크가 막혀 응답이 없을 때 화면이 멈추지 않게 시간을 정해 둔다.
+  function shareRequest(path, opts, ms) {
+    return Promise.race([
+      sbFetch(path, opts),
+      new Promise((_, reject) => {
+        setTimeout(() => {
+          const e = new Error('timeout');
+          e.kind = 'network';
+          reject(e);
+        }, ms || 12000);
+      })
+    ]);
+  }
+
+  function setShareMsg(text, kind) {
+    const el = shareEl('shareMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'auth-msg' + (text ? ' show ' + (kind || 'info') : '');
+  }
+
+  // ---- 고른 항목만 추려 공유 데이터 만들기 ----
+  function shareOptionsFromModal() {
+    return {
+      photo: !!(shareEl('shareOptPhoto') && shareEl('shareOptPhoto').checked),
+      detail: !!(shareEl('shareOptDetail') && shareEl('shareOptDetail').checked),
+      trait: !!(shareEl('shareOptTrait') && shareEl('shareOptTrait').checked),
+      review: !!(shareEl('shareOptReview') && shareEl('shareOptReview').checked),
+      quotes: !!(shareEl('shareOptQuotes') && shareEl('shareOptQuotes').checked)
+    };
+  }
+
+  function buildSharePayload(opts) {
+    const work = getWork(currentWorkId) || {};
+    const chars = getChars(currentWorkId) || [];
+    const rels = getRels(currentWorkId) || [];
+    const groups = getGroups(currentWorkId) || [];
+    const payload = {
+      v: 1,
+      work: {
+        title: work.title || '제목 없음',
+        genre: work.genre || '',
+        universe: work.universe || ''
+      },
+      chars: chars.map(c => {
+        const o = {
+          id: c.id,
+          names: namesOf(c),
+          note: String(c.note || ''),
+          x: Number(c.x) || 0,
+          y: Number(c.y) || 0
+        };
+        if (opts.photo && c.photo) o.photo = c.photo;
+        if (opts.detail) o.detail = String(c.detail || '');
+        if (opts.quotes) o.quotes = String(c.quotes || '');
+        return o;
+      }),
+      rels: rels.map(r => {
+        const o = {
+          id: r.id,
+          from: r.from,
+          to: r.to,
+          label: r.label || '관계',
+          dir: r.dir === 'one' ? 'one' : 'both',
+          color: r.color || REL_DEFAULT,
+          style: r.style === 'ortho' ? 'ortho' : 'straight'
+        };
+        if (Number(r.dx)) o.dx = Number(r.dx);
+        if (Number(r.dy)) o.dy = Number(r.dy);
+        if (opts.trait) { o.trait = String(r.trait || ''); o.memo = String(r.memo || ''); }
+        return o;
+      }),
+      groups: groups.map(g => ({
+        id: g.id,
+        name: g.name || '그룹',
+        color: g.color || GROUP_COLORS[0],
+        memberIds: (g.memberIds || []).slice()
+      })),
+      show: opts,
+      sharedAt: new Date().toISOString()
+    };
+    if (opts.review) {
+      payload.work.date = work.date || '';
+      payload.work.rating = Number(work.rating) || 0;
+      payload.work.review = String(work.review || '');
+      payload.work.analysis = String(work.analysis || '');
+      if (work.poster) payload.work.poster = work.poster;
+    }
+    return payload;
+  }
+
+  // ---- 공유 모달 ----
+  function openShareModal() {
+    setShareMsg('', '');
+    const result = shareEl('shareResult');
+    if (result) result.classList.remove('show');
+    const pick = shareEl('sharePickView');
+    if (pick) pick.style.display = 'flex';
+    const btn = shareEl('shareCreateBtn');
+    if (btn) { btn.disabled = false; btn.textContent = '공유 링크 만들기'; }
+    const bd = shareEl('shareBackdrop');
+    if (bd) bd.classList.add('show');
+  }
+
+  function closeShareModal() {
+    const bd = shareEl('shareBackdrop');
+    if (bd) bd.classList.remove('show');
+  }
+
+  function showShareResult(id) {
+    const url = SHARE_PUBLIC_BASE + '?share=' + id;
+    const input = shareEl('shareLinkInput');
+    if (input) input.value = url;
+    const open = shareEl('shareOpenLink');
+    if (open) open.setAttribute('href', url);
+    const pick = shareEl('sharePickView');
+    if (pick) pick.style.display = 'none';
+    const result = shareEl('shareResult');
+    if (result) result.classList.add('show');
+    setTimeout(() => {
+      try { if (input) { input.focus(); input.select(); } } catch (err) { /* 무시 */ }
+    }, 60);
+  }
+
+  async function insertShareRow(payload) {
+    const id = makeShareId(SHARE_ID_LEN);
+    await shareRequest('/rest/v1/' + SHARE_TABLE, {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify([{ id: id, payload: payload }])
+    }, 15000);
+    return id;
+  }
+
+  async function createShareLink() {
+    const work = getWork(currentWorkId);
+    if (!work) { setShareMsg('공유할 작품을 먼저 골라 줘.', 'error'); return; }
+    const btn = shareEl('shareCreateBtn');
+    if (btn && btn.disabled) return;
+    const payload = buildSharePayload(shareOptionsFromModal());
+    if (btn) { btn.disabled = true; btn.textContent = '링크 만드는 중…'; }
+    setShareMsg('', '');
+    let done = false;
+    try {
+      let id = await insertShareRow(payload);
+      showShareResult(id);
+      done = true;
+    } catch (err) {
+      // id가 우연히 겹쳤다면 한 번만 새 id로 다시 시도한다
+      if (err && (err.status === 409 || /duplicate key/i.test(String((err.body && err.body.message) || err.message || '')))) {
+        try {
+          const id2 = await insertShareRow(payload);
+          showShareResult(id2);
+          done = true;
+        } catch (err2) {
+          setShareMsg('공유 링크를 만들지 못했어: ' + koreanError(err2), 'error');
+        }
+      } else if (err && err.kind === 'network') {
+        setShareMsg('외부 인터넷이 차단된 미니앱 환경에서는 웹 브라우저(' + SHARE_PUBLIC_BASE + ')에서 공유 링크를 만들 수 있어요.', 'info');
+      } else {
+        setShareMsg('공유 링크를 만들지 못했어: ' + koreanError(err), 'error');
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '공유 링크 만들기'; }
+    }
+  }
+
+  function copyShareLink() {
+    const input = shareEl('shareLinkInput');
+    const btn = shareEl('shareCopyBtn');
+    if (!input || !btn) return;
+    const url = input.value || '';
+    if (!url) return;
+    const ok = () => {
+      btn.textContent = '복사됨 ✓';
+      setTimeout(() => { btn.textContent = '복사'; }, 1800);
+    };
+    const manual = () => {
+      try { input.focus(); input.select(); } catch (err) { /* 무시 */ }
+      btn.textContent = '길게 눌러 복사';
+      setTimeout(() => { btn.textContent = '복사'; }, 2200);
+    };
+    const legacyCopy = () => {
+      try {
+        input.focus(); input.select();
+        return !!(document.execCommand && document.execCommand('copy'));
+      } catch (err) { return false; }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(ok, () => { if (!legacyCopy()) manual(); });
+        return;
+      }
+    } catch (err) { /* 아래로 */ }
+    if (!legacyCopy()) manual();
+  }
+
+  // ---- 공유받은 데이터로 읽기 전용 화면 그리기 ----
+  function shareNameOf(c) {
+    const list = Array.isArray(c.names) ? c.names.filter(Boolean) : [];
+    return list[0] || c.name || '이름 없음';
+  }
+
+  function shareEntityName(id) {
+    if (!SHARE_DATA) return '?';
+    const g = (SHARE_DATA.groups || []).find(x => x.id === id);
+    if (g) return (g.name || '그룹') + ' 그룹';
+    const c = (SHARE_DATA.chars || []).find(x => x.id === id);
+    return c ? c.name : '?';
+  }
+
+  function setShareBlock(blockId, bodyId, text) {
+    const has = String(text || '').trim().length > 0;
+    const block = shareEl(blockId);
+    if (block) block.style.display = has ? 'flex' : 'none';
+    const body = shareEl(bodyId);
+    if (body) body.textContent = has ? String(text) : '';
+    return has;
+  }
+
+  function applySharePayload(raw) {
+    const p = raw || {};
+    const w = p.work || {};
+    SHARE_DATA = {
+      show: p.show || {},
+      work: {
+        id: SHARE_WORK_ID,
+        title: w.title || '제목 없음',
+        genre: w.genre || '',
+        universe: w.universe || '',
+        date: w.date || '',
+        rating: Number(w.rating) || 0,
+        review: String(w.review || ''),
+        analysis: String(w.analysis || ''),
+        poster: w.poster || ''
+      },
+      chars: (Array.isArray(p.chars) ? p.chars : []).map(c => {
+        const names = Array.isArray(c.names) ? c.names.filter(Boolean) : [];
+        return {
+          id: c.id,
+          names: names,
+          name: names[0] || c.name || '이름 없음',
+          note: String(c.note || ''),
+          detail: String(c.detail || ''),
+          quotes: String(c.quotes || ''),
+          photo: c.photo || '',
+          x: Number(c.x) || 0,
+          y: Number(c.y) || 0
+        };
+      }),
+      rels: (Array.isArray(p.rels) ? p.rels : []).map(r => ({
+        id: r.id,
+        from: r.from,
+        to: r.to,
+        label: r.label || '관계',
+        dir: r.dir === 'one' ? 'one' : 'both',
+        color: r.color || REL_DEFAULT,
+        style: r.style === 'ortho' ? 'ortho' : 'straight',
+        dx: Number(r.dx) || 0,
+        dy: Number(r.dy) || 0,
+        trait: String(r.trait || ''),
+        memo: String(r.memo || '')
+      })),
+      groups: (Array.isArray(p.groups) ? p.groups : []).map(g => ({
+        id: g.id,
+        name: g.name || '그룹',
+        color: g.color || GROUP_COLORS[0],
+        memberIds: Array.isArray(g.memberIds) ? g.memberIds.slice() : []
+      }))
+    };
+    currentWorkId = SHARE_WORK_ID;
+
+    const app = shareEl('app');
+    if (app) {
+      app.setAttribute('data-share', '1');
+      app.setAttribute('data-noreview', SHARE_DATA.show.review ? '0' : '1');
+    }
+    const barLabel = shareEl('shareBarLabel');
+    if (barLabel) barLabel.textContent = '공유된 읽기 전용 작품 · ' + SHARE_DATA.work.title;
+    document.title = SHARE_DATA.work.title + ' · 공유된 작품 기록';
+
+    applyTransform();
+    renderAll();
+    renderShareNotes();
+    if (app) app.setAttribute('data-share-ready', '1');
+    document.documentElement.setAttribute('data-share-ready', '1');
+  }
+
+  function shareTextCard(label, text) {
+    const card = document.createElement('div');
+    card.className = 'field-card';
+    const lab = document.createElement('span');
+    lab.className = 'field-label';
+    lab.textContent = label;
+    const body = document.createElement('div');
+    body.className = 'share-text';
+    body.textContent = String(text || '');
+    card.appendChild(lab);
+    card.appendChild(body);
+    return card;
+  }
+
+  function renderShareNotes() {
+    if (!SHARE_DATA) return;
+    const w = SHARE_DATA.work;
+    const inner = shareEl('shareNotesInner');
+    if (!inner) return;
+    inner.innerHTML = '';
+
+    const head = document.createElement('div');
+    head.className = 'field-card';
+    if (w.poster) {
+      const img = document.createElement('img');
+      img.className = 'share-poster';
+      img.src = w.poster;
+      img.alt = w.title;
+      head.appendChild(img);
+    }
+    const title = document.createElement('div');
+    title.className = 'share-work-title';
+    title.textContent = w.title;
+    head.appendChild(title);
+    const meta = [w.genre, w.universe].filter(Boolean).join(' · ');
+    if (meta) {
+      const m = document.createElement('div');
+      m.className = 'share-work-meta';
+      m.textContent = meta;
+      head.appendChild(m);
+    }
+    inner.appendChild(head);
+
+    if (w.rating || w.date) {
+      const card = document.createElement('div');
+      card.className = 'field-card';
+      if (w.rating) {
+        const stars = document.createElement('div');
+        stars.className = 'share-stars';
+        stars.setAttribute('aria-label', '별점 ' + w.rating + '점');
+        for (let i = 1; i <= 5; i++) {
+          const s = document.createElement('span');
+          s.textContent = '★';
+          if (i > w.rating) s.className = 'off';
+          stars.appendChild(s);
+        }
+        card.appendChild(stars);
+      }
+      if (w.date) {
+        const d = document.createElement('div');
+        d.className = 'share-work-meta';
+        d.textContent = w.date + ' 기록';
+        card.appendChild(d);
+      }
+      inner.appendChild(card);
+    }
+
+    if (w.review) inner.appendChild(shareTextCard('감상 소감', w.review));
+    if (w.analysis) inner.appendChild(shareTextCard('자체 분석 · 메모', w.analysis));
+    if (!w.review && !w.analysis && !w.rating && !w.date) {
+      const p = document.createElement('p');
+      p.className = 'share-empty-line';
+      p.textContent = '이 작품은 감상·분석 없이 관계도만 공유됐어.';
+      inner.appendChild(p);
+    }
+  }
+
+  // ---- 읽기 전용 인물 시트 ----
+  function openShareCharSheet(charId) {
+    if (!SHARE_DATA) return;
+    const c = (SHARE_DATA.chars || []).find(x => x.id === charId);
+    if (!c) return;
+    const av = shareEl('shareCharPhoto');
+    if (av) {
+      av.innerHTML = '';
+      if (c.photo) {
+        const img = document.createElement('img');
+        img.src = c.photo;
+        img.alt = c.name;
+        av.appendChild(img);
+        av.classList.add('zoomable');
+        av.setAttribute('role', 'button');
+        av.setAttribute('aria-label', '사진 크게 보기');
+        av.onclick = () => openLightbox(c.photo, c.names);
+        if (shareEl('shareCharPhotoWrap')) shareEl('shareCharPhotoWrap').classList.add('has-photo');
+      } else {
+        av.textContent = String(c.name || '?').slice(0, 1);
+        av.classList.remove('zoomable');
+        av.removeAttribute('role');
+        av.onclick = null;
+        if (shareEl('shareCharPhotoWrap')) shareEl('shareCharPhotoWrap').classList.remove('has-photo');
+      }
+    }
+    if (shareEl('shareCharName')) shareEl('shareCharName').textContent = c.name;
+    if (shareEl('shareCharAlt')) shareEl('shareCharAlt').textContent = c.names.slice(1).join(' · ');
+    setShareBlock('shareCharNoteBlock', 'shareCharNote', c.note);
+    setShareBlock('shareCharQuotesBlock', 'shareCharQuotes', c.quotes);
+    setShareBlock('shareCharDetailBlock', 'shareCharDetail', c.detail);
+
+    const list = shareEl('shareCharRels');
+    const rels = (SHARE_DATA.rels || []).filter(r => r.from === charId || r.to === charId);
+    if (list) {
+      list.innerHTML = '';
+      rels.forEach(r => {
+        const otherId = r.from === charId ? r.to : r.from;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'share-rel-row';
+        const lab = document.createElement('span');
+        lab.className = 'sr-label';
+        lab.textContent = (r.label || '관계') + ' · ' + shareEntityName(otherId);
+        b.appendChild(lab);
+        if (r.trait) {
+          const t = document.createElement('span');
+          t.className = 'sr-trait';
+          t.textContent = r.trait;
+          b.appendChild(t);
+        }
+        b.onclick = () => {
+          const bd = shareEl('shareCharBackdrop');
+          if (bd) bd.classList.remove('show');
+          openShareRelSheet(r.id);
+        };
+        list.appendChild(b);
+      });
+    }
+    const relBlock = shareEl('shareCharRelsBlock');
+    if (relBlock) relBlock.style.display = rels.length ? 'flex' : 'none';
+
+    const bd = shareEl('shareCharBackdrop');
+    if (bd) bd.classList.add('show');
+  }
+
+  // ---- 읽기 전용 관계 시트 ----
+  function openShareRelSheet(relId) {
+    if (!SHARE_DATA) return;
+    const r = (SHARE_DATA.rels || []).find(x => x.id === relId);
+    if (!r) return;
+    const a = shareEntityName(r.from);
+    const b = shareEntityName(r.to);
+    if (shareEl('shareRelSheetTitle')) shareEl('shareRelSheetTitle').textContent = r.label || '관계';
+    if (shareEl('shareRelDir')) shareEl('shareRelDir').textContent = (r.dir === 'one') ? (a + ' → ' + b) : (a + ' — ' + b);
+
+    const showTrait = !!(SHARE_DATA.show && SHARE_DATA.show.trait);
+    const hasTrait = setShareBlock('shareRelTraitBlock', 'shareRelTrait', showTrait ? r.trait : '');
+    const hasMemo = setShareBlock('shareRelMemoBlock', 'shareRelMemo', showTrait ? r.memo : '');
+    const empty = shareEl('shareRelEmpty');
+    if (empty) {
+      if (!showTrait) {
+        empty.style.display = 'block';
+        empty.textContent = '이 관계는 이름과 방향만 공유됐어.';
+      } else if (!hasTrait && !hasMemo) {
+        empty.style.display = 'block';
+        empty.textContent = '이 관계에 적어 둔 태그나 메모는 없어.';
+      } else {
+        empty.style.display = 'none';
+      }
+    }
+    const bd = shareEl('shareRelBackdrop');
+    if (bd) bd.classList.add('show');
+  }
+
+  // ---- 공유 링크를 열 수 없을 때 ----
+  function showShareFallback(kind) {
+    const app = shareEl('app');
+    if (app) app.style.display = 'none';
+    const boxes = ['shareBackdrop', 'shareCharBackdrop', 'shareRelBackdrop'];
+    boxes.forEach(id => { const el = shareEl(id); if (el) el.classList.remove('show'); });
+    const title = shareEl('shareFallbackTitle');
+    const msg = shareEl('shareFallbackMsg');
+    if (kind === 'notfound') {
+      if (title) title.textContent = '공유된 작품을 찾을 수 없어';
+      if (msg) msg.textContent = '링크가 만료됐거나 주소가 잘못된 것 같아. 아래 버튼으로 내 보드에 갈 수 있어.';
+    } else if (kind === 'network') {
+      if (title) title.textContent = '공유된 작품을 불러오지 못했어';
+      if (msg) msg.textContent = '인터넷 연결을 확인하고 새로고침해 줘. 피클 미니앱 안에서는 외부 인터넷이 막혀 있어서 웹 브라우저로 열어야 보여.';
+    } else {
+      if (title) title.textContent = '공유된 작품을 열지 못했어';
+      if (msg) msg.textContent = '잠시 뒤에 다시 열어 봐.';
+    }
+    const bd = shareEl('shareFallback');
+    if (bd) bd.classList.add('show');
+    document.documentElement.setAttribute('data-share-ready', '1');
+  }
+
+  async function initShareView() {
+    try {
+      const path = '/rest/v1/' + SHARE_TABLE + '?id=eq.' + encodeURIComponent(SHARE_ID) + '&select=payload&limit=1';
+      const rows = await shareRequest(path, {}, 12000);
+      const row = Array.isArray(rows) ? rows[0] : null;
+      const payload = row && row.payload;
+      if (!payload || typeof payload !== 'object') { showShareFallback('notfound'); return; }
+      applySharePayload(payload);
+    } catch (err) {
+      if (err && err.kind === 'network') showShareFallback('network');
+      else showShareFallback('error');
+    }
+  }
+
+  function wireShareUi() {
+    const on = (id, ev, fn) => {
+      const el = shareEl(id);
+      if (el) el[ev] = fn;
+    };
+    on('shareBtn', 'onclick', openShareModal);
+    on('closeShareSheet', 'onclick', closeShareModal);
+    on('shareCancelBtn', 'onclick', closeShareModal);
+    on('shareCreateBtn', 'onclick', createShareLink);
+    on('shareCopyBtn', 'onclick', copyShareLink);
+    on('shareAgainBtn', 'onclick', () => {
+      const result = shareEl('shareResult');
+      if (result) result.classList.remove('show');
+      const pick = shareEl('sharePickView');
+      if (pick) pick.style.display = 'flex';
+      setShareMsg('', '');
+    });
+    const shareBd = shareEl('shareBackdrop');
+    if (shareBd) shareBd.onclick = (e) => { if (e.target === shareBd) closeShareModal(); };
+
+    const hide = (id) => { const el = shareEl(id); if (el) el.classList.remove('show'); };
+    on('closeShareChar', 'onclick', () => hide('shareCharBackdrop'));
+    on('shareCharDoneBtn', 'onclick', () => hide('shareCharBackdrop'));
+    on('closeShareRel', 'onclick', () => hide('shareRelBackdrop'));
+    on('shareRelDoneBtn', 'onclick', () => hide('shareRelBackdrop'));
+    on('shareNotesCloseBtn', 'onclick', () => setPanel(false));
+    const charBd = shareEl('shareCharBackdrop');
+    if (charBd) charBd.onclick = (e) => { if (e.target === charBd) hide('shareCharBackdrop'); };
+    const relBd = shareEl('shareRelBackdrop');
+    if (relBd) relBd.onclick = (e) => { if (e.target === relBd) hide('shareRelBackdrop'); };
+
+    // 공유받은 화면에서 Esc: 열린 시트를 닫는다
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      hide('shareCharBackdrop');
+      hide('shareRelBackdrop');
+      hide('shareBackdrop');
+    });
+  }
+
+  wireShareUi();
+
+  if (SHARE_MODE) {
+    // 공유 링크로 열렸다: 내용을 불러와 읽기 전용으로 그린다 (실패하면 안내 화면)
+    initShareView();
+  } else {
+    // 처음 화면: PC에서는 옆면 패널을 펼친 상태로 시작한다.
+    setPanel(appEl.getAttribute('data-panel') !== 'closed');
+    setTab('board');
+    renderAll();
+    initCloud();
+  }
 })();
 </script>
 </body>
