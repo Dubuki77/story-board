@@ -3350,7 +3350,11 @@
       });
       card.addEventListener('pointermove', (e) => {
         if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
-        if (SHARE_MODE) return;   // 읽기 전용에서는 카드가 움직이지 않는다
+        if (SHARE_MODE) {
+          // 읽기 전용: 카드는 그대로 두되, 끌었다면 탭으로 치지 않게 표시만 한다
+          if (Math.hypot(e.clientX - cardDrag.sx, e.clientY - cardDrag.sy) > 6) cardDrag.moved = true;
+          return;
+        }
         const dx = (e.clientX - cardDrag.sx) / view.scale;
         const dy = (e.clientY - cardDrag.sy) / view.scale;
         if (Math.hypot(dx, dy) > 5) cardDrag.moved = true;
@@ -3366,16 +3370,19 @@
         if (!cardDrag || cardDrag.pointerId !== e.pointerId) return;
         const wasMoved = cardDrag.moved;
         cardDrag = null;
-        if (wasMoved && !connectMode) {
-          const list = getChars(currentWorkId);
-          const item = list.find(x => x.id === c.id);
-          if (item && (item.x !== c.x || item.y !== c.y)) {
-            // 저장된(드래그 전) 좌표 상태를 쌓아 두고 새 좌표를 저장한다
-            pushUndo();
-            item.x = c.x; item.y = c.y;
-            saveChars(currentWorkId, list);
+        if (wasMoved) {
+          // 읽기 전용에서는 끌어도 아무것도 바뀌지 않고, 탭으로도 치지 않는다
+          if (!SHARE_MODE) {
+            const list = getChars(currentWorkId);
+            const item = list.find(x => x.id === c.id);
+            if (item && (item.x !== c.x || item.y !== c.y)) {
+              // 저장된(드래그 전) 좌표 상태를 쌓아 두고 새 좌표를 저장한다
+              pushUndo();
+              item.x = c.x; item.y = c.y;
+              saveChars(currentWorkId, list);
+            }
+            renderBoard();
           }
-          renderBoard();
         } else if (Date.now() >= suppressTapUntil) {
           handleCardTap(c.id);
         }
