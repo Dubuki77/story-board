@@ -1062,10 +1062,10 @@
   /* 읽기 전용에서는 편집 도구를 숨기고, 저장 버튼만 남긴다 */
   .app[data-share="1"] #saveImageBtn { width: auto; padding: 8px 12px; }
   .app[data-share="1"] #saveImageBtn .tool-label { display: inline; }
-  .app[data-share="1"] #workSwitchBtn { pointer-events: none; }
-  .app[data-share="1"] #workSwitchBtn .ws-ico,
+  .app[data-share="1"]:not([data-collection="1"]) #workSwitchBtn { pointer-events: none; }
+  .app[data-share="1"]:not([data-collection="1"]) #workSwitchBtn .ws-ico,
   .app[data-share="1"] #cloudBtn,
-  .app[data-share="1"] #tabList,
+  .app[data-share="1"]:not([data-collection="1"]) #tabList,
   .app[data-share="1"] #shareBtn,
   .app[data-share="1"] #addCharBtn,
   .app[data-share="1"] #addGroupBtn,
@@ -1076,12 +1076,24 @@
   .app[data-share="1"] .char-card.readonly,
   .app[data-share="1"] .link-label-pill.readonly { cursor: pointer; }
   .app[data-share="1"] .group-box { cursor: default; }
+  /* 모음 공유: 작품 목록 탭은 열되, 목록에서 고치거나 지우는 버튼은 숨긴다 */
+  .app[data-share="1"] .list-new-btn,
+  .app[data-share="1"] #selectModeBtn,
+  .app[data-share="1"] #backupExportBtn,
+  .app[data-share="1"] #backupImportBtn,
+  .app[data-share="1"] .list-hint { display: none !important; }
+  .app[data-share="1"][data-collection="1"] #workSwitchBtn { cursor: pointer; }
+  @media (max-width: 420px) {
+    .app[data-share="1"] .share-bar-label { font-size: 11px; }
+    .app[data-share="1"] .share-go { padding: 6px 9px; font-size: 11px; }
+  }
 
   /* 감상·분석을 빼고 공유했으면 그 탭·패널도 보이지 않게 */
   .app[data-noreview="1"] #tabNotes,
   .app[data-noreview="1"] #panelToggleBtn,
   .app[data-noreview="1"] .share-notes { display: none !important; }
-  .app[data-noreview="1"] .seg { display: none; }
+  /* 감상·분석이 빠져도 모음 공유에서는 작품 목록 탭이 필요하다 */
+  .app[data-share="1"][data-noreview="1"]:not([data-collection="1"]) .seg { display: none; }
 
   /* 공유받은 감상·분석 패널: 공유 화면에서만, 탭·넓이에 따라 편집 패널과 같은 자리에 선다 */
   .share-notes {
@@ -1100,6 +1112,29 @@
 
   /* 공유 모달: 보여줄 항목 고르기 */
   .share-lead { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+  /* 무엇을 공유할지(범위) 고르기 */
+  .share-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .share-scope button {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 9px 6px;
+    border-radius: 11px; cursor: pointer; white-space: nowrap;
+  }
+  .share-scope button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .share-scope button:disabled { opacity: 0.45; cursor: default; }
+  .share-scope-summary { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .share-scope-summary b { color: var(--text); }
+  .share-pick {
+    max-height: 210px; overflow-y: auto; border: 1px solid var(--border);
+    border-radius: 12px; padding: 4px; background: var(--surface-2);
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .share-pick-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 9px; cursor: pointer; }
+  .share-pick-row:hover { background: var(--surface); }
+  .share-pick-row input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+  .share-pick-name { font-size: 12.5px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .share-pick-meta { margin-left: auto; flex-shrink: 0; font-size: 11px; color: var(--muted); }
+  .share-group-pick { display: flex; flex-direction: column; gap: 6px; }
+  .share-pick[hidden], .share-group-pick[hidden] { display: none !important; }
   .share-opts { display: flex; flex-direction: column; gap: 8px; }
   .share-opt {
     display: flex; align-items: flex-start; gap: 10px;
@@ -1223,7 +1258,7 @@
 
   <div class="share-bar" id="shareBar" role="status">
     <span class="share-bar-lock" aria-hidden="true">🔒</span>
-    <span class="share-bar-label" id="shareBarLabel">공유된 읽기 전용 작품<span class="share-bar-work" id="shareBarWork"></span></span>
+    <span class="share-bar-label"><span id="shareBarLabel">공유된 읽기 전용 작품</span><span class="share-bar-work" id="shareBarWork"></span></span>
     <a class="share-go" id="shareGoBtn" href="https://dubuki77.github.io/story-board/">나도 기록하러 가기 →</a>
   </div>
 
@@ -1366,6 +1401,7 @@
           </div>
           <div class="list-side">
           <span class="list-count" id="listCount"></span>
+          <button type="button" class="backup-btn" id="listShareBtn" title="작품을 골라 공유 링크 만들기">📤 공유</button>
           <button type="button" class="backup-btn" id="selectModeBtn" aria-pressed="false" title="작품 여러 개를 골라 한 번에 지우기">☑ 선택</button>
           <button type="button" class="backup-btn" id="backupExportBtn" title="모든 작품을 JSON 파일로 저장">💾 백업</button>
           <label class="backup-btn" id="backupImportBtn" for="backupFileInput" title="JSON 백업 파일 불러오기" role="button" tabindex="0">📂 복원</label>
@@ -1654,6 +1690,20 @@
     </div>
 
     <div id="sharePickView" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="share-scope" id="shareScopeTabs" role="tablist" aria-label="공유 범위">
+        <button type="button" data-scope="current" role="tab" aria-selected="false">현재 작품만</button>
+        <button type="button" data-scope="all" role="tab" aria-selected="false">전체 작품</button>
+        <button type="button" data-scope="pick" role="tab" aria-selected="false">직접 선택</button>
+        <button type="button" data-scope="group" role="tab" aria-selected="false">장르 · 세계관별</button>
+      </div>
+      <div class="share-pick" id="sharePickList" hidden></div>
+      <div class="share-group-pick" id="shareGroupPick" hidden>
+        <span class="field-label">장르</span>
+        <div class="chip-row" id="shareGenreChips"></div>
+        <span class="field-label" style="margin-top:4px;">세계관</span>
+        <div class="chip-row" id="shareUniverseChips"></div>
+      </div>
+      <p class="share-scope-summary" id="shareScopeSummary"></p>
       <p class="share-lead">같이 보여줄 내용을 골라 줘. 체크한 것만 링크를 연 사람에게 보여. 링크를 받은 사람은 고칠 수는 없어.</p>
       <div class="share-opts">
         <label class="share-opt locked">
@@ -1714,7 +1764,7 @@
           <button type="button" class="btn-sm" id="shareCopyBtn">복사</button>
         </div>
       </div>
-      <p class="share-hint">이 주소를 연 사람은 체크한 항목만 읽을 수 있고, 고칠 수는 없어. 링크를 아는 사람은 누구나 볼 수 있으니 보여 줄 곳만 나눠 줘.</p>
+      <p class="share-hint" id="shareResultHint">이 주소를 연 사람은 체크한 항목만 읽을 수 있고, 고칠 수는 없어. 링크를 아는 사람은 누구나 볼 수 있으니 보여 줄 곳만 나눠 줘.</p>
       <div class="sheet-actions">
         <button type="button" class="btn-sm" id="shareAgainBtn">다시 만들기</button>
         <a class="btn-sm share-open-link" id="shareOpenLink" href="https://dubuki77.github.io/story-board/" target="_blank" rel="noopener">새 창에서 열기</a>
@@ -1861,8 +1911,13 @@
     } catch (err) { return ''; }
   })();
   var SHARE_MODE = !!SHARE_ID;
-  var SHARE_DATA = null;          // { work, chars, rels, groups, show }
-  var SHARE_WORK_ID = '__share__'; // 공유 데이터를 이 작품 id처럼 읽게 한다
+  var SHARE_DATA = null;          // { show, kind } — 공유 화면의 공통 설정
+  var SHARE_WORK_ID = '__share__'; // 단일 작품 공유를 이 작품 id처럼 읽게 한다
+  var SHARE_MAP = Object.create(null); // 공유 id -> { work, chars, rels, groups }
+  var SHARE_ORDER = [];               // 공유된 작품 id 순서 (모음 공유면 2편 이상)
+  var SHARE_SHOW = {};                // 포함할 내용 옵션
+  var SHARE_TITLE = '';               // 모음 제목·필터 요약
+  var SHARE_IS_COLLECTION = false;
 
   // 관계선: 회색빛 파스텔 UI 위에서도 또렷하게 읽히는 '딥 파스텔' 톤.
   // 다크 모드에서는 같은 계열의 선명한 파스텔로 바꿔 쓴다.
@@ -2169,8 +2224,15 @@
     localStorage.setItem('works_index', JSON.stringify(arr));
     noteLocalChange();
   }
+  // 목록에 보여 줄 작품 id. 공유 화면(모음)에서는 공유된 작품들만 보인다.
+  function listWorkIds() {
+    return SHARE_MODE ? SHARE_ORDER.slice() : getWorksIndex();
+  }
   function getWork(id) {
-    if (SHARE_MODE && SHARE_DATA && id === SHARE_WORK_ID) return SHARE_DATA.work;
+    if (SHARE_MODE) {
+      const entry = SHARE_MAP[id];
+      return entry ? entry.work : null;
+    }
     try { return JSON.parse(localStorage.getItem('work_' + id) || 'null'); } catch { return null; }
   }
   function saveWork(w) {
@@ -2179,7 +2241,7 @@
     noteLocalChange();
   }
   function getChars(wId) {
-    if (SHARE_MODE && SHARE_DATA && wId === SHARE_WORK_ID) return SHARE_DATA.chars;
+    if (SHARE_MODE) return (SHARE_MAP[wId] && SHARE_MAP[wId].chars) || [];
     try { return JSON.parse(localStorage.getItem('chars_' + wId) || '[]'); } catch { return []; }
   }
   function saveChars(wId, list) {
@@ -2188,7 +2250,7 @@
     noteLocalChange();
   }
   function getRels(wId) {
-    if (SHARE_MODE && SHARE_DATA && wId === SHARE_WORK_ID) return SHARE_DATA.rels;
+    if (SHARE_MODE) return (SHARE_MAP[wId] && SHARE_MAP[wId].rels) || [];
     try { return JSON.parse(localStorage.getItem('rels_' + wId) || '[]'); } catch { return []; }
   }
   function saveRels(wId, list) {
@@ -2198,7 +2260,7 @@
   }
   // 그룹: 인물 카드를 은은한 파스텔 박스로 묶어 두는 단위. 관계선의 출발·도착도 될 수 있다.
   function getGroups(wId) {
-    if (SHARE_MODE && SHARE_DATA && wId === SHARE_WORK_ID) return SHARE_DATA.groups;
+    if (SHARE_MODE) return (SHARE_MAP[wId] && SHARE_MAP[wId].groups) || [];
     try {
       const list = JSON.parse(localStorage.getItem('groups_' + wId) || '[]');
       return Array.isArray(list) ? list : [];
@@ -4521,7 +4583,7 @@
     renderWorkList();
   }
   // 순서 버튼은 ‘전체’ 보고 검색 중이 아닐 때만 (장르·세계관별에서는 묶음 안 순서만 바뀌어 헷갈린다)
-  function showOrderButtons() { return workView === 'all' && searchTokens().length === 0; }
+  function showOrderButtons() { return !SHARE_MODE && workView === 'all' && searchTokens().length === 0; }
 
   function moveWorkInIndex(id, dir) {
     const idx = getWorksIndex();
@@ -4560,7 +4622,7 @@
 
   function selectableIdsInList() {
     const tokens = searchTokens();
-    return getWorksIndex().filter(id => {
+    return listWorkIds().filter(id => {
       if (!getWork(id)) return false;
       if (!tokens.length) return true;
       return matchWork(id, tokens).matched;
@@ -4670,7 +4732,7 @@
 
   function buildWorkGroups() {
     const tokens = searchTokens();
-    const ids = getWorksIndex().filter(id => {
+    const ids = listWorkIds().filter(id => {
       if (!getWork(id)) return false;
       if (!tokens.length) return true;
       return matchWork(id, tokens).matched;
@@ -4704,11 +4766,12 @@
   function gotoWork(id) {
     if (!getWork(id)) return;
     currentWorkId = id;
-    sessionStorage.setItem('current_work_id', id);
+    if (!SHARE_MODE) sessionStorage.setItem('current_work_id', id);
     view = { x: 0, y: 0, scale: 1 };
     applyTransform();
     setTab('board');
     renderAll();
+    if (SHARE_MODE) renderShareNotes();
     showBoardNotice('「' + (getWork(id).title || '제목 없음') + '」 관계도를 열었어.');
   }
 
@@ -6734,18 +6797,26 @@
     };
   }
 
-  function buildSharePayload(opts) {
-    const work = getWork(currentWorkId) || {};
-    const chars = getChars(currentWorkId) || [];
-    const rels = getRels(currentWorkId) || [];
-    const groups = getGroups(currentWorkId) || [];
-    const payload = {
-      v: 1,
-      work: {
-        title: work.title || '제목 없음',
-        genre: work.genre || '',
-        universe: work.universe || ''
-      },
+  // 작품 하나를 공유용으로 추리는 부분(모음 공유에서도 같이 쓴다)
+  function buildShareEntry(workId, opts) {
+    const work = getWork(workId) || {};
+    const chars = getChars(workId) || [];
+    const rels = getRels(workId) || [];
+    const groups = getGroups(workId) || [];
+    const w = {
+      title: work.title || '제목 없음',
+      genre: work.genre || '',
+      universe: work.universe || ''
+    };
+    if (opts.review) {
+      w.date = work.date || '';
+      w.rating = Number(work.rating) || 0;
+      w.review = String(work.review || '');
+      w.analysis = String(work.analysis || '');
+      if (work.poster) w.poster = work.poster;
+    }
+    return {
+      work: w,
       chars: chars.map(c => {
         const o = {
           id: c.id,
@@ -6779,29 +6850,214 @@
         name: g.name || '그룹',
         color: g.color || GROUP_COLORS[0],
         memberIds: (g.memberIds || []).slice()
-      })),
+      }))
+    };
+  }
+
+  // 단일 작품 공유 — 예전 링크와 같은 v1 형식을 그대로 쓴다.
+  function buildSharePayload(opts, workId) {
+    const entry = buildShareEntry(workId || currentWorkId, opts);
+    return {
+      v: 1,
+      work: entry.work,
+      chars: entry.chars,
+      rels: entry.rels,
+      groups: entry.groups,
       show: opts,
       sharedAt: new Date().toISOString()
     };
-    if (opts.review) {
-      payload.work.date = work.date || '';
-      payload.work.rating = Number(work.rating) || 0;
-      payload.work.review = String(work.review || '');
-      payload.work.analysis = String(work.analysis || '');
-      if (work.poster) payload.work.poster = work.poster;
-    }
-    return payload;
+  }
+
+  // 여러 작품 모음 공유 — v2 (kind: 'collection')
+  function buildCollectionPayload(ids, opts, title) {
+    return {
+      v: 2,
+      kind: 'collection',
+      title: String(title || ''),
+      options: opts,
+      works: ids.map(id => buildShareEntry(id, opts)),
+      sharedAt: new Date().toISOString()
+    };
   }
 
   // ---- 공유 모달 ----
-  function openShareModal() {
+  // 무엇을 공유할지: 현재 작품 / 전체 / 직접 선택 / 장르 · 세계관별
+  let shareScope = 'current';
+  let sharePickIds = [];
+  let shareGroupPick = { kind: '', value: '' };
+
+  function shareIdSet() {
+    const set = Object.create(null);
+    getWorksIndex().forEach(id => { if (getWork(id)) set[id] = true; });
+    return set;
+  }
+
+  function shareScopeIds() {
+    const valid = shareIdSet();
+    if (shareScope === 'current') return (currentWorkId && valid[currentWorkId]) ? [currentWorkId] : [];
+    if (shareScope === 'all') return getWorksIndex().filter(id => valid[id]);
+    if (shareScope === 'pick') return sharePickIds.filter(id => valid[id]);
+    if (shareScope === 'group') {
+      if (!shareGroupPick.value) return [];
+      return getWorksIndex().filter(id => {
+        const w = getWork(id);
+        if (!w) return false;
+        return shareGroupPick.kind === 'genre'
+          ? genreOf(w) === shareGroupPick.value
+          : universeOf(w) === shareGroupPick.value;
+      });
+    }
+    return [];
+  }
+
+  // 장르·세계관 칩: 지금 저장된 작품에 실제로 있는 값만 (개수 함께)
+  function shareGroupChoices(kind) {
+    const counts = Object.create(null);
+    const order = [];
+    getWorksIndex().forEach(id => {
+      const w = getWork(id);
+      if (!w) return;
+      const v = kind === 'genre' ? genreOf(w) : universeOf(w);
+      if (!v) return;
+      if (!counts[v]) { counts[v] = 0; order.push(v); }
+      counts[v] += 1;
+    });
+    let keys = order.slice();
+    if (kind === 'genre') {
+      const rank = k => { const gi = GENRES.indexOf(k); return gi === -1 ? 900 : gi; };
+      keys.sort((a, b) => rank(a) - rank(b));
+    } else {
+      keys.sort((a, b) => a.localeCompare(b, 'ko'));
+    }
+    return keys.map(k => ({ value: k, label: k + ' (' + counts[k] + ')' }));
+  }
+
+  function renderShareGroupChips() {
+    const gf = shareEl('shareGenreChips');
+    const uf = shareEl('shareUniverseChips');
+    const fill = (el, kind, emptyText) => {
+      if (!el) return;
+      el.innerHTML = '';
+      const choices = shareGroupChoices(kind);
+      if (!choices.length) {
+        const span = document.createElement('span');
+        span.className = 'share-hint';
+        span.textContent = emptyText;
+        el.appendChild(span);
+        return;
+      }
+      choices.forEach(ch => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const on = shareGroupPick.kind === kind && shareGroupPick.value === ch.value;
+        b.className = 'chip' + (on ? ' active' : '');
+        b.textContent = ch.label;
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.onclick = () => {
+          if (on) shareGroupPick = { kind: '', value: '' };
+          else shareGroupPick = { kind: kind, value: ch.value };
+          renderShareScope();
+        };
+        el.appendChild(b);
+      });
+    };
+    fill(gf, 'genre', '장르를 정한 작품이 없어.');
+    fill(uf, 'universe', '세계관을 적은 작품이 없어.');
+  }
+
+  function renderSharePickList() {
+    const box = shareEl('sharePickList');
+    if (!box) return;
+    box.innerHTML = '';
+    const ids = getWorksIndex().filter(id => !!getWork(id));
+    if (!ids.length) {
+      const p = document.createElement('p');
+      p.className = 'share-hint';
+      p.textContent = '저장된 작품이 없어.';
+      box.appendChild(p);
+      return;
+    }
+    ids.forEach(id => {
+      const w = getWork(id) || {};
+      const row = document.createElement('label');
+      row.className = 'share-pick-row';
+      const box2 = document.createElement('input');
+      box2.type = 'checkbox';
+      box2.checked = sharePickIds.indexOf(id) !== -1;
+      box2.onchange = () => {
+        const i = sharePickIds.indexOf(id);
+        if (box2.checked && i === -1) sharePickIds.push(id);
+        if (!box2.checked && i !== -1) sharePickIds.splice(i, 1);
+        renderShareScope();
+      };
+      const nm = document.createElement('span');
+      nm.className = 'share-pick-name';
+      nm.textContent = w.title || '제목 없음';
+      const meta = document.createElement('span');
+      meta.className = 'share-pick-meta';
+      meta.textContent = [genreOf(w), universeOf(w)].filter(Boolean).join(' · ');
+      row.appendChild(box2);
+      row.appendChild(nm);
+      if (meta.textContent) row.appendChild(meta);
+      box.appendChild(row);
+    });
+  }
+
+  function renderShareScope() {
+    const tabs = shareEl('shareScopeTabs');
+    if (tabs) {
+      Array.prototype.forEach.call(tabs.querySelectorAll('button'), b => {
+        const on = b.getAttribute('data-scope') === shareScope;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+    const total = getWorksIndex().filter(id => !!getWork(id)).length;
+    const pickBox = shareEl('sharePickList');
+    if (pickBox) pickBox.hidden = shareScope !== 'pick';
+    const groupBox = shareEl('shareGroupPick');
+    if (groupBox) groupBox.hidden = shareScope !== 'group';
+    if (shareScope === 'pick') renderSharePickList();
+    if (shareScope === 'group') renderShareGroupChips();
+
+    const ids = shareScopeIds();
+    let text = '';
+    if (!total) text = '저장된 작품이 아직 없어.';
+    else if (shareScope === 'current') text = ids.length ? '지금 열어 둔 작품 1편을 공유해.' : '공유할 작품을 먼저 열어 줘.';
+    else if (shareScope === 'all') text = '저장된 작품 ' + ids.length + '편을 모두 공유해.';
+    else if (shareScope === 'pick') text = ids.length ? ids.length + '편 선택됨' : '공유할 작품을 체크해 줘.';
+    else if (shareScope === 'group') {
+      if (!shareGroupPick.value) text = '장르나 세계관을 하나 골라 줘.';
+      else text = (shareGroupPick.kind === 'genre' ? '장르 ' : '세계관 ') + '「' + shareGroupPick.value + '」 · ' + ids.length + '편';
+    }
+    const sum = shareEl('shareScopeSummary');
+    if (sum) sum.textContent = text;
+
+    if (ids.length === 1 && total > 1 && shareScope !== 'current') {
+      if (sum) sum.textContent = text + ' (1편이라 단일 작품 링크로 만들어.)';
+    }
+    const btn = shareEl('shareCreateBtn');
+    if (btn) btn.disabled = !ids.length;
+  }
+
+  function openShareModal(origin) {
     setShareMsg('', '');
+    shareScope = origin === 'list' ? 'all' : 'current';
+    sharePickIds = [];
+    shareGroupPick = { kind: '', value: '' };
+    // 목록에서 다중 선택해 둔 작품이 있으면 그 작품들로 바로 시작한다
+    if (origin === 'list' && selectMode && selectedWorkIds.length) {
+      shareScope = 'pick';
+      sharePickIds = selectedWorkIds.filter(id => !!getWork(id));
+    }
+    if (shareScope === 'current' && !(currentWorkId && getWork(currentWorkId))) shareScope = 'all';
     const result = shareEl('shareResult');
     if (result) result.classList.remove('show');
     const pick = shareEl('sharePickView');
     if (pick) pick.style.display = 'flex';
     const btn = shareEl('shareCreateBtn');
-    if (btn) { btn.disabled = false; btn.textContent = '공유 링크 만들기'; }
+    if (btn) { btn.textContent = '공유 링크 만들기'; }
+    renderShareScope();
     const bd = shareEl('shareBackdrop');
     if (bd) bd.classList.add('show');
   }
@@ -6811,12 +7067,18 @@
     if (bd) bd.classList.remove('show');
   }
 
-  function showShareResult(id) {
+  function showShareResult(id, count, title) {
     const url = SHARE_PUBLIC_BASE + '?share=' + id;
     const input = shareEl('shareLinkInput');
     if (input) input.value = url;
     const open = shareEl('shareOpenLink');
     if (open) open.setAttribute('href', url);
+    const hint = shareEl('shareResultHint');
+    if (hint) {
+      hint.textContent = (count > 1)
+        ? '이 주소를 연 사람은 ' + count + '편' + (title ? ' (‘' + title + '’)' : '') + '을 작품 목록에서 오가며 읽을 수 있고, 고칠 수는 없어. 링크를 아는 사람은 누구나 볼 수 있어.'
+        : '이 주소를 연 사람은 체크한 항목만 읽을 수 있고, 고칠 수는 없어. 링크를 아는 사람은 누구나 볼 수 있으니 보여 줄 곳만 나눠 줘.';
+    }
     const pick = shareEl('sharePickView');
     if (pick) pick.style.display = 'none';
     const result = shareEl('shareResult');
@@ -6836,23 +7098,42 @@
     return id;
   }
 
+  function shareTitleFor(ids) {
+    if (shareScope === 'group' && shareGroupPick.value) {
+      return (shareGroupPick.kind === 'genre' ? '장르 ' : '세계관 ') + '「' + shareGroupPick.value + '」 · ' + ids.length + '편';
+    }
+    if (shareScope === 'pick') return '고른 작품 ' + ids.length + '편';
+    return '내 작품 모음 ' + ids.length + '편';
+  }
+
   async function createShareLink() {
-    const work = getWork(currentWorkId);
-    if (!work) { setShareMsg('공유할 작품을 먼저 골라 줘.', 'error'); return; }
+    const ids = shareScopeIds();
+    if (!ids.length) { setShareMsg('공유할 작품을 먼저 골라 줘.', 'error'); return; }
     const btn = shareEl('shareCreateBtn');
     if (btn && btn.disabled) return;
-    const payload = buildSharePayload(shareOptionsFromModal());
+    const opts = shareOptionsFromModal();
+    const payload = ids.length === 1
+      ? buildSharePayload(opts, ids[0])
+      : buildCollectionPayload(ids, opts, shareTitleFor(ids));
+    // 사진(data URL)이 많으면 한 줄이 너무 커진다 — 보내기 전에 알려 준다.
+    const size = JSON.stringify(payload).length;
+    if (size > 4500000) {
+      setShareMsg('고른 작품이 많거나 사진이 커서 링크로 만들기엔 너무 커. ‘인물 사진’을 빼거나 작품 수를 줄여 봐.', 'error');
+      return;
+    }
     if (btn) { btn.disabled = true; btn.textContent = '링크 만드는 중…'; }
     setShareMsg('', '');
+    const count = ids.length;
+    const title = count > 1 ? shareTitleFor(ids) : '';
     try {
       let id = await insertShareRow(payload);
-      showShareResult(id);
+      showShareResult(id, count, title);
     } catch (err) {
       // id가 우연히 겹쳤다면 한 번만 새 id로 다시 시도한다
       if (err && (err.status === 409 || /duplicate key/i.test(String((err.body && err.body.message) || err.message || '')))) {
         try {
           const id2 = await insertShareRow(payload);
-          showShareResult(id2);
+          showShareResult(id2, count, title);
         } catch (err2) {
           setShareMsg('공유 링크를 만들지 못했어: ' + koreanError(err2), 'error');
         }
@@ -6862,7 +7143,7 @@
         setShareMsg('공유 링크를 만들지 못했어: ' + koreanError(err), 'error');
       }
     } finally {
-      if (btn) { btn.disabled = false; btn.textContent = '공유 링크 만들기'; }
+      if (btn) { btn.textContent = '공유 링크 만들기'; renderShareScope(); }
     }
   }
 
@@ -6904,9 +7185,9 @@
 
   function shareEntityName(id) {
     if (!SHARE_DATA) return '?';
-    const g = (SHARE_DATA.groups || []).find(x => x.id === id);
+    const g = (getGroups(currentWorkId) || []).find(x => x.id === id);
     if (g) return (g.name || '그룹') + ' 그룹';
-    const c = (SHARE_DATA.chars || []).find(x => x.id === id);
+    const c = (getChars(currentWorkId) || []).find(x => x.id === id);
     return c ? c.name : '?';
   }
 
@@ -6919,13 +7200,13 @@
     return has;
   }
 
-  function applySharePayload(raw) {
-    const p = raw || {};
+  // 공유 payload의 작품 하나를 화면이 읽을 수 있는 모양으로 맞춘다
+  function normalizeShareEntry(entry, id) {
+    const p = entry || {};
     const w = p.work || {};
-    SHARE_DATA = {
-      show: p.show || {},
+    return {
       work: {
-        id: SHARE_WORK_ID,
+        id: id,
         title: w.title || '제목 없음',
         genre: w.genre || '',
         universe: w.universe || '',
@@ -6969,16 +7250,52 @@
         memberIds: Array.isArray(g.memberIds) ? g.memberIds.slice() : []
       }))
     };
-    currentWorkId = SHARE_WORK_ID;
+  }
+
+  // 예전 단일 작품(v1)과 모음(v2, kind:'collection') 둘 다 여기서 받는다.
+  function applySharePayload(raw) {
+    const p = raw || {};
+    const isColl = p.kind === 'collection' && Array.isArray(p.works) && p.works.length > 0;
+    SHARE_SHOW = ((isColl ? p.options : p.show) || {});
+    SHARE_TITLE = isColl ? String(p.title || '') : '';
+    SHARE_MAP = Object.create(null);
+    SHARE_ORDER = [];
+    if (isColl) {
+      p.works.forEach((entry, i) => {
+        const id = SHARE_WORK_ID + '_' + i;
+        SHARE_MAP[id] = normalizeShareEntry(entry, id);
+        SHARE_ORDER.push(id);
+      });
+    } else {
+      SHARE_MAP[SHARE_WORK_ID] = normalizeShareEntry(p, SHARE_WORK_ID);
+      SHARE_ORDER = [SHARE_WORK_ID];
+    }
+    SHARE_IS_COLLECTION = SHARE_ORDER.length > 1;
+    SHARE_DATA = { show: SHARE_SHOW, kind: isColl ? 'collection' : 'single' };
+    currentWorkId = SHARE_ORDER[0];
 
     const app = shareEl('app');
+    const work = getWork(currentWorkId);
     if (app) {
       app.setAttribute('data-share', '1');
-      app.setAttribute('data-noreview', SHARE_DATA.show.review ? '0' : '1');
+      app.setAttribute('data-collection', SHARE_IS_COLLECTION ? '1' : '0');
+      app.setAttribute('data-noreview', SHARE_SHOW.review ? '0' : '1');
     }
-    const barLabel = shareEl('shareBarWork');
-    if (barLabel) barLabel.textContent = ' · ' + SHARE_DATA.work.title;
-    document.title = SHARE_DATA.work.title + ' · 공유된 작품 기록';
+    const barLabel = shareEl('shareBarLabel');
+    if (barLabel) {
+      barLabel.textContent = SHARE_IS_COLLECTION
+        ? '공유된 읽기 전용 모음 (' + SHARE_ORDER.length + '편)'
+        : '공유된 읽기 전용 작품';
+    }
+    const barWork = shareEl('shareBarWork');
+    if (barWork) {
+      barWork.textContent = SHARE_IS_COLLECTION
+        ? (SHARE_TITLE ? ' · ' + SHARE_TITLE : '')
+        : ' · ' + (work ? work.title : '');
+    }
+    document.title = (SHARE_IS_COLLECTION
+      ? (SHARE_TITLE || '공유된 작품 모음')
+      : (work ? work.title : '공유된 작품')) + ' · 공유된 작품 기록';
 
     applyTransform();
     renderAll();
@@ -7003,7 +7320,7 @@
 
   function renderShareNotes() {
     if (!SHARE_DATA) return;
-    const w = SHARE_DATA.work;
+    const w = getWork(currentWorkId) || {};
     const inner = shareEl('shareNotesInner');
     if (!inner) return;
     inner.innerHTML = '';
@@ -7067,7 +7384,7 @@
   // ---- 읽기 전용 인물 시트 ----
   function openShareCharSheet(charId) {
     if (!SHARE_DATA) return;
-    const c = (SHARE_DATA.chars || []).find(x => x.id === charId);
+    const c = (getChars(currentWorkId) || []).find(x => x.id === charId);
     if (!c) return;
     const av = shareEl('shareCharPhoto');
     if (av) {
@@ -7097,7 +7414,7 @@
     setShareBlock('shareCharDetailBlock', 'shareCharDetail', c.detail);
 
     const list = shareEl('shareCharRels');
-    const rels = (SHARE_DATA.rels || []).filter(r => r.from === charId || r.to === charId);
+    const rels = (getRels(currentWorkId) || []).filter(r => r.from === charId || r.to === charId);
     if (list) {
       list.innerHTML = '';
       rels.forEach(r => {
@@ -7133,14 +7450,14 @@
   // ---- 읽기 전용 관계 시트 ----
   function openShareRelSheet(relId) {
     if (!SHARE_DATA) return;
-    const r = (SHARE_DATA.rels || []).find(x => x.id === relId);
+    const r = (getRels(currentWorkId) || []).find(x => x.id === relId);
     if (!r) return;
     const a = shareEntityName(r.from);
     const b = shareEntityName(r.to);
     if (shareEl('shareRelSheetTitle')) shareEl('shareRelSheetTitle').textContent = r.label || '관계';
     if (shareEl('shareRelDir')) shareEl('shareRelDir').textContent = (r.dir === 'one') ? (a + ' → ' + b) : (a + ' — ' + b);
 
-    const showTrait = !!(SHARE_DATA.show && SHARE_DATA.show.trait);
+    const showTrait = !!SHARE_SHOW.trait;
     const hasTrait = setShareBlock('shareRelTraitBlock', 'shareRelTrait', showTrait ? r.trait : '');
     const hasMemo = setShareBlock('shareRelMemoBlock', 'shareRelMemo', showTrait ? r.memo : '');
     const empty = shareEl('shareRelEmpty');
@@ -7201,7 +7518,20 @@
       const el = shareEl(id);
       if (el) el[ev] = fn;
     };
-    on('shareBtn', 'onclick', openShareModal);
+    on('shareBtn', 'onclick', () => openShareModal('board'));
+    on('listShareBtn', 'onclick', () => openShareModal('list'));
+    const scopeTabs = shareEl('shareScopeTabs');
+    if (scopeTabs) {
+      Array.prototype.forEach.call(scopeTabs.querySelectorAll('button'), b => {
+        b.onclick = () => {
+          const s = b.getAttribute('data-scope');
+          if (!s) return;
+          shareScope = s;
+          setShareMsg('', '');
+          renderShareScope();
+        };
+      });
+    }
     on('closeShareSheet', 'onclick', closeShareModal);
     on('shareCancelBtn', 'onclick', closeShareModal);
     on('shareCreateBtn', 'onclick', createShareLink);
@@ -7212,6 +7542,7 @@
       const pick = shareEl('sharePickView');
       if (pick) pick.style.display = 'flex';
       setShareMsg('', '');
+      renderShareScope();
     });
     const shareBd = shareEl('shareBackdrop');
     if (shareBd) shareBd.onclick = (e) => { if (e.target === shareBd) closeShareModal(); };
