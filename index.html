@@ -6176,6 +6176,8 @@
     } catch (err) {
       if (err && err.kind === 'network') {
         setResetMsg('info', '외부 인터넷이 차단된 미니앱 환경에서는 웹 브라우저(' + SHARE_PUBLIC_BASE + ')에서 비밀번호를 바꿀 수 있어요.');
+      } else if (err && (err.status === 401 || err.status === 403)) {
+        setResetMsg('error', '재설정 링크가 만료됐거나 이미 쓴 링크야. 로그인 창에서 재설정 메일을 다시 받아 줘.');
       } else {
         setResetMsg('error', koreanError(err));
       }
