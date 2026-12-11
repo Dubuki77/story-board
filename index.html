@@ -1012,7 +1012,9 @@
   }
   .share-go:active { background: var(--accent-soft); }
 
-  /* 읽기 전용에서는 편집 도구를 숨기고, 저장·공유 버튼만 남긴다 */
+  /* 읽기 전용에서는 편집 도구를 숨기고, 저장 버튼만 남긴다 */
+  .app[data-share="1"] #saveImageBtn { width: auto; padding: 8px 12px; }
+  .app[data-share="1"] #saveImageBtn .tool-label { display: inline; }
   .app[data-share="1"] #workSwitchBtn { pointer-events: none; }
   .app[data-share="1"] #workSwitchBtn .ws-ico,
   .app[data-share="1"] #cloudBtn,
@@ -1222,7 +1224,7 @@
         <button type="button" class="tool-btn" id="addGroupBtn" title="그룹으로 묶기" aria-label="그룹으로 묶기">👥 그룹</button>
         <button type="button" class="tool-btn" id="connectModeBtn" title="관계 잇기" aria-label="관계 잇기">🔗 관계</button>
         <button type="button" class="tool-btn" id="saveImageBtn"><span aria-hidden="true">🖼</span><span class="tool-label"> 이미지 저장</span></button>
-        <button type="button" class="tool-btn" id="shareBtn" title="공유 링크 만들기" aria-label="공유 링크 만들기"><span aria-hidden="true">🔗</span><span class="tool-label"> 공유</span></button>
+        <button type="button" class="tool-btn" id="shareBtn" title="공유 링크 만들기" aria-label="공유 링크 만들기"><span aria-hidden="true">📤</span><span class="tool-label"> 공유</span></button>
         <button type="button" class="tool-btn icon-btn" id="undoBtn" disabled aria-label="되돌리기 (Ctrl+Z)" title="되돌리기 (Ctrl+Z)"><span aria-hidden="true">↩</span></button>
         <button type="button" class="tool-btn icon-btn" id="redoBtn" disabled aria-label="앞으로 되돌리기 (Ctrl+Shift+Z)" title="앞으로 되돌리기 (Ctrl+Shift+Z)"><span aria-hidden="true">↪</span></button>
       </div>
