@@ -957,6 +957,14 @@
 
   /* 로그인·계정 시트 */
   #cloudBackdrop { z-index: 46; }
+  #resetBackdrop { z-index: 48; }
+  .link-btn {
+    border: none; background: transparent; color: var(--accent);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    text-decoration: underline; text-underline-offset: 2px;
+    padding: 4px 2px; cursor: pointer; align-self: center;
+  }
+  .cloud-pw-btn { align-self: flex-start; }
   .auth-tabs {
     display: flex; gap: 3px; padding: 3px;
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
@@ -1557,6 +1565,7 @@
         <button type="button" class="btn-danger" id="logoutBtn">로그아웃</button>
         <button type="button" class="btn-primary" id="syncNowBtn">지금 동기화</button>
       </div>
+      <button type="button" class="btn-sm cloud-pw-btn" id="changePwBtn">🔑 비밀번호 변경</button>
     </div>
 
     <!-- 로그인 전: 로그인 / 회원가입 -->
@@ -1575,6 +1584,7 @@
       </label>
       <div class="auth-msg" id="authMsg" role="alert" aria-live="assertive"></div>
       <button type="button" class="btn-primary auth-submit" id="authSubmitBtn">로그인</button>
+      <button type="button" class="link-btn" id="forgotBtn">비밀번호를 잊었어요 · 재설정 메일 받기</button>
       <p class="auth-note">로그인하지 않아도 지금처럼 이 기기에 저장되고 모든 기능을 그대로 쓸 수 있어. 로그인하면 같은 기록을 다른 기기에서도 볼 수 있어.</p>
     </div>
   </div>
@@ -1722,6 +1732,31 @@
     <h2 class="share-fallback-title" id="shareFallbackTitle">공유된 작품을 찾을 수 없어</h2>
     <p class="share-fallback-msg" id="shareFallbackMsg">링크가 만료됐거나 주소가 잘못된 것 같아.</p>
     <a class="btn-primary share-fallback-btn" id="shareFallbackBtn" href="https://dubuki77.github.io/story-board/">내 보드로 돌아가기</a>
+  </div>
+</div>
+
+<!-- Password Reset / Change Sheet -->
+<div class="backdrop" id="resetBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title" id="resetSheetTitle">🔑 새 비밀번호 정하기</span>
+      <button type="button" class="close-x" id="closeResetSheet" aria-label="닫기">✕</button>
+    </div>
+    <div class="cloud-user">
+      <div class="cloud-user-mail" id="resetEmail"></div>
+      <div class="cloud-user-sub" id="resetIntro">새로 쓸 비밀번호를 두 번 적어 줘.</div>
+    </div>
+    <label class="auth-field">
+      <span class="field-label">새 비밀번호</span>
+      <input type="password" id="resetPasswordInput" autocomplete="new-password" placeholder="6자 이상">
+    </label>
+    <label class="auth-field">
+      <span class="field-label">새 비밀번호 확인</span>
+      <input type="password" id="resetPasswordConfirm" autocomplete="new-password" placeholder="한 번 더 적어 줘">
+    </label>
+    <div class="auth-msg" id="resetMsg" role="alert" aria-live="assertive"></div>
+    <button type="button" class="btn-primary auth-submit" id="resetSubmitBtn">비밀번호 저장</button>
+    <p class="auth-note" id="resetFoot">저장하면 지금 로그인된 상태 그대로 이어져.</p>
   </div>
 </div>
 
@@ -6016,6 +6051,218 @@
     await syncNow({ quiet: false });
   }
 
+  // ---- 🔑 비밀번호 찾기 · 변경 ----
+  // Supabase Auth의 REST 엔드포인트를 직접 쓴다(외부 라이브러리 없이).
+  var resetMode = 'recovery';   // recovery: 메일 링크로 돌아왔을 때 · change: 로그인 중 내가 바꿀 때
+  var resetBusy = false;
+
+  function parseParamString(str) {
+    var out = {};
+    String(str || '').split('&').forEach(function (part) {
+      if (!part) return;
+      var i = part.indexOf('=');
+      var k = i === -1 ? part : part.slice(0, i);
+      var v = i === -1 ? '' : part.slice(i + 1);
+      try { out[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { out[k] = v; }
+    });
+    return out;
+  }
+
+  // 재설정 메일 링크로 돌아왔는지 본다. (해시: #access_token=…&type=recovery · 쿼리: ?token_hash=…&type=recovery)
+  function readRecoveryLink() {
+    var hash = '', search = '';
+    try {
+      hash = String((typeof location !== 'undefined' && location.hash) || '').replace(/^#/, '');
+      search = String((typeof location !== 'undefined' && location.search) || '').replace(/^\?/, '');
+    } catch (err) { return null; }
+    var p = {};
+    [search, hash].forEach(function (src) {
+      var o = parseParamString(src);
+      Object.keys(o).forEach(function (k) { p[k] = o[k]; });
+    });
+    if (p.type !== 'recovery') return null;
+    if (p.error || p.error_code) return { kind: 'error', code: p.error_code || p.error };
+    if (p.access_token) {
+      return { kind: 'session', access_token: p.access_token, refresh_token: p.refresh_token || '', expires_in: Number(p.expires_in) || 0 };
+    }
+    if (p.token_hash) return { kind: 'token_hash', token_hash: p.token_hash };
+    return { kind: 'none' };
+  }
+
+  function setResetMsg(kind, text) {
+    var el = cloudEl('resetMsg');
+    if (!el) return;
+    el.className = 'auth-msg' + (text ? ' show ' + (kind || 'info') : '');
+    el.textContent = text || '';
+  }
+
+  function setResetBusy(busy) {
+    resetBusy = !!busy;
+    var btn = cloudEl('resetSubmitBtn');
+    if (btn) { btn.disabled = resetBusy; btn.textContent = resetBusy ? '저장하는 중…' : '비밀번호 저장'; }
+    ['resetPasswordInput', 'resetPasswordConfirm'].forEach(function (id) {
+      var el = cloudEl(id);
+      if (el) el.readOnly = resetBusy;
+    });
+  }
+
+  function openResetSheet(mode) {
+    resetMode = mode === 'change' ? 'change' : 'recovery';
+    var title = cloudEl('resetSheetTitle');
+    if (title) title.textContent = resetMode === 'change' ? '🔑 비밀번호 변경' : '🔑 새 비밀번호 정하기';
+    var intro = cloudEl('resetIntro');
+    if (intro) {
+      intro.textContent = resetMode === 'change'
+        ? '지금 쓰는 비밀번호 대신 새 비밀번호를 정할 수 있어. 이메일은 그대로야.'
+        : '메일로 본인 확인이 됐어. 새로 쓸 비밀번호를 정해 줘.';
+      intro.classList.remove('err');
+    }
+    var mail = cloudEl('resetEmail');
+    if (mail) mail.textContent = (authSession && authSession.user && authSession.user.email) || '이메일 정보 없음';
+    var foot = cloudEl('resetFoot');
+    if (foot) foot.textContent = '저장하면 지금 로그인된 상태 그대로 이어져.';
+    ['resetPasswordInput', 'resetPasswordConfirm'].forEach(function (id) {
+      var el = cloudEl(id);
+      if (el) el.value = '';
+    });
+    setResetMsg('', '');
+    setResetBusy(false);
+    var bd = cloudEl('resetBackdrop');
+    if (bd) bd.classList.add('show');
+    setTimeout(function () {
+      var el = cloudEl('resetPasswordInput');
+      if (el) { try { el.focus(); } catch (e) { /* 무시 */ } }
+    }, 80);
+  }
+
+  function closeResetSheet() {
+    var bd = cloudEl('resetBackdrop');
+    if (bd) bd.classList.remove('show');
+  }
+
+  async function submitNewPassword() {
+    if (resetBusy) return;
+    var pwInput = cloudEl('resetPasswordInput');
+    var pw2Input = cloudEl('resetPasswordConfirm');
+    var pw = String((pwInput && pwInput.value) || '');
+    var pw2 = String((pw2Input && pw2Input.value) || '');
+    if (!pw) return setResetMsg('error', '새 비밀번호를 적어 줘.');
+    if (pw.length < 6) return setResetMsg('error', '비밀번호는 6자 이상으로 해 줘.');
+    if (pw !== pw2) return setResetMsg('error', '두 칸에 적은 비밀번호가 서로 달라. 다시 확인해 줘.');
+    if (!authSession) {
+      return setResetMsg('error', '로그인이 풀렸어. 메일의 재설정 링크를 다시 눌러 줘.');
+    }
+    setResetMsg('', '');
+    setResetBusy(true);
+    try {
+      await withAuthRetry(async function (s) {
+        await sbFetch('/auth/v1/user', {
+          method: 'PUT',
+          token: s.access_token,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pw })
+        });
+      });
+      if (pwInput) pwInput.value = '';
+      if (pw2Input) pw2Input.value = '';
+      setResetMsg('ok', '비밀번호를 바꿨어! 다음부터 새 비밀번호로 로그인하면 돼.');
+      var btn = cloudEl('resetSubmitBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '저장했어 ✓'; }
+      showSyncNotice(resetMode === 'change' ? '비밀번호를 바꿨어.' : '비밀번호를 새로 정했어. 이제 새 비밀번호로 로그인할 수 있어.');
+      setTimeout(function () {
+        closeResetSheet();
+        if (cloudEl('cloudBackdrop') && cloudEl('cloudBackdrop').classList.contains('show')) updateAccountSheet();
+      }, 1400);
+    } catch (err) {
+      if (err && err.kind === 'network') {
+        setResetMsg('info', '외부 인터넷이 차단된 미니앱 환경에서는 웹 브라우저(' + SHARE_PUBLIC_BASE + ')에서 비밀번호를 바꿀 수 있어요.');
+      } else {
+        setResetMsg('error', koreanError(err));
+      }
+      setResetBusy(false);
+    }
+  }
+
+  async function sendRecoveryEmail() {
+    var emailInput = cloudEl('authEmailInput');
+    var email = String((emailInput && emailInput.value) || '').trim();
+    if (!email) {
+      showAuthMsg('error', '이메일을 먼저 적어 줘. 적은 주소로 재설정 메일을 보낼게.');
+      try { if (emailInput) emailInput.focus(); } catch (e) { /* 무시 */ }
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showAuthMsg('error', '이메일 주소 형식이 올바르지 않아.');
+      return;
+    }
+    var btn = cloudEl('forgotBtn');
+    if (btn && btn.disabled) return;
+    if (btn) { btn.disabled = true; btn.textContent = '메일 보내는 중…'; }
+    clearAuthMsg();
+    try {
+      await sbFetch('/auth/v1/recover?redirect_to=' + encodeURIComponent(SHARE_PUBLIC_BASE), {
+        method: 'POST',
+        body: JSON.stringify({ email: email })
+      });
+      showAuthMsg('ok', '재설정 메일을 보냈어. 메일함에서 링크를 누르면 새 비밀번호를 정할 수 있어. (몇 분 걸릴 수 있어, 스팸함도 봐 줘)');
+    } catch (err) {
+      if (err && err.kind === 'network') {
+        showAuthMsg('info', '외부 인터넷이 차단된 미니앱 환경에서는 웹 브라우저(' + SHARE_PUBLIC_BASE + ')에서 재설정 메일을 받을 수 있어요.');
+      } else {
+        showAuthMsg('error', koreanError(err));
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '비밀번호를 잊었어요 · 재설정 메일 받기'; }
+    }
+  }
+
+  // 재설정 링크로 열렸을 때: 토큰을 세션으로 바꾸고 새 비밀번호 시트를 띄운다.
+  async function handleRecoveryLink(rec) {
+    try {
+      if (rec.kind === 'token_hash') {
+        var body = await sbFetch('/auth/v1/verify?token=' + encodeURIComponent(rec.token_hash) + '&type=recovery&redirect_to=' + encodeURIComponent(SHARE_PUBLIC_BASE), {
+          method: 'POST',
+          body: '{}'
+        });
+        if (!applyAuthResponse(body)) throw new Error('no-session');
+      } else if (rec.kind === 'session') {
+        var now = Date.now();
+        var s = {
+          access_token: rec.access_token,
+          refresh_token: rec.refresh_token,
+          expires_at: now + (rec.expires_in || 3600) * 1000,
+          saved_at: now,
+          user: { id: '', email: '' }
+        };
+        authSession = s;
+        writeStoredSession(s);
+      }
+    } catch (err) {
+      try { showBoardNotice('재설정 링크를 확인하지 못했어. 메일의 링크를 다시 눌러 줘.'); } catch (e) { /* 무시 */ }
+      return;
+    }
+    // 주소창에서 토큰을 지운다(남겨 두면 새로고침할 때마다 다시 처리된다)
+    try {
+      if (typeof history !== 'undefined' && history.replaceState) {
+        history.replaceState(null, '', location.pathname);
+      }
+    } catch (err) { /* 무시 */ }
+
+    // 로그인한 사람 정보를 채워 둔다
+    if (authSession && authSession.access_token) {
+      try {
+        var u = await sbFetch('/auth/v1/user', { token: authSession.access_token });
+        if (u && u.id) {
+          authSession.user = { id: u.id, email: u.email || (authSession.user && authSession.user.email) || '' };
+          writeStoredSession(authSession);
+        }
+      } catch (err) { /* 이메일을 몰라도 비밀번호는 바꿀 수 있다 */ }
+    }
+    updateCloudButton();
+    updateAccountSheet();
+    openResetSheet('recovery');
+  }
+
   // --- 시트 이벤트 ---
   (function wireCloudUi() {
     var btn = cloudEl('cloudBtn');
@@ -6042,6 +6289,27 @@
     if (syncBtn) syncBtn.onclick = manualSync;
     var logoutBtn = cloudEl('logoutBtn');
     if (logoutBtn) logoutBtn.onclick = doLogout;
+    var forgotBtn = cloudEl('forgotBtn');
+    if (forgotBtn) forgotBtn.onclick = sendRecoveryEmail;
+    var changePwBtn = cloudEl('changePwBtn');
+    if (changePwBtn) changePwBtn.onclick = function () {
+      if (!authSession) { showAuthMsg('error', '로그인하면 비밀번호를 바꿀 수 있어.'); return; }
+      openResetSheet('change');
+    };
+    var resetBtn = cloudEl('resetSubmitBtn');
+    if (resetBtn) resetBtn.onclick = submitNewPassword;
+    var resetClose = cloudEl('closeResetSheet');
+    if (resetClose) resetClose.onclick = closeResetSheet;
+    var resetBd = cloudEl('resetBackdrop');
+    if (resetBd) resetBd.onclick = function (e) { if (e.target === resetBd) closeResetSheet(); };
+    ['resetPasswordInput', 'resetPasswordConfirm'].forEach(function (id) {
+      var input = cloudEl(id);
+      if (!input) return;
+      input.addEventListener('input', function () { setResetMsg('', ''); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); submitNewPassword(); }
+      });
+    });
   })();
 
   // --- 앱을 열 때: 저장된 세션이 있으면 만료를 확인하고 클라우드와 맞춘다 ---
@@ -6049,6 +6317,16 @@
     authSession = readStoredSession();
     updateCloudButton();
     updateAccountSheet();
+    var recovery = readRecoveryLink();
+    if (recovery && recovery.kind === 'error') {
+      try { showBoardNotice('재설정 링크가 만료됐거나 이미 쓴 링크야. 로그인 창에서 재설정 메일을 다시 받아 줘.'); } catch (e) { /* 무시 */ }
+      try { if (typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', location.pathname); } catch (e) { /* 무시 */ }
+      recovery = null;
+    }
+    if (recovery) {
+      handleRecoveryLink(recovery);
+      return;
+    }
     if (!authSession) return;
     (async function () {
       try {
