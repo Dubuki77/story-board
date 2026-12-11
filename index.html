@@ -532,8 +532,8 @@
     margin-top: 2px; min-width: 0;
   }
   .list-foot .list-hint { margin: 0; flex: 1 1 200px; min-width: 0; }
-  .list-foot .spin-link { margin-left: 0; }
-  .list-foot .spin-link:first-of-type { margin-left: auto; }
+  .list-foot-links { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: 0 0 auto; }
+  .list-foot-links .spin-link { margin-left: 0; }
   .spin-link {
     flex: 0 0 auto; margin-left: auto;
     display: inline-flex; align-items: center; gap: 4px;
@@ -1384,8 +1384,10 @@
         <div id="workListContainer"></div>
         <div class="list-foot">
           <p class="list-hint">장르·세계관은 감상·분석 탭에서 언제든 바꿀 수 있어. 행을 누르면 그 작품의 관계도로 가.</p>
-          <a class="spin-link" href="https://spin-spin.com/dubugwaja" target="_blank" rel="noopener noreferrer" aria-label="문의·익명 질문 남기기(스핀)">💬 문의 / 스핀</a>
-          <a class="spin-link" href="mailto:dubugwaja17@gmail.com" title="dubugwaja17@gmail.com" aria-label="문의 메일 보내기">✉️ 문의 메일</a>
+          <div class="list-foot-links">
+            <a class="spin-link" href="https://spin-spin.com/dubugwaja" target="_blank" rel="noopener noreferrer" aria-label="문의·익명 질문 남기기(스핀)">💬 문의 / 스핀</a>
+            <a class="spin-link" href="mailto:dubugwaja17@gmail.com" title="dubugwaja17@gmail.com" aria-label="문의 메일 보내기">✉️ 문의 메일</a>
+          </div>
         </div>
       </div>
     </section>
