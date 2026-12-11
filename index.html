@@ -6752,18 +6752,15 @@
     const payload = buildSharePayload(shareOptionsFromModal());
     if (btn) { btn.disabled = true; btn.textContent = '링크 만드는 중…'; }
     setShareMsg('', '');
-    let done = false;
     try {
       let id = await insertShareRow(payload);
       showShareResult(id);
-      done = true;
     } catch (err) {
       // id가 우연히 겹쳤다면 한 번만 새 id로 다시 시도한다
       if (err && (err.status === 409 || /duplicate key/i.test(String((err.body && err.body.message) || err.message || '')))) {
         try {
           const id2 = await insertShareRow(payload);
           showShareResult(id2);
-          done = true;
         } catch (err2) {
           setShareMsg('공유 링크를 만들지 못했어: ' + koreanError(err2), 'error');
         }
