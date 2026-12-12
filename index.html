@@ -23,7 +23,8 @@
       window.__sbOriginalHash = window.location.hash || '';
       window.__sbShareMode = /[?&]share=/.test(rawSearch);
       window.__sbShareParam = keptShare;
-      if (changed) history.replaceState(null, '', u.toString());
+      window.__sbCleanUrl = u.toString(); // 분석에 보낼 주소(공유 ID·인증 값·해시가 빠진 주소)
+      if (changed) history.replaceState(null, '', window.__sbCleanUrl);
     } catch (err) { /* 주소를 고칠 수 없어도 화면은 그대로 연다 */ }
   })();
 </script>
@@ -33,11 +34,14 @@
   function gtag(){ dataLayer.push(arguments); }
   gtag('js', new Date());
   (function () {
-    // 분석에는 경로만 보낸다. (공유 ID·인증 토큰·해시를 붙이지 않는다)
+    // 분석에는 공유 ID·인증 토큰·해시가 빠진 주소만 보낸다. (읽지 못했으면 경로만)
     var pageLocation = '';
     try {
-      var p = new URL(window.location.href);
-      pageLocation = p.origin + p.pathname;
+      pageLocation = window.__sbCleanUrl || '';
+      if (!pageLocation) {
+        var p = new URL(window.location.href);
+        pageLocation = p.origin + p.pathname;
+      }
     } catch (err) {
       pageLocation = String(window.location.origin || '') + String(window.location.pathname || '');
     }
