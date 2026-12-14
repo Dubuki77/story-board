@@ -294,6 +294,13 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow);
   }
+  /* 최애 캐릭터 — 카드 오른쪽 위 모서리에 붙는 작은 하트 */
+  .char-fav {
+    position: absolute; top: -9px; right: -7px;
+    font-size: 16px; line-height: 1;
+    filter: drop-shadow(0 1px 2px rgba(43, 47, 58, 0.20));
+    pointer-events: none;
+  }
   .char-avatar {
     width: 52px; height: 52px; border-radius: 50%;
     background: var(--surface-2); color: var(--accent);
@@ -493,12 +500,28 @@
   @media (min-width: 560px) and (max-width: 819.98px) {
     .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  .stars { display: flex; gap: 4px; align-items: center; padding: 4px 0; flex-wrap: wrap; min-width: 0; }
+  .stars { display: flex; gap: 2px; align-items: center; padding: 4px 0; flex-wrap: wrap; min-width: 0; }
   .star-btn {
-    border: none; background: transparent; font-size: 22px;
-    cursor: pointer; padding: 2px 1px; line-height: 1; color: var(--border);
+    border: none; background: transparent; font-size: 24px;
+    cursor: pointer; padding: 2px 3px; line-height: 1; color: var(--border);
+    -webkit-tap-highlight-color: transparent;
   }
-  .star-btn.on { color: var(--star); }
+  /* 별 하나: 회색 바탕 별 위에 금색 별을 채운 비율만큼 덮어 그린다 (0.5 = 반쪽) */
+  .starp { position: relative; display: inline-block; line-height: 1; }
+  .starp-base { color: var(--border); }
+  .starp-fill {
+    position: absolute; left: 0; top: 0; overflow: hidden;
+    color: var(--star); white-space: nowrap;
+  }
+  .star-value {
+    font-size: 12.5px; font-weight: 700; color: var(--muted);
+    margin-left: 7px; font-variant-numeric: tabular-nums;
+  }
+  .star-clear {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    font-size: 11px; font-weight: 700; font-family: inherit;
+    padding: 3px 9px; border-radius: 999px; cursor: pointer; margin-left: 7px;
+  }
 
   /* ---- 탭별 화면 전환 (모바일: 관계도 / 감상·분석 / 작품 목록, PC: 관계도 보드 / 작품 목록) ---- */
   .app[data-tab="board"] .board-wrap { display: block; }
@@ -677,8 +700,7 @@
   .wl-table .col-memo { min-width: 220px; }
   .wt-title { font-weight: 700; }
   .wt-sub { font-size: 11.5px; color: var(--accent); margin-top: 3px; font-weight: 600; }
-  .wt-stars { color: var(--star); letter-spacing: 1px; white-space: nowrap; }
-  .wt-stars .off { color: var(--border); }
+  .wt-stars { color: var(--star); white-space: nowrap; display: inline-flex; gap: 1px; vertical-align: -1px; }
   .wt-dim { color: var(--muted); }
   .wt-count { font-weight: 600; white-space: nowrap; }
   /* 작품 목록에는 인물 수·주요 인물 대신 감상 첫 줄만 */
@@ -1114,6 +1136,15 @@
   html[data-theme="dark"] .connect-banner { color: #1D2028; }
   .tool-btn.primary:hover, .tool-btn.active:hover, .btn-primary:hover { background: var(--accent-hover); }
   .chip-label { font-size: 11px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+  /* 좁은 폰에서는 칩을 살짝 좁혀서 장르 10개가 두 줄에 고르게 들어가게 (390px: 5+5) */
+  @media (max-width: 400px) {
+    .chip-row { gap: 4px; }
+    .chip { padding: 7px 11px; }
+  }
+  /* 360px 안쪽(iPhone SE·미니)에서는 한 단계 더 좁혀서 장르 10개가 두 줄에 들어가게 */
+  @media (max-width: 370px) {
+    .chip { padding: 6px 9px; font-size: 12px; }
+  }
   .universe-input { margin-top: 2px; }
   .char-quotes { min-height: 72px; font-size: 16px; }
 
@@ -1356,6 +1387,26 @@
   .share-char-top { display: flex; align-items: center; gap: 14px; }
   .share-char-names { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .share-char-name { font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .share-fav {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 4px; padding: 3px 9px; border-radius: 999px;
+    background: #FDF0F5; border: 1px solid #F2A8C0; color: #C2547C;
+    font-size: 11.5px; font-weight: 700; line-height: 1.3;
+  }
+  html[data-theme="dark"] .share-fav { background: #3A2733; border-color: #7A4A61; color: #F3A9C4; }
+  .share-fav[hidden] { display: none; }
+  /* 인물 편집 시트의 최애 토글 */
+  .fav-chip {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--muted);
+    font-family: inherit; font-size: 13px; font-weight: 700;
+    padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    margin-top: -4px;
+  }
+  .fav-chip .fav-heart { font-size: 14px; filter: grayscale(1); opacity: 0.5; }
+  .fav-chip.on { border-color: #F2A8C0; background: #FDF0F5; color: #C2547C; }
+  .fav-chip.on .fav-heart { filter: none; opacity: 1; }
+  html[data-theme="dark"] .fav-chip.on { background: #3A2733; border-color: #7A4A61; color: #F3A9C4; }
   .share-char-alt { font-size: 12px; color: var(--muted); line-height: 1.4; }
   .share-block { display: flex; flex-direction: column; gap: 6px; }
   .share-text { font-size: 13.5px; line-height: 1.62; color: var(--text); white-space: pre-wrap; word-break: break-word; }
@@ -1382,8 +1433,7 @@
   .share-work-title { font-size: 17px; font-weight: 800; line-height: 1.35; }
   .share-title-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
   .share-work-meta { font-size: 12px; color: var(--muted); line-height: 1.45; }
-  .share-stars { font-size: 19px; letter-spacing: 2px; color: var(--star); line-height: 1.2; }
-  .share-stars .off { color: var(--border); }
+  .share-stars { font-size: 19px; color: var(--star); line-height: 1.2; display: inline-flex; gap: 2px; }
 
   /* 공유 링크를 열 수 없을 때 */
   .share-fallback {
@@ -1823,6 +1873,9 @@
       <span class="sheet-title" id="charSheetTitle">인물 편집</span>
       <button type="button" class="close-x" id="closeCharSheet">✕</button>
     </div>
+    <button type="button" class="fav-chip" id="charFavBtn" aria-pressed="false">
+      <span class="fav-heart" aria-hidden="true">💖</span>최애 캐릭터
+    </button>
     <div class="photo-row">
       <div class="photo-preview-wrap" id="photoPreviewWrap">
         <div class="photo-preview" id="charPhotoPreview" aria-label="사진 크게 보기"></div>
@@ -2180,6 +2233,7 @@
       <div class="share-char-names">
         <span class="share-char-name" id="shareCharName"></span>
         <span class="share-char-alt" id="shareCharAlt"></span>
+        <span class="share-fav" id="shareCharFav" hidden>💖 최애 캐릭터</span>
       </div>
     </div>
     <div class="photo-strip readonly" id="shareCharPhotoStrip" aria-label="인물 사진 목록"></div>
@@ -2478,7 +2532,10 @@
     defs.appendChild(marker);
     return id;
   }
-  const GENRES = ['드라마', '영화', '소설', '웹소설', '뮤지컬', '연극', '애니·만화', '기타'];
+  const GENRES = ['드라마', '영화', '소설', '웹소설', '뮤지컬', '연극', '애니', '만화', '웹툰', '기타'];
+  // 예전에는 '애니·만화' 하나였는데 지금은 애니·만화·웹툰으로 나뉘었다.
+  // 그때 저장한 작품이 목록·장르별 보기·공유에서 사라지지 않도록 '애니·만화' 자리를 따로 남긴다.
+  const LEGACY_GENRES = ['애니·만화'];
   const NO_GENRE = '미분류';
   const NO_UNIVERSE = '세계관 없음';
 
@@ -3371,21 +3428,90 @@
     renderBoard();
   }
 
+  // ---- 별점 (0.5 단위) ----
+  // 예전에는 정수만 저장했는데, 지금은 0.5점 단위까지. 정수 값은 그대로 쓴다.
+  function clampRating(v) {
+    const n = Math.round((Number(v) || 0) * 2) / 2;
+    return Math.max(0, Math.min(5, n));
+  }
+  function ratingText(v) {
+    const r = clampRating(v);
+    return r ? (Number.isInteger(r) ? String(r) : r.toFixed(1)) : '0';
+  }
+  // 별 하나: 바탕(회색) 별 위에 채운 별을 fill(0~1)만큼 덮어 그린다. 0.5면 반쪽만 금색.
+  function starNode(fill) {
+    const s = document.createElement('span');
+    s.className = 'starp';
+    const base = document.createElement('span');
+    base.className = 'starp-base';
+    base.textContent = '★';
+    s.appendChild(base);
+    const f = Math.max(0, Math.min(1, fill));
+    if (f > 0) {
+      const on = document.createElement('span');
+      on.className = 'starp-fill';
+      on.style.width = (f * 100) + '%';
+      on.textContent = '★';
+      s.appendChild(on);
+    }
+    return s;
+  }
+  // 별 다섯 개 한 줄 — 감상·목록·공유 어디서나 같은 모양
+  function starsNode(rating, className) {
+    const r = clampRating(rating);
+    const wrap = document.createElement('span');
+    wrap.className = className || 'wt-stars';
+    wrap.setAttribute('role', 'img');
+    wrap.setAttribute('aria-label', '별점 ' + ratingText(r) + '점');
+    for (let i = 1; i <= 5; i++) wrap.appendChild(starNode(r - (i - 1)));
+    return wrap;
+  }
+
   function renderStars(rating) {
     const wrap = document.getElementById('starsWrap');
+    if (!wrap) return;
+    const cur = clampRating(rating);
     wrap.innerHTML = '';
+    // 별의 왼쪽 반을 누르면 반 점(i-0.5), 오른쪽 반을 누르면 i점.
+    // 이미 그 점수면 반 점 깎여서, 같은 자리를 두 번 누르면 0.5씩 내려간다.
     for (let i = 1; i <= 5; i++) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'star-btn' + (i <= rating ? ' on' : '');
-      b.textContent = '★';
-      b.onclick = () => {
+      b.className = 'star-btn';
+      b.setAttribute('aria-label', i + '점');
+      b.appendChild(starNode(cur - (i - 1)));
+      b.onclick = (ev) => {
         const w = getWork(currentWorkId);
-        w.rating = (w.rating === i) ? 0 : i;
+        if (!w) return;
+        let target = i;
+        if (ev && ev.detail) {  // 마우스·터치: 누른 지점이 별의 왼쪽 반이면 반 점
+          const rect = b.getBoundingClientRect();
+          if ((ev.clientX - rect.left) < rect.width / 2) target = i - 0.5;
+        }
+        if (Math.abs(target - cur) < 0.001) target = Math.max(0, target - 0.5);
+        w.rating = clampRating(target);
         saveWork(w);
         renderStars(w.rating);
       };
       wrap.appendChild(b);
+    }
+    const val = document.createElement('span');
+    val.className = 'star-value';
+    val.textContent = ratingText(cur) + ' / 5';
+    wrap.appendChild(val);
+    if (cur > 0) {
+      const clr = document.createElement('button');
+      clr.type = 'button';
+      clr.className = 'star-clear';
+      clr.textContent = '지우기';
+      clr.onclick = () => {
+        const w = getWork(currentWorkId);
+        if (!w) return;
+        w.rating = 0;
+        saveWork(w);
+        renderStars(0);
+      };
+      wrap.appendChild(clr);
     }
   }
 
@@ -3494,9 +3620,23 @@
       container.appendChild(b);
     });
   }
+  // 장르 정렬 순서 — 모르는 값(예전 '애니·만화' 포함)도 제자리에 놓는다.
+  function genreRank(k) {
+    if (k === NO_GENRE) return 999;
+    const gi = GENRES.indexOf(k);
+    if (gi !== -1) return gi;
+    const li = LEGACY_GENRES.indexOf(k);
+    if (li !== -1) return GENRES.indexOf('애니') - 0.5 + li * 0.1;
+    return 900;
+  }
   function genreChoices(current) {
     const list = GENRES.slice();
-    if (current && list.indexOf(current) === -1) list.push(current);
+    const cur = (current || '').trim();
+    if (cur && list.indexOf(cur) === -1) {
+      let at = list.length - 1;  // '기타' 앞
+      while (at > 0 && genreRank(list[at - 1]) > genreRank(cur)) at--;
+      list.splice(at, 0, cur);
+    }
     return list;
   }
   function renderUniverseChips(container, current, excludeId, onPick) {
@@ -4221,13 +4361,23 @@
         card.appendChild(nt);
       }
 
+      // 최애 캐릭터 — 카드 오른쪽 위 모서리에 작은 하트
+      if (c.fav) {
+        const heart = document.createElement('span');
+        heart.className = 'char-fav';
+        heart.textContent = '💖';
+        heart.setAttribute('role', 'img');
+        heart.setAttribute('aria-label', '최애 캐릭터');
+        card.appendChild(heart);
+      }
+
       // Drag or tap (두 손가락이 오면 핀치로 넘기고 이 카드 끌기는 취소)
       if (SHARE_MODE) {
         // 공유 화면: 끌기 없이 누르면 읽기 전용 인물 시트를 연다
         card.classList.add('readonly');
         card.tabIndex = 0;
         card.setAttribute('role', 'button');
-        card.setAttribute('aria-label', primaryName + ' 자세히 보기');
+        card.setAttribute('aria-label', primaryName + (c.fav ? ' 최애 캐릭터' : '') + ' 자세히 보기');
         card.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -4505,6 +4655,8 @@
   let tempPhotos = [];       // 편집 중인 인물의 사진들 (저장 전 임시)
   let tempPhotoIdx = 0;      // 그중 대표사진 위치
   let tempPhoto = '';        // 대표사진 데이터 = tempPhotos[tempPhotoIdx]
+  let tempFav = false;       // 최애 캐릭터 표시 (저장 전 임시)
+  const charFavBtn = document.getElementById('charFavBtn');
   const charBackdrop = document.getElementById('charBackdrop');
   const charPhotoPreview = document.getElementById('charPhotoPreview');
   const charNamesList = document.getElementById('charNamesList');
@@ -4698,6 +4850,7 @@
       charDetailInput.value = (typeof c.detail === 'string') ? c.detail : '';
       tempPhotos = photosOf(c).slice();
       tempPhotoIdx = repIndex(c, tempPhotos);
+      tempFav = !!c.fav;
       deleteCharBtn.style.display = 'inline-block';
     } else {
       document.getElementById('charSheetTitle').textContent = '새 인물 추가';
@@ -4707,8 +4860,10 @@
       charDetailInput.value = '';
       tempPhotos = [];
       tempPhotoIdx = 0;
+      tempFav = false;
       deleteCharBtn.style.display = 'none';
     }
+    renderCharFav();
     syncTempPhoto();
     photoLimitHint.classList.remove('show');
     updatePhotoPreview();
@@ -5041,6 +5196,19 @@
   document.getElementById('cropCloseBtn').onclick = closeCropper;
   cropBackdrop.addEventListener('click', (e) => { if (e.target === cropBackdrop) closeCropper(); });
 
+  // 최애 캐릭터 토글 — 편집 중에만 바뀌고 [저장]을 눌러야 반영된다.
+  function renderCharFav() {
+    if (!charFavBtn) return;
+    charFavBtn.classList.toggle('on', !!tempFav);
+    charFavBtn.setAttribute('aria-pressed', tempFav ? 'true' : 'false');
+  }
+  if (charFavBtn) {
+    charFavBtn.onclick = () => {
+      tempFav = !tempFav;
+      renderCharFav();
+    };
+  }
+
   document.getElementById('closeCharSheet').onclick = () => charBackdrop.classList.remove('show');
   charBackdrop.onclick = (e) => { if (e.target === charBackdrop) charBackdrop.classList.remove('show'); };
 
@@ -5060,12 +5228,13 @@
       if (c) {
         c.name = name; c.names = names; c.note = note; c.quotes = quotes; c.detail = detail;
         c.photos = photoList; c.photoIdx = repIdx; c.photo = tempPhoto;
+        c.fav = !!tempFav;
       }
     } else {
       const rect = boardWrap.getBoundingClientRect();
       const cx = Math.round(((rect.width / 2) - view.x) / view.scale + (Math.random() * 40 - 20));
       const cy = Math.round(((rect.height / 2) - view.y) / view.scale + (Math.random() * 40 - 20));
-      chars.push({ id: uid('c'), name, names, note, quotes, detail, photos: photoList, photoIdx: repIdx, photo: tempPhoto, x: cx, y: cy });
+      chars.push({ id: uid('c'), name, names, note, quotes, detail, photos: photoList, photoIdx: repIdx, photo: tempPhoto, fav: !!tempFav, x: cx, y: cy });
     }
     if (!statesEqual(before.chars, chars)) pushUndo(before);
     try {
@@ -5713,12 +5882,7 @@
     });
     let keys;
     if (workView === 'genre') {
-      const rank = k => {
-        if (k === NO_GENRE) return 999;
-        const gi = GENRES.indexOf(k);
-        return gi === -1 ? 900 : gi;
-      };
-      keys = order.slice().sort((a, b) => rank(a) - rank(b));
+      keys = order.slice().sort((a, b) => genreRank(a) - genreRank(b));
     } else {
       keys = order.slice().sort((a, b) => {
         if (a === NO_UNIVERSE) return 1;
@@ -5739,12 +5903,6 @@
     renderAll();
     if (SHARE_MODE) renderShareNotes();
     showBoardNotice('「' + (getWork(id).title || '제목 없음') + '」 관계도를 열었어.');
-  }
-
-  // 별점을 ★/☆로 (표·카드 공통)
-  function starsMark(rating) {
-    const r = Math.max(0, Math.min(5, Number(rating) || 0));
-    return '★'.repeat(r) + '☆'.repeat(5 - r);
   }
 
   // 작품 목록에 한 줄로 보여 줄 감상 첫 줄 (감상이 비어 있으면 빈 문자열)
@@ -5816,11 +5974,7 @@
     tr.appendChild(tdUni);
 
     const tdStars = cell('td');
-    const st = document.createElement('span');
-    st.className = 'wt-stars';
-    st.textContent = starsMark(w.rating);
-    st.setAttribute('aria-label', '별점 ' + (w.rating || 0) + '점');
-    tdStars.appendChild(st);
+    tdStars.appendChild(starsNode(w.rating, 'wt-stars'));
     tr.appendChild(tdStars);
 
     const tdDate = cell('td');
@@ -5886,11 +6040,8 @@
     const titleEl = document.createElement('span');
     titleEl.className = 'wt-title';
     titleEl.textContent = w.title || '제목 없음';
-    const st = document.createElement('span');
-    st.className = 'wt-stars';
-    st.textContent = starsMark(w.rating);
     top.appendChild(titleEl);
-    top.appendChild(st);
+    top.appendChild(starsNode(w.rating, 'wt-stars'));
     body.appendChild(top);
 
     const meta = document.createElement('div');
@@ -6524,6 +6675,9 @@
         ty += CARD.gap;
         ctx.fillText(fitText(ctx, m.note, textW), c.x, ty + 1);
       }
+
+      // 최애 캐릭터 — 카드 오른쪽 위 모서리에 작은 하트 (화면의 💖 배지와 같은 자리)
+      if (c.fav) drawHeartBadge(ctx, left + CARD.w - 8, top + 6, 20);
     });
 
     // 관계 라벨은 카드 위에 그린다(보드의 라벨 z-index와 같은 순서)
@@ -6846,22 +7000,52 @@
     return wPill;
   }
 
-  // 별점(★★★☆☆)을 그리고 차지한 폭을 돌려준다.
+  // 최애 캐릭터 하트 — 카드 모서리에 붙는 작은 분홍 하트 (흰 데두리로 카드 테두리 위에서도 보인다)
+  function drawHeartBadge(ctx, cx, cy, size) {
+    const s = (size || 16) / 16;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, 6);
+    ctx.bezierCurveTo(-8, 0, -5, -7, 0, -3);
+    ctx.bezierCurveTo(5, -7, 8, 0, 0, 6);
+    ctx.closePath();
+    ctx.fillStyle = '#F0709B';
+    ctx.fill();
+    ctx.lineWidth = 1.7;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 별점(★★★☆☆ 또는 반쪽 별)을 그리고 차지한 폭을 돌려준다.
   function drawCardStars(ctx, x, y, rating, size, align) {
-    const r = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    const r = clampRating(rating);
     ctx.font = '400 ' + size + 'px ' + FONT;
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    const chars = [];
-    for (let i = 0; i < 5; i++) chars.push(i < r ? '★' : '☆');
-    const widths = chars.map(ch => ctx.measureText(ch).width);
+    const widths = [];
+    for (let i = 0; i < 5; i++) widths.push(ctx.measureText('★').width);
     const total = widths.reduce((a, b) => a + b, 0);
     let cx = align === 'right' ? x - total : x;
-    chars.forEach((ch, i) => {
-      ctx.fillStyle = i < r ? CARD_STAR : CARD_STAR_OFF;
-      ctx.fillText(ch, cx, y);
+    for (let i = 0; i < 5; i++) {
+      const fill = Math.max(0, Math.min(1, r - i));
+      ctx.fillStyle = CARD_STAR_OFF;
+      ctx.fillText('☆', cx, y);
+      if (fill > 0) {
+        // 채운 별을 fill 비율만큼만 보이게 잘라 그린다 (0.5면 왼쪽 반쪽) — 캔버스에도 반쪽 별
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(cx - 1, y - size, (widths[i] + 1) * fill + 1, size * 2);
+        ctx.clip();
+        ctx.fillStyle = CARD_STAR;
+        ctx.fillText('★', cx, y);
+        ctx.restore();
+      }
       cx += widths[i];
-    });
+    }
     return total;
   }
 
@@ -6898,7 +7082,7 @@
     const rangeText = dateRangeText(w);
     const badgeLabel = statusLabelOf(w);
     const badgeKind = statusOf(w);
-    const rating = Math.max(0, Math.min(5, Math.round(Number(w.rating) || 0)));
+    const rating = clampRating(w.rating);
     const review = String(w.review || '').trim();
     const quotes = String(w.quotes || '').trim();
     const analysis = String(w.analysis || '').trim();
@@ -7182,7 +7366,7 @@
       }
 
       const textX = tx + THUMB_W + 13;
-      const rating = Math.max(0, Math.min(5, Math.round(Number(w.rating) || 0)));
+      const rating = clampRating(w.rating);
       // 별점 (오른쪽 위)
       const starsW = rating ? drawCardStars(ctx, PAD + innerW - ROW_PAD, ty + 11, rating, 13, 'right') : 0;
       const titleW = innerW - ROW_PAD * 2 - THUMB_W - 13 - (starsW ? starsW + 12 : 0);
@@ -8498,6 +8682,7 @@
           x: Number(c.x) || 0,
           y: Number(c.y) || 0
         };
+        if (c.fav) o.fav = true;   // 최애 캐릭터 하트
         if (opts.photo) {
           const list = photosOf(c);
           if (list.length) {
@@ -8605,8 +8790,7 @@
     });
     let keys = order.slice();
     if (kind === 'genre') {
-      const rank = k => { const gi = GENRES.indexOf(k); return gi === -1 ? 900 : gi; };
-      keys.sort((a, b) => rank(a) - rank(b));
+      keys.sort((a, b) => genreRank(a) - genreRank(b));
     } else {
       keys.sort((a, b) => a.localeCompare(b, 'ko'));
     }
@@ -8913,7 +9097,8 @@
           photos: Array.isArray(c.photos) ? c.photos : undefined,
           photoIdx: c.photoIdx,
           x: Number(c.x) || 0,
-          y: Number(c.y) || 0
+          y: Number(c.y) || 0,
+          fav: !!c.fav
         });
       }),
       rels: (Array.isArray(p.rels) ? p.rels : []).map(r => ({
@@ -9042,18 +9227,7 @@
     if (w.rating || rangeText) {
       const card = document.createElement('div');
       card.className = 'field-card';
-      if (w.rating) {
-        const stars = document.createElement('div');
-        stars.className = 'share-stars';
-        stars.setAttribute('aria-label', '별점 ' + w.rating + '점');
-        for (let i = 1; i <= 5; i++) {
-          const s = document.createElement('span');
-          s.textContent = '★';
-          if (i > w.rating) s.className = 'off';
-          stars.appendChild(s);
-        }
-        card.appendChild(stars);
-      }
+      if (w.rating) card.appendChild(starsNode(w.rating, 'share-stars'));
       if (rangeText) {
         const d = document.createElement('div');
         d.className = 'share-work-meta';
@@ -9134,6 +9308,7 @@
     }
     if (shareEl('shareCharName')) shareEl('shareCharName').textContent = c.name;
     if (shareEl('shareCharAlt')) shareEl('shareCharAlt').textContent = c.names.slice(1).join(' · ');
+    if (shareEl('shareCharFav')) shareEl('shareCharFav').hidden = !c.fav;
     setShareBlock('shareCharNoteBlock', 'shareCharNote', c.note);
     setShareBlock('shareCharQuotesBlock', 'shareCharQuotes', c.quotes);
     setShareBlock('shareCharDetailBlock', 'shareCharDetail', c.detail);
