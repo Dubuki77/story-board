@@ -1400,6 +1400,136 @@
     #saveImageBtn { padding: 8px 10px; }
     #saveImageBtn .tool-label { display: none; }
   }
+
+  /* ---- 🌐 구경하기 (사람들이 공개한 기록 둘러보기) ---- */
+  .app[data-tab="explore"] .explore-page { display: block; }
+  .explore-page {
+    flex: 1; min-width: 0; height: 100%; overflow-y: auto; display: none;
+    background: var(--bg);
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+  .explore-inner {
+    max-width: 1000px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 12px; min-width: 0;
+  }
+  .exp-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .exp-head-main { flex: 1 1 160px; min-width: 0; }
+  .exp-title { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.2px; }
+  .exp-sub { margin: 3px 0 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+  .exp-mine-btn { flex: 0 0 auto; margin-left: auto; white-space: nowrap; padding: 9px 13px; font-size: 12.5px; }
+  .exp-status { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .exp-status:empty { display: none; }
+  .exp-status.error { color: var(--danger); }
+  .explore-offline {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+    padding: 20px 16px; text-align: center; font-size: 12.5px; line-height: 1.65; color: var(--muted);
+  }
+  .explore-offline[hidden] { display: none !important; }
+  .explore-offline p { margin: 0 0 10px; }
+  .exp-list {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px; min-width: 0;
+  }
+  @media (max-width: 560px) { .exp-list { grid-template-columns: minmax(0, 1fr); } }
+  .exp-card {
+    display: flex; flex-direction: column; gap: 7px; min-width: 0; text-align: left;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 13px 14px; font-family: inherit; color: var(--text); font-size: 13px;
+    cursor: pointer; box-shadow: var(--shadow);
+  }
+  .exp-card:active { background: var(--surface-2); }
+  .exp-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .exp-card-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .exp-avatar {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; color: #fff; background: var(--accent);
+  }
+  .exp-nick { font-size: 15px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .exp-mine-tag { margin-left: auto; flex-shrink: 0; }
+  .exp-bio {
+    margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .exp-tags { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+  .exp-tag {
+    max-width: 100%; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .exp-tag.hit { background: var(--accent-soft); color: var(--accent); font-weight: 800; box-shadow: inset 0 0 0 1px var(--accent); }
+  .exp-tag.more { opacity: 0.8; }
+  .exp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
+  .exp-count { font-weight: 700; color: var(--accent); }
+  .exp-empty {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+    padding: 22px 16px; text-align: center; font-size: 12.5px; line-height: 1.6; color: var(--muted);
+  }
+  .exp-skel { height: 92px; border-radius: 16px; background: var(--surface-2); opacity: 0.55; }
+
+  /* 구경 중 상단 바: 누구의 기록을 보고 있는지 + 돌아가기 */
+  .explore-bar {
+    display: none; align-items: center; gap: 8px;
+    padding: 7px 12px; background: var(--accent-soft);
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .app[data-explore="1"] .explore-bar { display: flex; }
+  .app[data-explore="1"] .share-bar { display: none !important; }
+  .app[data-share="1"] #tabExplore { display: none; }
+  .exp-bar-label {
+    font-size: 12px; font-weight: 700; color: var(--accent);
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .exp-back {
+    margin-left: auto; flex-shrink: 0; font-family: inherit; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+    border-radius: 999px; padding: 6px 11px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
+  }
+  .exp-back:active { background: var(--accent-soft); }
+  @media (max-width: 420px) {
+    .exp-bar-label { font-size: 11px; }
+    .exp-back { padding: 6px 9px; font-size: 11px; }
+    .seg button { padding: 7px 3px; font-size: 12px; }
+  }
+
+  /* 내 공개 설정 시트 */
+  .pub-switch {
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+  }
+  .pub-switch input {
+    width: 46px; height: 26px; flex-shrink: 0; margin: 0; cursor: pointer;
+    -webkit-appearance: none; appearance: none; position: relative;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px;
+    transition: background 0.15s ease;
+  }
+  .pub-switch input::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    transition: transform 0.15s ease;
+  }
+  .pub-switch input:checked { background: var(--accent); border-color: var(--accent); }
+  .pub-switch input:checked::after { transform: translateX(20px); }
+  .pub-switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pub-switch-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pub-switch-name { font-size: 13.5px; font-weight: 700; }
+  .pub-switch-desc { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+  .pub-fields { display: flex; flex-direction: column; gap: 14px; }
+  .pub-range[hidden] { display: none !important; }
+  .pub-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pub-scope button {
+    border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+    border-radius: 11px; padding: 9px 6px; font-family: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pub-scope button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .pub-pick {
+    max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+    border: 1px solid var(--border); border-radius: 12px; padding: 6px; background: var(--bg);
+  }
+  .pub-pick[hidden] { display: none !important; }
+  .pub-note { margin: 0; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+  .pub-pick-empty { padding: 8px; font-size: 11.5px; color: var(--muted); }
 </style>
 <script>
 /* 저장된 테마를 첫 화면 전에 미리 적용해 깜빡임을 막는다. 기본값은 라이트. */
@@ -1433,6 +1563,7 @@
       <button type="button" id="tabBoard" class="active" role="tab" aria-selected="true">관계도<span class="only-pc"> 보드</span></button>
       <button type="button" id="tabNotes" role="tab" aria-selected="false">감상·분석</button>
       <button type="button" id="tabList" role="tab" aria-selected="false">작품 목록</button>
+      <button type="button" id="tabExplore" role="tab" aria-selected="false">구경하기</button>
     </nav>
     <div class="header-actions">
       <button type="button" class="pill-btn" id="panelToggleBtn" aria-label="감상·분석 패널 열기·닫기" aria-pressed="true" title="감상·분석 패널">📝 감상·분석</button>
@@ -1445,6 +1576,13 @@
     <span class="share-bar-lock" aria-hidden="true">🔒</span>
     <span class="share-bar-label"><span id="shareBarLabel">공유된 읽기 전용 작품</span><span class="share-bar-work" id="shareBarWork"></span></span>
     <a class="share-go" id="shareGoBtn" href="https://dubuki77.github.io/story-board/">나도 기록하러 가기 →</a>
+  </div>
+
+  <!-- 구경 중: 누구의 공개 기록을 보고 있는지 + 돌아가기 -->
+  <div class="explore-bar" id="exploreBar" role="status">
+    <span aria-hidden="true">🔒</span>
+    <span class="exp-bar-label" id="exploreBarLabel">공개 기록</span>
+    <button type="button" class="exp-back" id="exploreBackBtn">구경 목록으로 돌아가기</button>
   </div>
 
   <main>
@@ -1629,6 +1767,30 @@
             <a class="spin-link" href="mailto:dubugwaja17@gmail.com" title="dubugwaja17@gmail.com" aria-label="문의 메일 보내기">✉️ 문의 메일</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 🌐 구경하기: 사람들이 공개한 기록 목록 -->
+    <section class="explore-page" id="explorePage" aria-label="구경하기">
+      <div class="explore-inner">
+        <div class="exp-head">
+          <div class="exp-head-main">
+            <h2 class="exp-title">🌐 구경하기</h2>
+            <p class="exp-sub">다른 사람이 공개한 작품 기록과 관계도를 읽어 볼 수 있어. 고칠 수는 없어.</p>
+          </div>
+          <button type="button" class="btn-primary exp-mine-btn" id="myPublicBtn">내 공개 설정</button>
+        </div>
+        <div class="search-box">
+          <span class="search-ico" aria-hidden="true">🔍</span>
+          <input type="search" id="exploreSearchInput" placeholder="닉네임이나 작품 이름으로 찾기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="닉네임이나 작품 이름으로 찾기">
+          <button type="button" class="search-clear" id="exploreSearchClear" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <div class="exp-status" id="exploreStatus" role="status" aria-live="polite"></div>
+        <div class="explore-offline" id="exploreOffline" hidden>
+          <p>지금은 외부 인터넷이 막혀 있어서 구경하기 목록을 불러오지 못했어.<br>피클 앱 안에서는 다른 사람 기록을 열 수 없어. 브라우저에서 열면 볼 수 있어.</p>
+          <a class="spin-link" href="https://dubuki77.github.io/story-board/">브라우저에서 열기 →</a>
+        </div>
+        <div class="exp-list" id="exploreList"></div>
       </div>
     </section>
   </main>
@@ -1854,6 +2016,7 @@
         <button type="button" class="btn-danger" id="logoutBtn">로그아웃</button>
         <button type="button" class="btn-primary" id="syncNowBtn">지금 동기화</button>
       </div>
+      <button type="button" class="btn-sm cloud-pw-btn" id="accountPublicBtn">🌐 내 공개 설정</button>
       <button type="button" class="btn-sm cloud-pw-btn" id="changePwBtn">🔑 비밀번호 변경</button>
     </div>
 
@@ -2048,6 +2211,74 @@
     <h2 class="share-fallback-title" id="shareFallbackTitle">공유된 작품을 찾을 수 없어</h2>
     <p class="share-fallback-msg" id="shareFallbackMsg">링크가 만료됐거나 주소가 잘못된 것 같아.</p>
     <a class="btn-primary share-fallback-btn" id="shareFallbackBtn" href="https://dubuki77.github.io/story-board/">내 보드로 돌아가기</a>
+  </div>
+</div>
+
+<!-- 내 공개 설정 (구경하기에 내 기록 올리기) -->
+<div class="backdrop" id="pubBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">🌐 내 공개 설정</span>
+      <button type="button" class="close-x" id="closePubSheet" aria-label="닫기">✕</button>
+    </div>
+    <label class="pub-switch">
+      <input type="checkbox" id="pubOnToggle">
+      <span class="pub-switch-body">
+        <span class="pub-switch-name">내 기록 공개하기</span>
+        <span class="pub-switch-desc">켜면 아래에서 고른 만큼이 ‘구경하기’에 보여. 언제든 끌 수 있어.</span>
+      </span>
+    </label>
+    <div class="pub-fields">
+      <label class="auth-field">
+        <span class="field-label">닉네임 <span class="field-sub">구경하기에 보이는 이름</span></span>
+        <input type="text" id="pubNicknameInput" placeholder="예: 이부키 사쿠라" maxlength="24" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <label class="auth-field">
+        <span class="field-label">한 줄 소개 <span class="field-sub">선택</span></span>
+        <input type="text" id="pubBioInput" placeholder="예: 관계도 그리는 게 재밌어요" maxlength="80" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <div class="pub-range" id="pubRangeGroup">
+        <div class="auth-field" style="margin-bottom:12px;">
+          <span class="field-label">어느 작품을 공개할까</span>
+          <div class="pub-scope" id="pubScopeTabs" role="group" aria-label="공개할 작품 범위">
+            <button type="button" data-scope="all" class="active">전체 작품</button>
+            <button type="button" data-scope="pick">특정 작품만</button>
+          </div>
+          <div class="pub-pick" id="pubPickList" hidden></div>
+        </div>
+        <div class="auth-field">
+          <span class="field-label">어디까지 보여 줄까</span>
+          <div class="share-opts">
+            <label class="share-opt">
+              <input type="checkbox" id="pubOptPhoto" checked>
+              <span class="share-opt-body"><span class="share-opt-name">인물 사진</span><span class="share-opt-desc">카드와 인물 시트에 보이는 사진</span></span>
+            </label>
+            <label class="share-opt">
+              <input type="checkbox" id="pubOptDetail">
+              <span class="share-opt-body"><span class="share-opt-name">자세한 설명·관계 메모</span><span class="share-opt-desc">인물의 세부사항과 관계에 적어 둔 메모</span></span>
+            </label>
+            <label class="share-opt">
+              <input type="checkbox" id="pubOptTrait">
+              <span class="share-opt-body"><span class="share-opt-name">관계성 태그</span><span class="share-opt-desc">관계선에 붙인 짧은 태그</span></span>
+            </label>
+            <label class="share-opt">
+              <input type="checkbox" id="pubOptReview">
+              <span class="share-opt-body"><span class="share-opt-name">감상·분석·기간·상태</span><span class="share-opt-desc">감상 소감, 자체 분석, 기록 날짜, 별점, 상태</span></span>
+            </label>
+            <label class="share-opt">
+              <input type="checkbox" id="pubOptQuotes">
+              <span class="share-opt-body"><span class="share-opt-name">대사(인물·작품)</span><span class="share-opt-desc">인물마다 적은 대사와 작품의 대사 칸</span></span>
+            </label>
+          </div>
+        </div>
+        <p class="pub-note" style="margin-top:12px;">관계도(인물 이름·한 줄 설명·관계선)는 항상 함께 보여. 체크하지 않은 내용과 고르지 않은 작품은 서버로 보내지 않아.</p>
+      </div>
+    </div>
+    <div class="auth-msg" id="pubMsg" role="alert" aria-live="assertive"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-sm" id="pubCancelBtn">닫기</button>
+      <button type="button" class="btn-primary" id="pubSaveBtn">저장</button>
+    </div>
   </div>
 </div>
 
@@ -2697,6 +2928,7 @@
   const notesPanel = document.getElementById('notesPanel');
   const tabBoard = document.getElementById('tabBoard');
   const tabNotes = document.getElementById('tabNotes');
+  const tabExplore = document.getElementById('tabExplore');
   const undoBtn = document.getElementById('undoBtn');
   const redoBtn = document.getElementById('redoBtn');
 
@@ -2855,7 +3087,7 @@
     panelToggleBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
   }
   function setTab(tab) {
-    if (tab !== 'board' && tab !== 'notes' && tab !== 'list') tab = 'board';
+    if (tab !== 'board' && tab !== 'notes' && tab !== 'list' && tab !== 'explore') tab = 'board';
     // PC에서는 감상·분석이 옆면 패널이라 탭으로 열지 않고 패널을 편다.
     if (tab === 'notes' && typeof window !== 'undefined' && window.innerWidth >= 820) {
       setPanel(true);
@@ -2863,7 +3095,7 @@
     }
     activeTab = tab;
     appEl.setAttribute('data-tab', tab);
-    [[tabBoard, 'board'], [tabNotes, 'notes'], [tabList, 'list']].forEach(([btn, name]) => {
+    [[tabBoard, 'board'], [tabNotes, 'notes'], [tabList, 'list'], [tabExplore, 'explore']].forEach(([btn, name]) => {
       if (!btn) return;
       const on = name === tab;
       btn.classList.toggle('active', on);
@@ -2871,11 +3103,13 @@
     });
     if (tab === 'board') applyTransform();
     if (tab === 'list') renderWorkList();
+    if (tab === 'explore') openExploreTab();
   }
 
   tabBoard.onclick = () => setTab('board');
   tabNotes.onclick = () => setTab('notes');
   tabList.onclick = () => setTab('list');
+  if (tabExplore) tabExplore.onclick = () => setTab('explore');
   // 헤더의 썬하트 로고를 누르면 작품 목록(홈)으로
   const brandHomeBtn = document.getElementById('brandHomeBtn');
   if (brandHomeBtn) brandHomeBtn.onclick = () => setTab('list');
@@ -7373,6 +7607,7 @@
       await uploadData(collectLocalData());
       lastSyncedAt = Date.now();
       setSyncStatus('synced', '');
+      try { refreshPublicFromLocal(); } catch (err) { /* 공개 최신화는 다음 동기화에서 */ }
       if (!quiet) {
         showSyncNotice(added > 0
           ? '클라우드와 맞췃어. 이 기기에만 있던 작품 ' + added + '개도 함께 올렸어.'
@@ -7408,6 +7643,7 @@
       await uploadData(collectLocalData());
       lastSyncedAt = Date.now();
       setSyncStatus('synced', '');
+      try { refreshPublicFromLocal(); } catch (err) { /* 공개 최신화는 다음 동기화에서 */ }
     } catch (err) {
       ok = false;
       setSyncStatus('error', koreanError(err));
@@ -9073,7 +9309,729 @@
     });
   }
 
+  // ====================================================================
+  // 🌐 구경하기: 내 공개 프로필(닉네임·범위) + 남이 공개한 기록 읽기 전용으로 보기
+  //    public_profiles(user_id, nickname, bio, is_public, options, payload, work_titles, updated_at)
+  //    - 공개 payload는 ‘고른 작품 · 체크한 항목’만 담는다(클라이언트에서 걸러낸 뒤 저장).
+  //    - 구경은 기존 공유(?share=) 인프라(SHARE_MAP/읽기 전용 화면)를 그대로 쓴다.
+  // ====================================================================
+  var PUB_TABLE = 'public_profiles';
+  var PUB_CACHE_KEY = 'public_profile_settings';   // 이 기기에 기억해 두는 내 공개 설정
+  var pubRows = [];          // 마지막으로 받아 둔 공개 프로필 목록(목록용 메타만)
+  var pubLoaded = false;
+  var pubLoadedAt = 0;
+  var pubLoading = false;
+  var pubLoadError = '';     // '' | 'network' | 'error'
+  var pubScope = 'all';      // 'all' | 'pick'
+  var pubPickedIds = [];
+  var pubSaveBusy = false;
+  var pubSyncing = false;
+  var pubPendingSync = false;
+  var exploreQuery = '';
+  var exploreActive = false; // 남의 공개 기록을 구경 중인가
+  var exploreSaved = null;   // 구경 전 내 화면 상태(돌아올 곳)
+  var exploreBusy = false;
+
+  function pubEl(id) { return document.getElementById(id); }
+
+  function readPubCache() {
+    try {
+      var raw = localStorage.getItem(PUB_CACHE_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (err) { return null; }
+  }
+  function writePubCache(o) {
+    try { localStorage.setItem(PUB_CACHE_KEY, JSON.stringify(o)); } catch (err) { /* 저장 못 해도 이번엔 동작 */ }
+  }
+  function myPubCache() {
+    var cache = readPubCache();
+    if (!cache || !authSession || !authSession.user) return null;
+    return cache.userId === authSession.user.id ? cache : null;
+  }
+
+  function pubDefaultNickname() {
+    var mail = (authSession && authSession.user && authSession.user.email) || '';
+    var base = mail ? String(mail).split('@')[0] : '';
+    return (base || '기록가').slice(0, 20);
+  }
+
+  function pubScopeIdsAll() {
+    var out = [];
+    getWorksIndex().forEach(function (id) { if (getWork(id)) out.push(id); });
+    return out;
+  }
+  function pubScopeIds() {
+    var all = pubScopeIdsAll();
+    if (pubScope !== 'pick') return all;
+    return all.filter(function (id) { return pubPickedIds.indexOf(id) !== -1; });
+  }
+
+  function pubOptionsFromModal() {
+    var on = function (id) { var el = pubEl(id); return !!(el && el.checked); };
+    return {
+      photo: on('pubOptPhoto'),
+      detail: on('pubOptDetail'),
+      trait: on('pubOptTrait'),
+      review: on('pubOptReview'),
+      quotes: on('pubOptQuotes')
+    };
+  }
+  function applyPubOptions(o) {
+    var opts = o || {};
+    var set = function (id, v) { var el = pubEl(id); if (el) el.checked = !!v; };
+    set('pubOptPhoto', opts.photo);
+    set('pubOptDetail', opts.detail);
+    set('pubOptTrait', opts.trait);
+    set('pubOptReview', opts.review);
+    set('pubOptQuotes', opts.quotes);
+  }
+
+  // 서버에 올릴 행 한 개. 공개를 끄면 payload {} · work_titles []로 지운다.
+  function buildPublicRow(isPublic) {
+    var nicknameEl = pubEl('pubNicknameInput');
+    var bioEl = pubEl('pubBioInput');
+    var nickname = String((nicknameEl && nicknameEl.value) || '').trim();
+    var bio = String((bioEl && bioEl.value) || '').trim();
+    var options = pubOptionsFromModal();
+    var row = {
+      user_id: (authSession && authSession.user) ? authSession.user.id : null,
+      nickname: nickname || pubDefaultNickname(),
+      bio: bio,
+      is_public: !!isPublic,
+      options: options,
+      payload: {},
+      work_titles: [],
+      updated_at: new Date().toISOString()
+    };
+    if (!isPublic) return row;
+    var ids = pubScopeIds();
+    row.work_titles = ids.map(function (id) {
+      var w = getWork(id);
+      return (w && w.title) ? String(w.title) : '';
+    }).filter(Boolean);
+    if (ids.length) {
+      var payload = buildCollectionPayload(ids, options, '');
+      if (payload && payload.sharedAt) delete payload.sharedAt;
+      row.payload = payload;
+    }
+    return row;
+  }
+
+  async function upsertPublicRow(row) {
+    return await withAuthRetry(async function (s) {
+      return await shareRequest('/rest/v1/' + PUB_TABLE, {
+        method: 'POST',
+        token: s.access_token,
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify(row)
+      }, 15000);
+    });
+  }
+
+  function setPubMsg(kind, text) {
+    var el = pubEl('pubMsg');
+    if (!el) return;
+    el.className = 'auth-msg' + (text ? ' show ' + (kind || 'info') : '');
+    el.textContent = text || '';
+  }
+  function setPubBusy(busy) {
+    pubSaveBusy = !!busy;
+    var btn = pubEl('pubSaveBtn');
+    if (btn) { btn.disabled = pubSaveBusy; btn.textContent = pubSaveBusy ? '저장 중…' : '저장'; }
+  }
+
+  function updatePubFieldsVisibility() {
+    var on = !!(pubEl('pubOnToggle') && pubEl('pubOnToggle').checked);
+    var g = pubEl('pubRangeGroup');
+    if (g) g.hidden = !on;
+  }
+
+  function renderPubPickList() {
+    var box = pubEl('pubPickList');
+    if (!box) return;
+    box.innerHTML = '';
+    var ids = pubScopeIdsAll();
+    if (!ids.length) {
+      var p = document.createElement('span');
+      p.className = 'pub-pick-empty';
+      p.textContent = '공개할 작품이 아직 없어. 작품을 먼저 만들어 줘.';
+      box.appendChild(p);
+      return;
+    }
+    ids.forEach(function (id) {
+      var w = getWork(id) || {};
+      var row = document.createElement('label');
+      row.className = 'share-pick-row';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = pubPickedIds.indexOf(id) !== -1;
+      cb.onchange = function () {
+        var i = pubPickedIds.indexOf(id);
+        if (cb.checked && i === -1) pubPickedIds.push(id);
+        if (!cb.checked && i !== -1) pubPickedIds.splice(i, 1);
+        row.classList.toggle('on', cb.checked);
+      };
+      var nm = document.createElement('span');
+      nm.className = 'share-pick-name';
+      nm.textContent = w.title || '제목 없음';
+      row.appendChild(cb);
+      row.appendChild(nm);
+      box.appendChild(row);
+    });
+  }
+
+  function renderPubScope() {
+    var tabs = pubEl('pubScopeTabs');
+    if (tabs) {
+      Array.prototype.forEach.call(tabs.querySelectorAll('button'), function (b) {
+        var on = b.getAttribute('data-scope') === pubScope;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    var box = pubEl('pubPickList');
+    if (box) box.hidden = pubScope !== 'pick';
+    if (pubScope === 'pick') renderPubPickList();
+  }
+
+  // 서버에 저장된 내 공개 설정을 모달에 채운다(다른 기기에서 바꿨을 수 있다).
+  function fillPubFromRow(row) {
+    var onEl = pubEl('pubOnToggle');
+    if (onEl) onEl.checked = !!row.is_public;
+    var nickEl = pubEl('pubNicknameInput');
+    if (nickEl) nickEl.value = String(row.nickname || pubDefaultNickname());
+    var bioEl = pubEl('pubBioInput');
+    if (bioEl) bioEl.value = String(row.bio || '');
+    applyPubOptions(row.options || {});
+    var titles = Array.isArray(row.work_titles) ? row.work_titles.map(function (t) { return String(t || ''); }) : [];
+    var all = pubScopeIdsAll();
+    var allTitles = all.map(function (id) { var w = getWork(id); return String((w && w.title) || ''); });
+    var matched = all.filter(function (id, i) { return titles.indexOf(allTitles[i]) !== -1; });
+    var isAll = titles.length > 0 && all.length > 0 && allTitles.every(function (t) { return titles.indexOf(t) !== -1; });
+    pubScope = (titles.length && !isAll) ? 'pick' : 'all';
+    pubPickedIds = pubScope === 'pick' ? matched : [];
+    renderPubScope();
+    updatePubFieldsVisibility();
+  }
+
+  async function loadMyPublicRow() {
+    if (!authSession) return null;
+    var s = await ensureSession();
+    if (!s) return null;
+    var path = '/rest/v1/' + PUB_TABLE + '?user_id=eq.' + encodeURIComponent(s.user.id) + '&select=*&limit=1';
+    var rows = await shareRequest(path, { token: s.access_token }, 12000);
+    return (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+  }
+
+  async function openPublicSheet() {
+    setPubMsg('', '');
+    if (!authSession) {
+      openCloudSheet();
+      showAuthMsg('info', '내 공개 설정은 로그인한 뒤에 할 수 있어. 로그인하거나 회원가입해 줘.');
+      return;
+    }
+    var cache = myPubCache();
+    var onEl = pubEl('pubOnToggle');
+    if (onEl) onEl.checked = !!(cache && cache.is_public);
+    var nickEl = pubEl('pubNicknameInput');
+    if (nickEl) nickEl.value = (cache && cache.nickname) || pubDefaultNickname();
+    var bioEl = pubEl('pubBioInput');
+    if (bioEl) bioEl.value = (cache && cache.bio) || '';
+    applyPubOptions((cache && cache.options) || { photo: true });
+    pubScope = (cache && cache.scope === 'pick') ? 'pick' : 'all';
+    pubPickedIds = (cache && Array.isArray(cache.workIds)) ? cache.workIds.slice() : [];
+    renderPubScope();
+    updatePubFieldsVisibility();
+    var bd = pubEl('pubBackdrop');
+    if (bd) bd.classList.add('show');
+    try {
+      var row = await loadMyPublicRow();
+      if (row) fillPubFromRow(row);
+    } catch (err) {
+      if (err && err.kind === 'network') {
+        setPubMsg('info', '지금은 외부 인터넷이 막혀 있어서 저장된 설정을 확인하지 못했어. 이 화면에서 저장하면 브라우저에서 해야 해.');
+      }
+      // 401·권한 오류는 모달 안에서 조용히 둔다(저장할 때 자세히 알려 준다)
+    }
+  }
+
+  function closePublicSheet() {
+    var bd = pubEl('pubBackdrop');
+    if (bd) bd.classList.remove('show');
+    setPubMsg('', '');
+  }
+
+  async function savePublicSettings() {
+    if (pubSaveBusy) return;
+    if (!authSession) {
+      closePublicSheet();
+      openCloudSheet();
+      showAuthMsg('info', '내 공개 설정을 하려면 먼저 로그인해 줘.');
+      return;
+    }
+    var on = !!(pubEl('pubOnToggle') && pubEl('pubOnToggle').checked);
+    var nickEl = pubEl('pubNicknameInput');
+    var nickname = String((nickEl && nickEl.value) || '').trim();
+    if (!nickname) {
+      setPubMsg('error', '닉네임을 적어 줘. 구경하기에 이 이름으로 보여.');
+      if (nickEl) nickEl.focus();
+      return;
+    }
+    if (on) {
+      var ids = pubScopeIds();
+      if (!ids.length) {
+        setPubMsg('error', pubScope === 'pick'
+          ? '공개할 작품을 하나 이상 체크해 줘.'
+          : '공개할 작품이 아직 없어. 작품을 먼저 만들어 줘.');
+        return;
+      }
+    }
+    var row = buildPublicRow(on);
+    if (on) {
+      var size = JSON.stringify(row).length;
+      if (size > 4500000) {
+        setPubMsg('error', '고른 작품이 많거나 사진이 커서 공개하기엔 너무 커. ‘인물 사진’을 빼거나 작품 수를 줄여 봐.');
+        return;
+      }
+    }
+    setPubBusy(true);
+    setPubMsg('', '');
+    try {
+      await upsertPublicRow(row);
+      writePubCache({
+        userId: row.user_id,
+        is_public: row.is_public,
+        nickname: row.nickname,
+        bio: row.bio,
+        scope: on ? pubScope : 'all',
+        workIds: on ? pubScopeIds().slice() : [],
+        options: row.options,
+        updated_at: row.updated_at
+      });
+      setPubMsg('ok', row.is_public
+        ? '저장했어. 구경하기에 ‘' + row.nickname + '’님으로 보여.'
+        : '공개를 껐어. 서버에 올라가 있던 공개 기록과 작품 목록도 지웠어.');
+      pubLoaded = false;
+      pubLoadedAt = 0;
+      if (activeTab === 'explore') loadPublicProfiles({ force: true });
+    } catch (err) {
+      var body = (err && err.body) || {};
+      if (err && err.kind === 'network') {
+        setPubMsg('info', '외부 인터넷이 막힌 미니앱 환경에서는 공개 설정을 저장할 수 없어. 브라우저(' + SHARE_PUBLIC_BASE + ')에서 열어서 해 봐.');
+      } else if (String(body.code || body.error_code || '') === 'PGRST205') {
+        setPubMsg('error', '공개 저장소(public_profiles)가 아직 준비되지 않았어.');
+      } else {
+        setPubMsg('error', '저장하지 못했어: ' + koreanError(err));
+      }
+    } finally {
+      setPubBusy(false);
+    }
+  }
+
+  // 클라우드 동기화가 성공하면 공개 payload도 지금 저장된 설정대로 최신화한다.
+  function pubIdsFromCache(cache) {
+    var all = pubScopeIdsAll();
+    if (!cache || cache.scope !== 'pick') return all;
+    var picked = Array.isArray(cache.workIds) ? cache.workIds : [];
+    return all.filter(function (id) { return picked.indexOf(id) !== -1; });
+  }
+  function refreshPublicFromLocal() {
+    var cache = myPubCache();
+    if (!cache || !cache.is_public) return;
+    if (pubSyncing) { pubPendingSync = true; return; }
+    pubSyncing = true;
+    (async function () {
+      var ok = true;
+      try {
+        var ids = pubIdsFromCache(cache);
+        if (!ids.length) return;
+        var opts = cache.options || {};
+        var payload = buildCollectionPayload(ids, opts, '');
+        if (payload && payload.sharedAt) delete payload.sharedAt;
+        var row = {
+          user_id: cache.userId,
+          nickname: cache.nickname || pubDefaultNickname(),
+          bio: cache.bio || '',
+          is_public: true,
+          options: opts,
+          payload: payload,
+          work_titles: ids.map(function (id) {
+            var w = getWork(id);
+            return (w && w.title) ? String(w.title) : '';
+          }).filter(Boolean),
+          updated_at: new Date().toISOString()
+        };
+        if (JSON.stringify(row).length > 4500000) return;   // 너무 크면 지난 공개본을 그대로 둔다
+        await upsertPublicRow(row);
+        cache.updated_at = row.updated_at;
+        writePubCache(cache);
+        pubLoaded = false;
+        pubLoadedAt = 0;
+      } catch (err) {
+        ok = false;   // 다음 저장 때 다시 맞춘다(조용히)
+      } finally {
+        pubSyncing = false;
+        if (pubPendingSync) { pubPendingSync = false; if (ok) setTimeout(refreshPublicFromLocal, 400); }
+      }
+    })();
+  }
+
+  // ---- 구경하기 목록 ----
+  function setExploreStatus(text, kind) {
+    var el = pubEl('exploreStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'exp-status' + (kind ? ' ' + kind : '');
+  }
+  function exploreSearchTokens() {
+    return normalizeText(exploreQuery).split(' ').filter(Boolean);
+  }
+
+  async function loadPublicProfiles(opts) {
+    var force = !!(opts && opts.force);
+    if (pubLoading) return;
+    if (pubLoaded && !force && (Date.now() - pubLoadedAt) < 60000) { renderExploreList(); return; }
+    pubLoading = true;
+    pubLoadError = '';
+    renderExploreList();
+    try {
+      var path = '/rest/v1/' + PUB_TABLE + '?is_public=eq.true'
+        + '&select=user_id,nickname,bio,work_titles,updated_at'
+        + '&order=updated_at.desc&limit=200';
+      var rows = await shareRequest(path, {}, 12000);
+      pubRows = (Array.isArray(rows) ? rows : []).filter(function (r) { return r && r.user_id; });
+      pubLoaded = true;
+      pubLoadedAt = Date.now();
+      pubLoadError = '';
+    } catch (err) {
+      pubRows = [];
+      pubLoaded = false;
+      pubLoadError = (err && err.kind === 'network') ? 'network' : 'error';
+    } finally {
+      pubLoading = false;
+      renderExploreList();
+    }
+  }
+
+  function renderExploreList() {
+    var list = pubEl('exploreList');
+    if (!list) return;
+    list.innerHTML = '';
+    var offline = pubEl('exploreOffline');
+    if (offline) offline.hidden = true;
+
+    if (pubLoading && !pubRows.length) {
+      setExploreStatus('불러오는 중…');
+      for (var i = 0; i < 3; i++) {
+        var sk = document.createElement('div');
+        sk.className = 'exp-skel';
+        list.appendChild(sk);
+      }
+      return;
+    }
+    if (pubLoadError === 'network') {
+      setExploreStatus('');
+      if (offline) offline.hidden = false;
+      return;
+    }
+    if (pubLoadError) {
+      setExploreStatus('구경하기 목록을 불러오지 못했어. 잠시 뒤에 탭을 다시 열어 봐.', 'error');
+      return;
+    }
+
+    var tokens = exploreSearchTokens();
+    var rows = pubRows.filter(function (r) {
+      if (!tokens.length) return true;
+      var titles = Array.isArray(r.work_titles) ? r.work_titles : [];
+      var hay = normalizeText(r.nickname) + ' ' + normalizeText(titles.join(' '));
+      return tokens.every(function (tk) { return hay.indexOf(tk) !== -1; });
+    });
+
+    if (!pubRows.length) {
+      setExploreStatus('');
+      var empty0 = document.createElement('div');
+      empty0.className = 'exp-empty';
+      empty0.textContent = '아직 공개한 사람이 없어. ‘내 공개 설정’에서 내 기록을 공개하면 첫 번째가 될 수 있어.';
+      list.appendChild(empty0);
+      return;
+    }
+    if (!rows.length) {
+      setExploreStatus('');
+      var empty1 = document.createElement('div');
+      empty1.className = 'exp-empty';
+      empty1.textContent = '「' + exploreQuery.trim() + '」와 맞는 닉네임이나 작품이 없어.';
+      list.appendChild(empty1);
+      return;
+    }
+
+    setExploreStatus(tokens.length ? '검색 결과 ' + rows.length + '명' : '공개한 사람 ' + rows.length + '명');
+    var myId = (authSession && authSession.user) ? authSession.user.id : '';
+    rows.forEach(function (r) {
+      var titles = (Array.isArray(r.work_titles) ? r.work_titles : []).map(function (t) { return String(t || ''); }).filter(Boolean);
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'exp-card';
+      card.setAttribute('aria-label', (r.nickname || '이름 없음') + '님의 공개 기록 열기');
+
+      var top = document.createElement('div');
+      top.className = 'exp-card-top';
+      var av = document.createElement('span');
+      av.className = 'exp-avatar';
+      av.setAttribute('aria-hidden', 'true');
+      av.textContent = String(r.nickname || '?').trim().slice(0, 1) || '?'.toString();
+      top.appendChild(av);
+      var nick = document.createElement('span');
+      nick.className = 'exp-nick';
+      nick.textContent = r.nickname || '이름 없음';
+      top.appendChild(nick);
+      if (myId && r.user_id === myId) {
+        var mine = document.createElement('span');
+        mine.className = 'exp-tag exp-mine-tag';
+        mine.textContent = '내 기록';
+        top.appendChild(mine);
+      }
+      card.appendChild(top);
+
+      if (r.bio) {
+        var bio = document.createElement('p');
+        bio.className = 'exp-bio';
+        bio.textContent = String(r.bio);
+        card.appendChild(bio);
+      }
+
+      if (titles.length) {
+        var tags = document.createElement('div');
+        tags.className = 'exp-tags';
+        var hits = [], rest = [];
+        titles.forEach(function (t) {
+          var hit = tokens.length > 0 && tokens.some(function (tk) { return normalizeText(t).indexOf(tk) !== -1; });
+          if (hit) hits.push(t); else rest.push(t);
+        });
+        var ordered = hits.concat(rest);
+        var cap = 4;
+        ordered.slice(0, cap).forEach(function (t) {
+          var tag = document.createElement('span');
+          tag.className = 'exp-tag' + (hits.indexOf(t) !== -1 ? ' hit' : '');
+          tag.textContent = t;
+          tags.appendChild(tag);
+        });
+        if (ordered.length > cap) {
+          var more = document.createElement('span');
+          more.className = 'exp-tag more';
+          more.textContent = '+' + (ordered.length - cap);
+          tags.appendChild(more);
+        }
+        card.appendChild(tags);
+      }
+
+      var foot = document.createElement('div');
+      foot.className = 'exp-foot';
+      var cnt = document.createElement('span');
+      cnt.className = 'exp-count';
+      cnt.textContent = '공개 작품 ' + titles.length + '편';
+      foot.appendChild(cnt);
+      var when = document.createElement('span');
+      var ts = r.updated_at ? Date.parse(r.updated_at) : 0;
+      when.textContent = ts ? (timeAgo(ts) + ' 업데이트') : '';
+      foot.appendChild(when);
+      card.appendChild(foot);
+
+      card.onclick = function () { openExploreProfile(r); };
+      list.appendChild(card);
+    });
+  }
+
+  function payloadLooksPublic(p) {
+    if (!p || typeof p !== 'object') return false;
+    if (p.kind === 'collection' && Array.isArray(p.works) && p.works.length) return true;
+    if (p.work && typeof p.work === 'object' && (!Array.isArray(p.works))) return true;
+    return false;
+  }
+
+  async function openExploreProfile(row) {
+    if (!row || exploreBusy) return;
+    exploreBusy = true;
+    setExploreStatus('기록을 여는 중…');
+    var path = '/rest/v1/' + PUB_TABLE + '?user_id=eq.' + encodeURIComponent(row.user_id)
+      + '&select=payload,nickname,is_public&limit=1';
+    try {
+      var rows = await shareRequest(path, {}, 15000);
+      var r = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+      if (!r && authSession) {
+        // 내가 공개를 끈 내 기록은 본인 토큰으로만 보인다.
+        try {
+          var s = await ensureSession();
+          if (s) {
+            rows = await shareRequest(path, { token: s.access_token }, 15000);
+            r = (Array.isArray(rows) && rows[0]) ? rows[0] : null;
+          }
+        } catch (err2) { /* 아래 안내로 */ }
+      }
+      if (!r) {
+        setExploreStatus('이 기록은 지금 공개되어 있지 않아.', 'error');
+        return;
+      }
+      if (!payloadLooksPublic(r.payload)) {
+        setExploreStatus('이분은 아직 공개한 작품 기록이 없어.', '');
+        return;
+      }
+      setExploreStatus('');
+      enterExplore(r.payload, r.nickname || row.nickname || '이름 없음');
+    } catch (err) {
+      setExploreStatus(err && err.kind === 'network'
+        ? '인터넷이 막혀 있어서 기록을 열지 못했어.'
+        : ('기록을 열지 못했어: ' + koreanError(err)), 'error');
+    } finally {
+      exploreBusy = false;
+    }
+  }
+
+  // ---- 구경 모드: 공유(읽기 전용) 화면을 빌려 남의 기록을 연다 ----
+  function enterExplore(payload, nickname) {
+    if (exploreActive) exitExplore({ silent: true });
+    if (SHARE_ID) return;   // 공유 링크로 이미 읽기 전용이면 섞지 않는다
+    try { flushPendingInputs(); } catch (err) { /* 저장 못 해도 구경은 연다 */ }
+    exploreSaved = { workId: currentWorkId, tab: activeTab, title: document.title };
+    exploreActive = true;
+    SHARE_MODE = true;                 // 읽기: getWork/getChars/getRels가 SHARE_MAP에서 읽고, 저장은 막힌다
+    try {
+      applySharePayload(payload);      // SHARE_MAP 구성 + 읽기 전용 화면 그리기
+    } catch (err) {
+      exploreActive = false;
+      SHARE_MODE = false;
+      exploreSaved = null;
+      setExploreStatus('기록을 화면에 그리지 못했어. 다른 기록을 열어 봐.', 'error');
+      return;
+    }
+    var app = pubEl('app');
+    if (app) {
+      app.setAttribute('data-share', '1');
+      app.setAttribute('data-explore', '1');
+    }
+    var label = pubEl('exploreBarLabel');
+    if (label) label.textContent = '🌐 ' + String(nickname || '이름 없음') + '님의 공개 기록';
+    document.title = String(nickname || '공개') + '님의 공개 기록 · 작품 기록 & 인물 관계도';
+    setTab('board');
+    renderAll();
+    try { renderShareNotes(); } catch (err) { /* 감상이 없어도 보드는 보인다 */ }
+  }
+
+  function exitExplore(opts) {
+    if (!exploreActive) return;
+    exploreActive = false;
+    var saved = exploreSaved || {};
+    exploreSaved = null;
+    // 읽기 전용 상태를 걷어 내고 내 보드로 돌아온다
+    SHARE_MODE = false;
+    SHARE_DATA = null;
+    SHARE_MAP = Object.create(null);
+    SHARE_ORDER = [];
+    SHARE_SHOW = {};
+    SHARE_TITLE = '';
+    SHARE_IS_COLLECTION = false;
+    var app = pubEl('app');
+    if (app) {
+      app.removeAttribute('data-explore');
+      app.removeAttribute('data-share');
+      app.removeAttribute('data-collection');
+      app.removeAttribute('data-noreview');
+    }
+    ['shareCharBackdrop', 'shareRelBackdrop', 'shareBackdrop'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('show');
+    });
+    var label = pubEl('exploreBarLabel');
+    if (label) label.textContent = '공개 기록';
+    document.title = saved.title || '작품 기록 & 인물 관계도';
+    currentWorkId = (saved.workId && getWork(saved.workId)) ? saved.workId : getWorksIndex()[0];
+    try { if (currentWorkId) sessionStorage.setItem('current_work_id', currentWorkId); } catch (err) { /* 무시 */ }
+    renderAll();
+    setTab('explore');
+    if (!(opts && opts.silent)) loadPublicProfiles({});
+  }
+
+  function openExploreTab() {
+    if (exploreActive) return;
+    loadPublicProfiles({});
+  }
+
+  function wireExploreUi() {
+    var mine = pubEl('myPublicBtn');
+    if (mine) mine.onclick = function () { openPublicSheet(); };
+    var accPub = pubEl('accountPublicBtn');
+    if (accPub) accPub.onclick = function () { closeCloudSheet(); openPublicSheet(); };
+    var back = pubEl('exploreBackBtn');
+    if (back) back.onclick = function () { exitExplore(); };
+
+    var input = pubEl('exploreSearchInput');
+    var clear = pubEl('exploreSearchClear');
+    if (input) {
+      bindLiveInput(input, function (v) {
+        var next = v || '';
+        // 같은 검색어면 다시 그리지 않는다 — 누르려던 카드가 손가락 밑에서 사라지지 않게
+        if (next === exploreQuery) { if (clear) clear.hidden = !next.trim(); return; }
+        exploreQuery = next;
+        if (clear) clear.hidden = !exploreQuery.trim();
+        renderExploreList();
+      }, { delay: 220, ephemeral: true });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && input.value) {
+          e.preventDefault();
+          input.value = '';
+          exploreQuery = '';
+          if (clear) clear.hidden = true;
+          renderExploreList();
+        }
+      });
+    }
+    if (clear) {
+      clear.onclick = function () {
+        if (input) { input.value = ''; input.focus(); }
+        exploreQuery = '';
+        clear.hidden = true;
+        renderExploreList();
+      };
+    }
+
+    var closeBtn = pubEl('closePubSheet');
+    if (closeBtn) closeBtn.onclick = closePublicSheet;
+    var cancel = pubEl('pubCancelBtn');
+    if (cancel) cancel.onclick = closePublicSheet;
+    var bd = pubEl('pubBackdrop');
+    if (bd) bd.onclick = function (e) { if (e.target === bd) closePublicSheet(); };
+    var saveBtn = pubEl('pubSaveBtn');
+    if (saveBtn) saveBtn.onclick = savePublicSettings;
+    var toggle = pubEl('pubOnToggle');
+    if (toggle) toggle.onchange = function () { updatePubFieldsVisibility(); setPubMsg('', ''); };
+    ['pubNicknameInput', 'pubBioInput'].forEach(function (id) {
+      var el = pubEl(id);
+      if (el) el.addEventListener('input', function () { setPubMsg('', ''); });
+    });
+    var scopeTabs = pubEl('pubScopeTabs');
+    if (scopeTabs) {
+      Array.prototype.forEach.call(scopeTabs.querySelectorAll('button'), function (b) {
+        b.onclick = function () {
+          var next = b.getAttribute('data-scope') === 'pick' ? 'pick' : 'all';
+          if (next === 'pick' && pubScope !== 'pick' && !pubPickedIds.length) {
+            pubPickedIds = pubScopeIdsAll();   // 기본은 전부 체크, 빼고 싶은 것만 해제
+          }
+          pubScope = next;
+          renderPubScope();
+          setPubMsg('', '');
+        };
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var pb = pubEl('pubBackdrop');
+      if (pb && pb.classList.contains('show')) closePublicSheet();
+    });
+  }
+
   wireShareUi();
+  wireExploreUi();
 
   if (SHARE_MODE) {
     // 공유 링크로 열렸다: 내용을 불러와 읽기 전용으로 그린다 (실패하면 안내 화면)
