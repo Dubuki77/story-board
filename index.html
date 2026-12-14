@@ -7607,7 +7607,7 @@
       await uploadData(collectLocalData());
       lastSyncedAt = Date.now();
       setSyncStatus('synced', '');
-      try { refreshPublicFromLocal(); } catch (err) { /* 공개 최신화는 다음 동기화에서 */ }
+      try { schedulePublicRefresh(); } catch (err) { /* 공개 최신화는 다음 동기화에서 */ }
       if (!quiet) {
         showSyncNotice(added > 0
           ? '클라우드와 맞췃어. 이 기기에만 있던 작품 ' + added + '개도 함께 올렸어.'
@@ -7643,7 +7643,7 @@
       await uploadData(collectLocalData());
       lastSyncedAt = Date.now();
       setSyncStatus('synced', '');
-      try { refreshPublicFromLocal(); } catch (err) { /* 공개 최신화는 다음 동기화에서 */ }
+      try { schedulePublicRefresh(); } catch (err) { /* 공개 최신화는 다음 동기화에서 */ }
     } catch (err) {
       ok = false;
       setSyncStatus('error', koreanError(err));
@@ -9631,6 +9631,16 @@
   }
 
   // 클라우드 동기화가 성공하면 공개 payload도 지금 저장된 설정대로 최신화한다.
+  // (편집은 잦으니 4초 모아서 한 번만, 내용이 그대로면 보내지 않는다 — 사진까지 다시 올리지 않게)
+  var pubRefreshTimer = null;
+  var pubLastSig = '';
+  function schedulePublicRefresh() {
+    if (pubRefreshTimer) clearTimeout(pubRefreshTimer);
+    pubRefreshTimer = setTimeout(function () {
+      pubRefreshTimer = null;
+      refreshPublicFromLocal();
+    }, 4000);
+  }
   function pubIdsFromCache(cache) {
     var all = pubScopeIdsAll();
     if (!cache || cache.scope !== 'pick') return all;
@@ -9664,7 +9674,10 @@
           updated_at: new Date().toISOString()
         };
         if (JSON.stringify(row).length > 4500000) return;   // 너무 크면 지난 공개본을 그대로 둔다
+        var sig = JSON.stringify({ p: row.payload, t: row.work_titles, n: row.nickname, b: row.bio, o: row.options });
+        if (sig === pubLastSig) return;                     // 보여 줄 내용이 그대로면 다시 올리지 않는다
         await upsertPublicRow(row);
+        pubLastSig = sig;
         cache.updated_at = row.updated_at;
         writePubCache(cache);
         pubLoaded = false;
