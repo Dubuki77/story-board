@@ -47,6 +47,20 @@
     }
     gtag('config', 'G-5ZH9SPYGYF', { page_location: pageLocation });
   })();
+  // 로그인했는지 아닌지만 GA4에 익명 속성으로 남긴다. 이메일·UID 같은 개인정보는 보내지 않는다.
+  function gaSetLoginStatus(loggedIn) {
+    try {
+      if (typeof window.gtag !== 'function') return;
+      window.gtag('set', 'user_properties', { login_status: loggedIn ? 'logged_in' : 'guest' });
+    } catch (err) { /* 분석 도구가 없어도 화면은 그대로 연다 */ }
+  }
+  // 사용자가 직접 이메일로 로그인했을 때만 보낸다(세션 유지로 들어온 경우는 속성만).
+  function gaLoginEvent() {
+    try {
+      if (typeof window.gtag !== 'function') return;
+      window.gtag('event', 'login', { method: 'email' });
+    } catch (err) { /* 무시 */ }
+  }
 </script>
 <title>작품 기록 &amp; 인물 관계도</title>
 <link rel="icon" type="image/png" sizes="64x64" href="data:image/png;base64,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">
@@ -6683,7 +6697,8 @@
     } catch (err) { file = null; }
 
     // 1) 아이폰처럼 공유 시트가 되는 곳: 공유 시트에서 ‘이미지 저장’을 고르면 사진첩에 들어간다.
-    if (file && canShareImageFile(file)) {
+    //    PC(윈도우 크롬·엣지 등)는 canShare가 true여도 공유 시트 대신 바로 다운로드한다.
+    if (isMobileDevice() && file && canShareImageFile(file)) {
       try {
         await navigator.share({ files: [file], title: shareTitle });
         notify('공유 시트에서 ‘이미지 저장’을 골라 사진첩에 넣어 둬.');
@@ -7077,7 +7092,7 @@
   }
 
   // 작품 목록 탭 → 아카이브 포스터 한 장 (지금 목록 그대로: 포스터·제목·태그·별점·감상 첫 줄)
-  function drawListCardCanvas(ids, posters, searchText, logoImg) {
+  function drawListCardCanvas(ids, posters, searchText) {
     const measure = document.createElement('canvas').getContext('2d');
     if (!measure) return null;
     const W = 760, PAD = 48, innerW = W - PAD * 2;
@@ -7117,19 +7132,12 @@
     const canvas = made.canvas, ctx = made.ctx;
     paintCardPaper(ctx, W, H);
 
-    // 헤더: 로고 + 제목 + 날짜·편수
-    const LOGO = 40;
-    if (logoImg && logoImg.naturalWidth) {
-      const sc = LOGO / Math.max(logoImg.naturalWidth, logoImg.naturalHeight);
-      const lw = logoImg.naturalWidth * sc, lhh = logoImg.naturalHeight * sc;
-      try { ctx.drawImage(logoImg, PAD, headerTop + 2, lw, lhh); } catch (err) { /* 로고 없이 */ }
-    }
-    const titleX = PAD + LOGO + 14;
+    // 헤더: 제목 + 날짜·편수 (로고는 넣지 않는다)
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = CARD_INK;
     ctx.font = '700 31px ' + FONT;
-    ctx.fillText('내 작품 기록', titleX, headerTop + 1);
+    ctx.fillText('내 작품 기록', PAD, headerTop + 1);
     let sub = todayLocal() + ' · 총 ' + total + '편';
     if (searchText) sub += ' · ‘' + searchText + '’ 검색';
     if (total > shown.length) sub += ' · ' + shown.length + '편만 담았어';
@@ -7137,7 +7145,7 @@
     ctx.font = '600 14px ' + FONT;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(fitText(ctx, sub, W - PAD - titleX), titleX, headerTop + 40);
+    ctx.fillText(fitText(ctx, sub, W - PAD * 2), PAD, headerTop + 40);
     ctx.textAlign = 'left';
 
     ctx.strokeStyle = CARD_LINE;
@@ -7267,8 +7275,7 @@
         const w = getWork(id);
         return (w && w.poster) ? loadPhoto(w.poster) : Promise.resolve(null);
       }));
-      const logoImg = await loadPhoto(SUNHEART_LOGO_URL);
-      const canvas = drawListCardCanvas(ids, posters, String(searchQuery || '').trim(), logoImg);
+      const canvas = drawListCardCanvas(ids, posters, String(searchQuery || '').trim());
       if (!canvas) throw new Error('no-canvas');
       const fileName = '내-작품-기록-' + todayLocal() + '.png';
       await deliverCanvasImage(canvas, fileName, {
@@ -7349,6 +7356,7 @@
     writeStoredSession(null);
     lastSyncedAt = 0;
     setSyncStatus('off', '');
+    gaSetLoginStatus(false);
   }
 
   // --- 요청 도우미 ---
@@ -7773,6 +7781,7 @@
           setSyncStatus('syncing', '');
           updateCloudButton();
           updateAccountSheet();
+          gaSetLoginStatus(true);
           await syncNow({ quiet: true });
         } else {
           // 이메일 인증이 켜져 있으면 session 없이 user만 온다.
@@ -7790,6 +7799,8 @@
         setSyncStatus('syncing', '');
         updateCloudButton();
         updateAccountSheet();
+        gaSetLoginStatus(true);
+        gaLoginEvent();
         showSyncNotice('로그인했어. 이 기기 기록을 클라우드와 맞추는 중이야.');
         await syncNow({ quiet: true });
       }
@@ -8050,6 +8061,7 @@
       try { showBoardNotice('재설정 링크를 확인하지 못했어. 메일의 링크를 다시 눌러 줘.'); } catch (e) { /* 무시 */ }
       return;
     }
+    gaSetLoginStatus(true);
     // 주소창에서 토큰을 지운다(남겨 두면 새로고침할 때마다 다시 처리된다)
     try {
       if (typeof history !== 'undefined' && history.replaceState) {
@@ -8128,6 +8140,8 @@
     authSession = readStoredSession();
     updateCloudButton();
     updateAccountSheet();
+    // 저장된 세션이 없으면 손님으로 시작한다. 세션이 있으면 확정된 뒤에 logged_in으로 바꾼다.
+    if (!authSession) gaSetLoginStatus(false);
     var recovery = readRecoveryLink();
     if (recovery && recovery.kind === 'error') {
       try { showBoardNotice('재설정 링크가 만료됐거나 이미 쓴 링크야. 로그인 창에서 재설정 메일을 다시 받아 줘.'); } catch (e) { /* 무시 */ }
@@ -8145,9 +8159,12 @@
       } catch (err) {
         if (authSession) setSyncStatus('error', koreanError(err));
         else { updateCloudButton(); updateAccountSheet(); }
+        // 만료된 세션이면 위에서 guest로 이미 바뀌었다. 연결 문제로만 실패했으면 세션은 그대로 살아 있다.
+        gaSetLoginStatus(!!authSession);
         return;
       }
       if (!authSession) return;
+      gaSetLoginStatus(true);
       await syncNow({ quiet: true });
     })();
   }
