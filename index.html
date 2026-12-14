@@ -6873,7 +6873,7 @@
   }
 
   // 감상·분석 탭 → 포스터 카드 한 장 (포스터 + 제목·장르·세계관·날짜·별점 + 대사·감상·분석)
-  function drawNotesCardCanvas(work, posterImg, logoImg) {
+  function drawNotesCardCanvas(work, posterImg) {
     const measure = document.createElement('canvas').getContext('2d');
     if (!measure) return null;
     const w = work || {};
@@ -6948,8 +6948,9 @@
     const dividerY = PAD + headH + 32;
     let y = dividerY + 34;
     sections.forEach(s => { s.top = y; s.h = sectionHeight(s); y += s.h + 26; });
-    const footerY = sections.length ? (y - 26 + 12) : (dividerY + 40);
-    const H = Math.ceil(footerY + 30 + 34);
+    // 꼬리말(썬하트·작품 기록·날짜)은 넣지 않는다. 본문 끝에 아래 여백만 남긴다.
+    const contentBottom = sections.length ? (y - 26) : (PAD + headH);
+    const H = Math.ceil(contentBottom + 48);
 
     const made = exportCanvas(W, H);
     if (!made) return null;
@@ -7021,13 +7022,15 @@
       }
     }
 
-    // 구분선
-    ctx.strokeStyle = CARD_LINE;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(PAD, dividerY);
-    ctx.lineTo(W - PAD, dividerY);
-    ctx.stroke();
+    // 구분선 (본문이 있을 때만)
+    if (sections.length) {
+      ctx.strokeStyle = CARD_LINE;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(PAD, dividerY);
+      ctx.lineTo(W - PAD, dividerY);
+      ctx.stroke();
+    }
 
     // 본문
     sections.forEach(s => {
@@ -7070,28 +7073,6 @@
       }
     });
 
-    // 꼬리말
-    ctx.strokeStyle = CARD_LINE;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(PAD, footerY);
-    ctx.lineTo(W - PAD, footerY);
-    ctx.stroke();
-    const fy = footerY + 30;
-    let fx = PAD;
-    if (logoImg && logoImg.naturalWidth) {
-      const sc = 22 / Math.max(logoImg.naturalWidth, logoImg.naturalHeight);
-      const lw = logoImg.naturalWidth * sc, lhh = logoImg.naturalHeight * sc;
-      try { ctx.drawImage(logoImg, PAD, fy - lhh / 2, lw, lhh); fx = PAD + lw + 8; } catch (err) { fx = PAD; }
-    }
-    ctx.fillStyle = CARD_MUTED;
-    ctx.font = '600 12px ' + FONT;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('썬하트 · 작품 기록', fx, fy);
-    ctx.textAlign = 'right';
-    ctx.fillText(todayLocal(), W - PAD, fy);
-
     return canvas;
   }
 
@@ -7127,9 +7108,9 @@
     let y = listTop;
     rows.forEach(r => { y += r.h + ROW_GAP; });
     const moreY = total > shown.length ? y : 0;
-    if (moreY) y += 30;
-    const footerY = y + 8;
-    const H = Math.ceil(footerY + 30 + 30);
+    // 꼬리말(썬하트·작품 기록·링크)은 넣지 않는다. 마지막 줄 아래 여백만 남긴다.
+    const contentBottom = moreY ? (moreY + 21) : (y - ROW_GAP);
+    const H = Math.ceil(contentBottom + 46);
 
     const made = exportCanvas(W, H);
     if (!made) return null;
@@ -7237,21 +7218,6 @@
       ctx.fillText('그 외 ' + (total - shown.length) + '편은 목록에서 이어서 볼 수 있어', W / 2, moreY + 12);
     }
 
-    // 꼬리말
-    ctx.strokeStyle = CARD_LINE;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(PAD, footerY);
-    ctx.lineTo(W - PAD, footerY);
-    ctx.stroke();
-    ctx.fillStyle = CARD_MUTED;
-    ctx.font = '600 11.5px ' + FONT;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('썬하트 · 작품 기록', PAD, footerY + 20);
-    ctx.textAlign = 'right';
-    ctx.fillText('dubuki77.github.io/story-board', W - PAD, footerY + 20);
-
     return canvas;
   }
 
@@ -7266,8 +7232,7 @@
     btn.textContent = '그리는 중…';
     try {
       const posterImg = work.poster ? await loadPhoto(work.poster) : null;
-      const logoImg = await loadPhoto(SUNHEART_LOGO_URL);
-      const canvas = drawNotesCardCanvas(work, posterImg, logoImg);
+      const canvas = drawNotesCardCanvas(work, posterImg);
       if (!canvas) throw new Error('no-canvas');
       const fileName = sanitizeFileName(work.title || '작품') + '-감상카드.png';
       await deliverCanvasImage(canvas, fileName, {
