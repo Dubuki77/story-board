@@ -419,6 +419,8 @@
     outline: none;
   }
   input:focus, textarea:focus { border-color: var(--accent); }
+  /* iOS 한글 조합 보호: 하이픈·자동 줄바꿈이 조합 중인 글자를 건드리지 않게 한다 */
+  input, textarea { -webkit-hyphens: none; hyphens: none; }
   textarea { resize: vertical; min-height: 110px; line-height: 1.55; }
 
   /* iOS Safari에서 date 칸이 카드·화면 밖으로 튀어나가지 않게 */
@@ -1375,14 +1377,14 @@
 
         <div class="field-card">
           <span class="field-label">작품 제목</span>
-          <input type="text" id="workTitleInput" placeholder="작품 이름을 적어 줘">
+          <input type="text" id="workTitleInput" placeholder="작품 이름을 적어 줘" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
         </div>
 
         <div class="field-card">
           <span class="field-label">장르</span>
           <div class="chip-row" id="genreChips"></div>
           <span class="field-label" style="margin-top:8px;">세계관 (선택)</span>
-          <input type="text" id="universeInput" class="universe-input" placeholder="예: 마블, 해리 포터">
+          <input type="text" id="universeInput" class="universe-input" placeholder="예: 마블, 해리 포터" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
           <div class="chip-row" id="universeChips"></div>
         </div>
 
@@ -1399,12 +1401,12 @@
 
         <div class="field-card">
           <span class="field-label">감상 소감</span>
-          <textarea id="workReviewInput" placeholder="보고 느낀 점, 기억에 남는 장면"></textarea>
+          <textarea id="workReviewInput" placeholder="보고 느낀 점, 기억에 남는 장면" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
         </div>
 
         <div class="field-card">
           <span class="field-label">자체 분석 · 메모</span>
-          <textarea id="workAnalysisInput" placeholder="관계 변화, 서사 포인트, 떠오른 생각"></textarea>
+          <textarea id="workAnalysisInput" placeholder="관계 변화, 서사 포인트, 떠오른 생각" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
         </div>
 
         <div style="display:flex; justify-content:flex-end;">
@@ -1427,7 +1429,7 @@
         <div class="list-head">
           <div class="search-box">
             <span class="search-ico" aria-hidden="true">🔍</span>
-            <input type="search" id="workSearchInput" placeholder="작품명·장르·세계관·인물 이름으로 찾기" autocomplete="off" aria-label="작품 검색">
+            <input type="search" id="workSearchInput" placeholder="작품명·장르·세계관·인물 이름으로 찾기" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="작품 검색">
             <button type="button" class="search-clear" id="searchClearBtn" aria-label="검색어 지우기" hidden>✕</button>
           </div>
           <button type="button" class="btn-primary list-new-btn" id="newWorkBtn">+ 새 작품</button>
@@ -1499,15 +1501,15 @@
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">한 줄 설명</div>
-      <input type="text" id="charNoteInput" placeholder="짧은 한 줄 (없어도 돼)">
+      <input type="text" id="charNoteInput" placeholder="짧은 한 줄 (없어도 돼)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">대사 (명대사)</div>
-      <textarea id="charQuotesInput" class="char-quotes" placeholder="기억에 남는 대사나 말투를 적어 둬"></textarea>
+      <textarea id="charQuotesInput" class="char-quotes" placeholder="기억에 남는 대사나 말투를 적어 둬" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">자세한 설명 (세부사항)</div>
-      <textarea id="charDetailInput" class="char-detail" placeholder="작품 보면서 기억할 세부사항 — 성격, 과거, 관계의 디테일"></textarea>
+      <textarea id="charDetailInput" class="char-detail" placeholder="작품 보면서 기억할 세부사항 — 성격, 과거, 관계의 디테일" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     </div>
     <div class="sheet-actions">
       <button type="button" class="btn-danger" id="deleteCharBtn">삭제</button>
@@ -1525,16 +1527,16 @@
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">관계 이름 <span class="field-sub">선 위에 짧게 뜨는 말</span></div>
-      <input type="text" id="relLabelInput" placeholder="예: 부자 · 서자, 모자, 동료">
+      <input type="text" id="relLabelInput" placeholder="예: 부자 · 서자, 모자, 동료" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">관계성 <span class="field-sub">둘 사이를 한마디로 (혐관, 구원 …)</span></div>
-      <input type="text" id="relTraitInput" placeholder="예: 혐관, 쌍방구원">
+      <input type="text" id="relTraitInput" placeholder="예: 혐관, 쌍방구원" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <div class="chip-row" id="relTraitChips" style="margin-top:8px;"></div>
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">관계성 메모 <span class="field-sub">선택</span></div>
-      <textarea id="relMemoInput" class="char-detail rel-memo" placeholder="이 관계를 어떻게 읽었는지 — 감정의 방향, 사건, 바뀌는 지점"></textarea>
+      <textarea id="relMemoInput" class="char-detail rel-memo" placeholder="이 관계를 어떻게 읽었는지 — 감정의 방향, 사건, 바뀌는 지점" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">방향</div>
@@ -1577,7 +1579,7 @@
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">그룹 이름</div>
-      <input type="text" id="groupNameInput" placeholder="예: 쌍둥이 형제, 어벤져스, 활빈당">
+      <input type="text" id="groupNameInput" placeholder="예: 쌍둥이 형제, 어벤져스, 활빈당" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">함께 묶을 인물</div>
@@ -1604,7 +1606,7 @@
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">작품 제목</div>
-      <input type="text" id="newWorkTitleInput" placeholder="작품 이름을 적어 줘">
+      <input type="text" id="newWorkTitleInput" placeholder="작품 이름을 적어 줘" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">장르</div>
@@ -1612,7 +1614,7 @@
     </div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">세계관 (선택)</div>
-      <input type="text" id="newUniverseInput" placeholder="예: 마블, 해리 포터">
+      <input type="text" id="newUniverseInput" placeholder="예: 마블, 해리 포터" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
       <div class="chip-row" id="newUniverseChips" style="margin-top:8px;"></div>
     </div>
     <div>
@@ -2359,6 +2361,44 @@
       if (el) el.textContent = w.title || '제목 없음';
     }
   }
+
+  // ---- iOS 한글 입력 보호 ----
+  // 아이폰 Safari에서 네이버 스마트보드 같은 서드파티 키보드를 쓰면, 브라우저의 자동완성·자동교정·
+  // 자동대문자·맞춤법 검사·예측어가 한글 조합(composition) 중인 글자를 단어 단위로 갈아 끼우면서
+  // '유융 유이일잃일하'처럼 글자·자모가 중복되거나 이전 글자가 되살아나는 문제가 생긴다.
+  // 글자 입력칸에서는 그 기능들을 모두 끄고, 브라우저 기본 편집 동작만 남긴다.
+  const PLAIN_TEXT_ATTRS = {
+    autocomplete: 'off',      // 자동완성·저장된 입력값 추천 끄기
+    autocorrect: 'off',       // 자동교정 끄기 (iOS/WebKit)
+    autocapitalize: 'off',    // 문장 첫 글자·단어 첫 글자 자동 대문자 끄기
+    spellcheck: 'false',      // 맞춤법 검사(빨간 줄·교체 제안) 끄기
+    'data-gramm': 'false',
+    'data-gramm_editor': 'false',
+    'data-enable-grammarly': 'false'
+  };
+  const PLAIN_TEXT_TYPES = ['text', 'search', 'url', 'tel', ''];
+  function isPlainTextField(el) {
+    if (!el || !el.tagName) return false;
+    const tag = String(el.tagName).toUpperCase();
+    if (tag === 'TEXTAREA') return true;
+    if (tag !== 'INPUT') return false;
+    const type = (el.getAttribute('type') || '').toLowerCase();
+    return PLAIN_TEXT_TYPES.indexOf(type) !== -1;
+  }
+  function hardenPlainTextField(el) {
+    if (!isPlainTextField(el)) return el;
+    Object.keys(PLAIN_TEXT_ATTRS).forEach((name) => {
+      try { el.setAttribute(name, PLAIN_TEXT_ATTRS[name]); } catch (err) { /* 속성을 못 넣어도 입력은 된다 */ }
+    });
+    return el;
+  }
+  // 지금 화면에 있는 모든 글자 입력칸에 적용 (로그인·비밀번호 칸은 브라우저 자동완성을 살리려고 건드리지 않는다)
+  function hardenAllPlainTextFields(root) {
+    const scope = root || document;
+    if (!scope.querySelectorAll) return;
+    Array.prototype.forEach.call(scope.querySelectorAll('input, textarea'), hardenPlainTextField);
+  }
+  hardenAllPlainTextFields(document);
 
   // 한글 조합(composition) 중에는 콜백을 미루고, 조합이 끝나거나 잠깐 멈추면 한 번만 부른다.
   const liveInputCtls = [];
@@ -3936,6 +3976,8 @@
     inp.type = 'text';
     inp.value = value || '';
     inp.setAttribute('aria-label', '이름');
+    // 이름 칸도 한글 조합이 깨지지 않게 iOS 자동완성·자동교정·맞춤법 검사를 끈다
+    hardenPlainTextField(inp);
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'name-del';
