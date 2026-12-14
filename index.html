@@ -785,6 +785,55 @@
   .photo-hint { font-size: 12px; color: var(--danger); line-height: 1.4; display: none; }
   .photo-hint.show { display: block; }
 
+  /* 인물 사진 여러 장 — 미리보기 옆 설명과 썸네일 줄 */
+  .photo-side { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .photo-side-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .photo-side-title .photo-count { color: var(--muted); font-weight: 700; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  .photo-side-hint { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+  .photo-strip-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .photo-strip {
+    display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1;
+    overflow-x: auto; overflow-y: hidden; padding: 5px 2px 11px;
+    scrollbar-width: none;
+  }
+  .photo-strip::-webkit-scrollbar { display: none; }
+  .photo-strip:empty { display: none; }
+  .photo-thumb-wrap { position: relative; flex: 0 0 auto; width: 50px; height: 50px; }
+  .photo-thumb {
+    position: relative; width: 50px; height: 50px; padding: 0; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--surface-2); overflow: hidden;
+    cursor: pointer; display: block; z-index: 1;
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+  .photo-thumb.rep { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.07); }
+  .photo-thumb:active { filter: brightness(0.9); }
+  .photo-rep-badge {
+    position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); z-index: 2;
+    background: var(--accent); color: #fff; font-size: 8.5px; font-weight: 800;
+    letter-spacing: 0.02em; padding: 1px 5px; border-radius: 5px; pointer-events: none;
+    white-space: nowrap; line-height: 1.35; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  .photo-thumb-del {
+    position: absolute; top: -5px; right: -5px; width: 20px; height: 20px;
+    border-radius: 50%; border: 1px solid var(--border); background: var(--surface);
+    color: var(--muted); font-size: 10px; line-height: 1; cursor: pointer; padding: 0;
+    display: flex; align-items: center; justify-content: center; z-index: 3;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  }
+  .photo-thumb-del:active { background: var(--danger); color: #fff; border-color: transparent; }
+  .photo-add {
+    flex: 0 0 auto; width: 50px; height: 50px; border-radius: 50%;
+    border: 1.5px dashed var(--accent); background: transparent; color: var(--accent);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 9.5px; font-weight: 700; line-height: 1.15; text-align: center;
+    white-space: nowrap;
+  }
+  .photo-add-plus { font-size: 15px; font-weight: 700; line-height: 1; margin-bottom: 1px; }
+  .photo-add:active { filter: brightness(0.94); }
+  .photo-add.full { border-color: var(--border); color: var(--muted); }
+  /* 읽기 전용(공유) 인물 시트의 사진 줄은 누를 것만 남긴다 */
+  .photo-strip.readonly { padding-top: 2px; }
+
   /* 포스터(작품 표지) 넣기 */
   .poster-row { display: flex; align-items: flex-start; gap: 13px; min-width: 0; }
   .poster-slot {
@@ -849,7 +898,7 @@
   /* Photo lightbox */
   .lightbox {
     position: fixed; inset: 0; z-index: 90;
-    background: rgba(8, 7, 12, 0.93);
+    background: rgba(8, 7, 12, 0.96);
     display: none; align-items: center; justify-content: center;
     padding: calc(26px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom));
   }
@@ -876,13 +925,61 @@
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .lightbox-close:active { background: rgba(255,255,255,0.24); }
-  .lightbox-caption {
+  .lightbox-foot {
     position: absolute; left: 0; right: 0;
-    bottom: calc(24px + env(safe-area-inset-bottom));
-    padding: 0 30px; text-align: center;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    padding: 0 66px; pointer-events: none;
+  }
+  .lightbox-caption {
+    text-align: center;
     color: rgba(255, 255, 255, 0.8);
     font-family: var(--font-ui);
     font-size: 13.5px; line-height: 1.5; letter-spacing: 0.01em;
+  }
+  .lightbox-meta { display: flex; align-items: center; gap: 10px; }
+  .lightbox-count {
+    color: rgba(255, 255, 255, 0.62); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.10em; font-variant-numeric: tabular-nums; display: none;
+  }
+  .lightbox-count.show { display: inline; }
+  .lightbox-rep {
+    pointer-events: auto;
+    display: none; align-items: center; gap: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.14);
+    color: #fff; border-radius: 999px; padding: 7px 14px;
+    font-size: 12px; font-weight: 700; font-family: inherit; cursor: pointer;
+  }
+  .lightbox-rep.show { display: inline-flex; }
+  .lightbox-rep.on { background: var(--accent); border-color: transparent; cursor: default; }
+  .lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; border-radius: 50%; z-index: 2;
+    border: 1px solid rgba(255, 255, 255, 0.24); background: rgba(255, 255, 255, 0.13);
+    color: #fff; font-size: 22px; line-height: 1; cursor: pointer; padding: 0;
+    display: none; align-items: center; justify-content: center;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .lightbox.multi .lightbox-nav { display: flex; }
+  .lightbox-nav:active { background: rgba(255, 255, 255, 0.28); }
+  .lightbox-nav.prev { left: 8px; }
+  .lightbox-nav.next { right: 8px; }
+
+  /* 관계도 이미지 저장 시트 (아이폰·앱 안에서 사진첩에 넣는 길) */
+  .img-save-frame {
+    background: #14131A; border-radius: 14px; padding: 8px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .img-save-frame img {
+    max-width: 100%; max-height: 46dvh; width: auto; height: auto;
+    object-fit: contain; border-radius: 8px; display: block;
+    -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;
+  }
+  .img-save-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+  .img-save-actions { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+  .img-save-actions .btn-primary {
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   }
 
   .color-row { display: flex; gap: 8px; }
@@ -1485,15 +1582,21 @@
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M10 20H4v-6"/><path d="M20 4l-6 6"/><path d="M4 20l6-6"/></svg>
         </span>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <label class="btn-sm" style="display:inline-block;">
-          사진 넣기
-          <input type="file" id="charPhotoInput" accept="image/*" style="display:none;">
-        </label>
-        <button type="button" class="btn-sm" id="clearPhotoBtn">사진 지우기</button>
+      <div class="photo-side">
+        <div class="photo-side-title">사진 <span class="photo-count" id="photoCountLabel">0 / 8</span></div>
+        <p class="photo-side-hint" id="photoSideHint">사진을 넣으면 카드에 보여. 여러 장 넣고 한 장만 골라도 돼.</p>
       </div>
     </div>
+    <div class="photo-strip-row">
+      <div class="photo-strip" id="charPhotoStrip" aria-label="인물 사진 목록"></div>
+      <label class="photo-add" id="addPhotoBtn" title="사진 추가">
+        <span class="photo-add-plus">+</span>
+        <span class="photo-add-text">추가</span>
+        <input type="file" id="charPhotoInput" accept="image/*" style="display:none;">
+      </label>
+    </div>
     <div class="photo-hint" id="photoHint">이 사진은 열 수 없어. 다른 사진으로 해 봐.</div>
+    <div class="photo-hint" id="photoLimitHint">사진은 한 인물에 8장까지 넣을 수 있어. 한 장 빼고 다시 넣어 줘.</div>
     <div>
       <div class="field-label" style="margin-bottom:6px;">이름</div>
       <div class="names-list" id="charNamesList"></div>
@@ -1830,6 +1933,7 @@
         <span class="share-char-alt" id="shareCharAlt"></span>
       </div>
     </div>
+    <div class="photo-strip readonly" id="shareCharPhotoStrip" aria-label="인물 사진 목록"></div>
     <div class="share-block" id="shareCharNoteBlock">
       <span class="field-label">한 줄 설명</span>
       <div class="share-text" id="shareCharNote"></div>
@@ -1909,8 +2013,32 @@
 <!-- Photo Lightbox -->
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
   <button type="button" class="lightbox-close" id="lightboxClose" aria-label="사진 크게 보기 닫기">✕</button>
+  <button type="button" class="lightbox-nav prev" id="lightboxPrev" aria-label="이전 사진">‹</button>
+  <button type="button" class="lightbox-nav next" id="lightboxNext" aria-label="다음 사진">›</button>
   <img class="lightbox-img" id="lightboxImg" alt="">
-  <div class="lightbox-caption" id="lightboxCaption"></div>
+  <div class="lightbox-foot">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+    <div class="lightbox-meta">
+      <span class="lightbox-count" id="lightboxCount"></span>
+      <button type="button" class="lightbox-rep" id="lightboxRepBtn">이 사진을 대표로</button>
+    </div>
+  </div>
+</div>
+
+<!-- 관계도 이미지 저장 (아이폰·앱 안에서 사진첩에 넣기) -->
+<div class="backdrop" id="imgSaveBackdrop">
+  <div class="sheet">
+    <div class="sheet-head">
+      <span class="sheet-title">관계도 이미지</span>
+      <button type="button" class="close-x" id="closeImgSave" aria-label="닫기">✕</button>
+    </div>
+    <div class="img-save-frame"><img id="imgSavePreview" alt="관계도 이미지 미리보기"></div>
+    <p class="img-save-hint" id="imgSaveHint">이미지를 길게 눌러 ‘사진에 저장’을 고르거나, 아래 ‘저장하기’를 눌러 봐.</p>
+    <div class="img-save-actions">
+      <button type="button" class="btn-danger" id="imgSaveCloseBtn">닫기</button>
+      <a class="btn-primary" id="imgSaveDownloadBtn" download="관계도.png">저장하기</a>
+    </div>
+  </div>
 </div>
 
 <!-- Photo Crop Modal -->
@@ -2286,9 +2414,45 @@
     localStorage.setItem('work_' + w.id, JSON.stringify(w));
     noteLocalChange();
   }
+  // ---- 인물 사진 여러 장 ----
+  // c.photos: 사진 data URL 목록, c.photoIdx: 그중 대표사진 위치, c.photo: 항상 대표사진과 같은 값.
+  // 보드·PNG·검색·공유는 c.photo(대표 한 장)만 쓰고, 사진이 여러 장이면 c.photos를 더한다.
+  // photos가 없는 예전 기록은 c.photo 한 장으로 읽어 그대로 쓸 수 있다(하위 호환).
+  const MAX_CHAR_PHOTOS = 8;
+  function photosOf(c) {
+    if (!c) return [];
+    var list = Array.isArray(c.photos) ? c.photos.filter(function (p) { return typeof p === 'string' && p; }) : [];
+    if (!list.length && c.photo) list = [c.photo];
+    return list;
+  }
+  function repIndex(c, list) {
+    var arr = list || photosOf(c);
+    if (!arr.length) return 0;
+    var i = Number(c && c.photoIdx);
+    if (!isFinite(i) || i < 0 || i >= arr.length) i = 0;
+    return Math.round(i);
+  }
+  function repPhotoOf(c) {
+    var list = photosOf(c);
+    return list.length ? list[repIndex(c, list)] : '';
+  }
+  // 읽을 때마다 photos·photoIdx·photo를 서로 맞춘 모양으로 돌려준다.
+  function normalizeCharPhotos(c) {
+    if (!c || typeof c !== 'object') return c;
+    var list = photosOf(c);
+    var i = repIndex(c, list);
+    c.photos = list.slice();
+    c.photoIdx = list.length ? i : 0;
+    c.photo = list.length ? list[i] : '';
+    return c;
+  }
   function getChars(wId) {
-    if (SHARE_MODE) return (SHARE_MAP[wId] && SHARE_MAP[wId].chars) || [];
-    try { return JSON.parse(localStorage.getItem('chars_' + wId) || '[]'); } catch { return []; }
+    var list;
+    if (SHARE_MODE) list = (SHARE_MAP[wId] && SHARE_MAP[wId].chars) || [];
+    else { try { list = JSON.parse(localStorage.getItem('chars_' + wId) || '[]'); } catch (err) { list = []; } }
+    if (!Array.isArray(list)) list = [];
+    list.forEach(normalizeCharPhotos);
+    return list;
   }
   function saveChars(wId, list) {
     if (SHARE_MODE) return;
@@ -2541,6 +2705,8 @@
     editingCharId = null;
     editingRelId = null;
     editingGroupId = null;
+    tempPhotos = [];
+    tempPhotoIdx = 0;
     tempPhoto = '';
   }
 
@@ -3940,7 +4106,9 @@
 
   // Character Sheet
   let editingCharId = null;
-  let tempPhoto = '';
+  let tempPhotos = [];       // 편집 중인 인물의 사진들 (저장 전 임시)
+  let tempPhotoIdx = 0;      // 그중 대표사진 위치
+  let tempPhoto = '';        // 대표사진 데이터 = tempPhotos[tempPhotoIdx]
   const charBackdrop = document.getElementById('charBackdrop');
   const charPhotoPreview = document.getElementById('charPhotoPreview');
   const charNamesList = document.getElementById('charNamesList');
@@ -3949,6 +4117,11 @@
   const charDetailInput = document.getElementById('charDetailInput');
   const deleteCharBtn = document.getElementById('deleteCharBtn');
   const photoHint = document.getElementById('photoHint');
+  const photoLimitHint = document.getElementById('photoLimitHint');
+  const charPhotoStrip = document.getElementById('charPhotoStrip');
+  const addPhotoBtn = document.getElementById('addPhotoBtn');
+  const photoCountLabel = document.getElementById('photoCountLabel');
+  const photoSideHint = document.getElementById('photoSideHint');
 
   function firstEnteredName() {
     const inputs = charNamesList.querySelectorAll('input');
@@ -4026,6 +4199,93 @@
     inp.focus();
   };
 
+  // ---- 사진 여러 장: 대표사진 맞추기·썸네일 줄 ----
+  function syncTempPhoto() {
+    if (!tempPhotos.length) { tempPhotoIdx = 0; tempPhoto = ''; return; }
+    if (tempPhotoIdx < 0 || tempPhotoIdx >= tempPhotos.length) tempPhotoIdx = 0;
+    tempPhoto = tempPhotos[tempPhotoIdx] || '';
+  }
+
+  function updatePhotoCountUi() {
+    if (photoCountLabel) photoCountLabel.textContent = tempPhotos.length + ' / ' + MAX_CHAR_PHOTOS;
+    if (addPhotoBtn) addPhotoBtn.classList.toggle('full', tempPhotos.length >= MAX_CHAR_PHOTOS);
+    if (photoSideHint) {
+      photoSideHint.textContent = tempPhotos.length
+        ? '동그란 사진을 누르면 대표사진이 바뀌어. 카드에는 대표사진만 보여.'
+        : '사진을 넣으면 카드에 보여. 여러 장 넣고 한 장만 골라도 돼.';
+    }
+  }
+
+  function renderPhotoStrip() {
+    if (!charPhotoStrip) return;
+    charPhotoStrip.innerHTML = '';
+    tempPhotos.forEach(function (src, i) {
+      const wrap = document.createElement('div');
+      wrap.className = 'photo-thumb-wrap';
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'photo-thumb' + (i === tempPhotoIdx ? ' rep' : '');
+      b.setAttribute('aria-pressed', i === tempPhotoIdx ? 'true' : 'false');
+      b.setAttribute('aria-label', (i === tempPhotoIdx ? '대표사진' : '대표사진으로 지정') + ' · ' + (i + 1) + '번째 사진');
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      b.appendChild(img);
+      b.onclick = function () {
+        if (i === tempPhotoIdx) {
+          openLightbox(tempPhotos, parseNamesFromRows(), {
+            index: i, repIndex: tempPhotoIdx,
+            onPickRep: pickTempPhotoRep
+          });
+          return;
+        }
+        tempPhotoIdx = i;
+        syncTempPhoto();
+        updatePhotoPreview();
+        renderPhotoStrip();
+      };
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'photo-thumb-del';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', (i + 1) + '번째 사진 빼기');
+      del.onclick = function (e) {
+        e.stopPropagation();
+        removeTempPhoto(i);
+      };
+      wrap.appendChild(b);
+      if (i === tempPhotoIdx) {
+        // 동그란 사진 밖(아래)에 대표 배지를 달아 테두리와 겹치지 않게 한다
+        const badge = document.createElement('span');
+        badge.className = 'photo-rep-badge';
+        badge.textContent = '대표';
+        wrap.appendChild(badge);
+      }
+      wrap.appendChild(del);
+      charPhotoStrip.appendChild(wrap);
+    });
+    updatePhotoCountUi();
+  }
+
+  function pickTempPhotoRep(i) {
+    if (!tempPhotos.length) return;
+    tempPhotoIdx = Math.min(Math.max(0, i), tempPhotos.length - 1);
+    syncTempPhoto();
+    updatePhotoPreview();
+    renderPhotoStrip();
+  }
+
+  function removeTempPhoto(i) {
+    if (i < 0 || i >= tempPhotos.length) return;
+    tempPhotos.splice(i, 1);
+    if (!tempPhotos.length) tempPhotoIdx = 0;
+    else if (i < tempPhotoIdx) tempPhotoIdx -= 1;                                // 앞 사진을 빼면 대표 위치를 당긴다
+    else if (i === tempPhotoIdx) tempPhotoIdx = Math.min(i, tempPhotos.length - 1); // 대표를 빼면 옆 사진이 대표
+    syncTempPhoto();
+    updatePhotoPreview();
+    renderPhotoStrip();
+  }
+
   function openCharSheet(charId) {
     if (SHARE_MODE) { openShareCharSheet(charId); return; }
     editingCharId = charId;
@@ -4040,7 +4300,8 @@
       charNoteInput.value = c.note || '';
       charQuotesInput.value = (typeof c.quotes === 'string') ? c.quotes : '';
       charDetailInput.value = (typeof c.detail === 'string') ? c.detail : '';
-      tempPhoto = c.photo || '';
+      tempPhotos = photosOf(c).slice();
+      tempPhotoIdx = repIndex(c, tempPhotos);
       deleteCharBtn.style.display = 'inline-block';
     } else {
       document.getElementById('charSheetTitle').textContent = '새 인물 추가';
@@ -4048,10 +4309,14 @@
       charNoteInput.value = '';
       charQuotesInput.value = '';
       charDetailInput.value = '';
-      tempPhoto = '';
+      tempPhotos = [];
+      tempPhotoIdx = 0;
       deleteCharBtn.style.display = 'none';
     }
+    syncTempPhoto();
+    photoLimitHint.classList.remove('show');
     updatePhotoPreview();
+    renderPhotoStrip();
     charBackdrop.classList.add('show');
     charBackdrop.querySelector('.sheet').scrollTop = 0;
   }
@@ -4061,25 +4326,85 @@
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
 
-  function openLightbox(src, names) {
-    if (!src) return;
-    const list = (names || []).filter(Boolean);
-    lightboxImg.src = src;
-    lightboxImg.alt = list.length ? list.join(' · ') : '인물 사진';
-    lightboxCaption.textContent = list.join(' · ');
+  // 사진 크게 보기: 한 장이면 그대로, 여러 장이면 좌우로 넘기고 1 / 3처럼 순서를 보여 준다.
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxCount = document.getElementById('lightboxCount');
+  const lightboxRepBtn = document.getElementById('lightboxRepBtn');
+  let lbPhotos = [];
+  let lbIndex = 0;
+  let lbRepIndex = 0;
+  let lbNames = [];
+  let lbOnPickRep = null;
+
+  // src: 사진 한 장 또는 사진 배열. opts: { index, repIndex, onPickRep }
+  function openLightbox(src, names, opts) {
+    const list = Array.isArray(src) ? src.filter(Boolean) : (src ? [src] : []);
+    if (!list.length) return;
+    const o = opts || {};
+    lbPhotos = list;
+    lbNames = (names || []).filter(Boolean);
+    lbIndex = Math.min(Math.max(0, Number(o.index) || 0), list.length - 1);
+    lbRepIndex = Math.min(Math.max(0, Number(o.repIndex) || 0), list.length - 1);
+    lbOnPickRep = (typeof o.onPickRep === 'function') ? o.onPickRep : null;
+    paintLightbox();
     lightbox.classList.add('show');
     document.getElementById('lightboxClose').focus({ preventScroll: true });
   }
 
+  function paintLightbox() {
+    const total = lbPhotos.length;
+    if (!total) return;
+    lightboxImg.src = lbPhotos[lbIndex];
+    lightboxImg.alt = lbNames.length ? lbNames.join(' · ') : '인물 사진';
+    lightboxCaption.textContent = lbNames.join(' · ');
+    lightbox.classList.toggle('multi', total > 1);
+    if (lightboxCount) {
+      lightboxCount.textContent = total > 1
+        ? (lbIndex + 1) + ' / ' + total + ((lbIndex === lbRepIndex && !lbOnPickRep) ? ' · 대표' : '')
+        : '';
+      lightboxCount.classList.toggle('show', total > 1);
+    }
+    if (lightboxRepBtn) {
+      const on = lbIndex === lbRepIndex && !!lbOnPickRep;
+      lightboxRepBtn.classList.toggle('show', !!lbOnPickRep);
+      lightboxRepBtn.classList.toggle('on', on);
+      lightboxRepBtn.disabled = on;
+      lightboxRepBtn.textContent = on ? '✓ 대표사진' : '이 사진을 대표로';
+    }
+  }
+
+  function stepLightbox(delta) {
+    if (lbPhotos.length < 2) return;
+    lbIndex = (lbIndex + delta + lbPhotos.length) % lbPhotos.length;
+    paintLightbox();
+  }
+
   function closeLightbox() {
     lightbox.classList.remove('show');
+    lightbox.classList.remove('multi');
     lightboxImg.removeAttribute('src');
+    lbPhotos = [];
+    lbOnPickRep = null;
   }
+
+  lightboxPrev.onclick = () => stepLightbox(-1);
+  lightboxNext.onclick = () => stepLightbox(1);
+  lightboxRepBtn.onclick = () => {
+    if (!lbOnPickRep) return;
+    const picked = lbIndex;
+    lbOnPickRep(picked);
+    lbRepIndex = picked;
+    closeLightbox();
+  };
 
   document.getElementById('lightboxClose').onclick = closeLightbox;
   lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lightbox.classList.contains('show')) closeLightbox();
+    if (!lightbox.classList.contains('show')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
   });
 
   function updatePhotoPreview() {
@@ -4108,13 +4433,17 @@
   // 사진이 있을 때만 미리보기를 눌러 크게 본다 (없으면 파일 선택으로 넘기지 않는다)
   charPhotoPreview.addEventListener('click', () => {
     if (!tempPhoto) return;
-    openLightbox(tempPhoto, parseNamesFromRows());
+    openLightbox(tempPhotos, parseNamesFromRows(), {
+      index: tempPhotoIdx, repIndex: tempPhotoIdx, onPickRep: pickTempPhotoRep
+    });
   });
   charPhotoPreview.addEventListener('keydown', (e) => {
     if (!tempPhoto) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      openLightbox(tempPhoto, parseNamesFromRows());
+      openLightbox(tempPhotos, parseNamesFromRows(), {
+        index: tempPhotoIdx, repIndex: tempPhotoIdx, onPickRep: pickTempPhotoRep
+      });
     }
   });
 
@@ -4130,10 +4459,25 @@
     pointers: new Map()
   };
 
+  // 8장을 넘으면 사진 고르기 창을 열지 않고 이유를 알려 준다.
+  function atPhotoLimit() {
+    if (tempPhotos.length < MAX_CHAR_PHOTOS) return false;
+    photoLimitHint.classList.add('show');
+    return true;
+  }
+  addPhotoBtn.addEventListener('click', (e) => {
+    if (atPhotoLimit()) e.preventDefault();
+    else photoLimitHint.classList.remove('show');
+  });
+  document.getElementById('charPhotoInput').addEventListener('click', (e) => {
+    if (atPhotoLimit()) e.preventDefault();
+  });
+
   document.getElementById('charPhotoInput').addEventListener('change', (e) => {
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
+    if (atPhotoLimit()) return; else photoLimitHint.classList.remove('show');
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
@@ -4220,8 +4564,13 @@
       ctx.imageSmoothingQuality = 'high';
     } catch (err) { /* 무시 */ }
     ctx.drawImage(crop.img, sx, sy, sw, sh, 0, 0, OUT, OUT);
-    tempPhoto = canvas.toDataURL('image/jpeg', 0.86);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+    if (tempPhotos.length >= MAX_CHAR_PHOTOS) { closeCropper(); photoLimitHint.classList.add('show'); return; }
+    tempPhotos.push(dataUrl);
+    if (tempPhotos.length === 1) tempPhotoIdx = 0;   // 첫 사진은 바로 대표사진이 된다
+    syncTempPhoto();
     updatePhotoPreview();
+    renderPhotoStrip();
     closeCropper();
   }
 
@@ -4296,11 +4645,6 @@
   document.getElementById('cropCloseBtn').onclick = closeCropper;
   cropBackdrop.addEventListener('click', (e) => { if (e.target === cropBackdrop) closeCropper(); });
 
-  document.getElementById('clearPhotoBtn').onclick = () => {
-    tempPhoto = '';
-    updatePhotoPreview();
-  };
-
   document.getElementById('closeCharSheet').onclick = () => charBackdrop.classList.remove('show');
   charBackdrop.onclick = (e) => { if (e.target === charBackdrop) charBackdrop.classList.remove('show'); };
 
@@ -4312,17 +4656,30 @@
     const detail = charDetailInput.value.trim();
     const before = snapshotState();
     const chars = getChars(currentWorkId);
+    syncTempPhoto();
+    const photoList = tempPhotos.slice();
+    const repIdx = photoList.length ? tempPhotoIdx : 0;
     if (editingCharId) {
       const c = chars.find(x => x.id === editingCharId);
-      if (c) { c.name = name; c.names = names; c.note = note; c.quotes = quotes; c.detail = detail; c.photo = tempPhoto; }
+      if (c) {
+        c.name = name; c.names = names; c.note = note; c.quotes = quotes; c.detail = detail;
+        c.photos = photoList; c.photoIdx = repIdx; c.photo = tempPhoto;
+      }
     } else {
       const rect = boardWrap.getBoundingClientRect();
       const cx = Math.round(((rect.width / 2) - view.x) / view.scale + (Math.random() * 40 - 20));
       const cy = Math.round(((rect.height / 2) - view.y) / view.scale + (Math.random() * 40 - 20));
-      chars.push({ id: uid('c'), name, names, note, quotes, detail, photo: tempPhoto, x: cx, y: cy });
+      chars.push({ id: uid('c'), name, names, note, quotes, detail, photos: photoList, photoIdx: repIdx, photo: tempPhoto, x: cx, y: cy });
     }
     if (!statesEqual(before.chars, chars)) pushUndo(before);
-    saveChars(currentWorkId, chars);
+    try {
+      saveChars(currentWorkId, chars);
+    } catch (err) {
+      // 저장 공간(localStorage)이 꽉 차면 시트를 닫지 않고 사진을 줄이라고 알려 준다
+      photoLimitHint.textContent = '저장 공간이 부족해. 사진을 몇 장 빼고 다시 저장해 줘.';
+      photoLimitHint.classList.add('show');
+      return;
+    }
     charBackdrop.classList.remove('show');
     renderBoard();
   };
@@ -5808,6 +6165,58 @@
     setTimeout(() => { if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
   }
 
+  // ---- 관계도 이미지 저장: 아이폰·앱 안에서도 사진첩에 넣을 수 있게 ----
+  function canvasToBlob(canvas) {
+    return new Promise((resolve) => {
+      try {
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob((b) => resolve(b || null), 'image/png');
+          return;
+        }
+      } catch (err) { /* 아래에서 null */ }
+      resolve(null);
+    });
+  }
+
+  function isMobileDevice() {
+    const ua = String(navigator.userAgent || '');
+    if (/iPhone|iPad|iPod|Android|Mobile/i.test(ua)) return true;
+    try {
+      return (navigator.maxTouchPoints || 0) > 1 && Math.min(window.screen.width, window.screen.height) <= 820;
+    } catch (err) { return false; }
+  }
+
+  function canShareImageFile(file) {
+    try {
+      return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (err) { return false; }
+  }
+
+  const imgSaveBackdrop = document.getElementById('imgSaveBackdrop');
+
+  function openImageSaveSheet(dataUrl, fileName) {
+    const img = document.getElementById('imgSavePreview');
+    const link = document.getElementById('imgSaveDownloadBtn');
+    if (img) img.src = dataUrl;
+    if (link) {
+      link.href = dataUrl;
+      link.setAttribute('download', fileName);
+    }
+    if (imgSaveBackdrop) imgSaveBackdrop.classList.add('show');
+  }
+
+  function closeImageSaveSheet() {
+    if (imgSaveBackdrop) imgSaveBackdrop.classList.remove('show');
+    const img = document.getElementById('imgSavePreview');
+    if (img) img.removeAttribute('src');
+  }
+
+  document.getElementById('closeImgSave').onclick = closeImageSaveSheet;
+  document.getElementById('imgSaveCloseBtn').onclick = closeImageSaveSheet;
+  if (imgSaveBackdrop) {
+    imgSaveBackdrop.addEventListener('click', (e) => { if (e.target === imgSaveBackdrop) closeImageSaveSheet(); });
+  }
+
   async function exportBoardImage() {
     const work = getWork(currentWorkId);
     const chars = getChars(currentWorkId);
@@ -5834,9 +6243,47 @@
       chars.forEach((c, i) => { photoById[c.id] = photos[i]; });
       const canvas = drawBoardCanvas(work, chars, rels, photoById, getGroups(currentWorkId));
       if (!canvas) throw new Error('no-canvas');
+      const fileName = sanitizeFileName(work.title || '작품') + '-관계도.png';
       const dataUrl = canvas.toDataURL('image/png');
-      downloadDataUrl(dataUrl, sanitizeFileName(work.title || '작품') + '-관계도.png');
-      showBoardNotice('관계도 이미지를 만들었어. 저장하거나 공유해 줘.');
+      const blob = await canvasToBlob(canvas);
+      let file = null;
+      try {
+        if (blob && typeof File === 'function') file = new File([blob], fileName, { type: 'image/png' });
+      } catch (err) { file = null; }
+
+      // 1) 아이폰처럼 공유 시트가 되는 곳: 공유 시트에서 ‘이미지 저장’을 고르면 사진첩에 들어간다.
+      if (file && canShareImageFile(file)) {
+        try {
+          await navigator.share({ files: [file], title: (work.title || '관계도') + ' 관계도' });
+          showBoardNotice('공유 시트에서 ‘이미지 저장’을 골라 사진첩에 넣어 둬.');
+          return;
+        } catch (err) {
+          // 사용자가 공유 시트를 그냥 닫은 경우와 공유가 막힌 경우(앱 안 웹뷰 등)를 나눈다
+          const name = String((err && err.name) || '');
+          const msg = String((err && err.message) || '');
+          if (name === 'AbortError' || /abort|cancel/i.test(msg)) return;
+        }
+      }
+
+      // 2) PC 등 공유 시트가 없는 곳: 지금처럼 바로 파일로 저장
+      if (!isMobileDevice()) {
+        let url = dataUrl;
+        if (blob && typeof URL !== 'undefined' && URL.createObjectURL) {
+          try {
+            url = URL.createObjectURL(blob);
+            setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* 무시 */ } }, 60000);
+          } catch (err) { url = dataUrl; }
+        }
+        downloadDataUrl(url, fileName);
+        showBoardNotice('관계도 이미지를 만들었어. 저장하거나 공유해 줘.');
+        return;
+      }
+
+      // 3) 아이폰·앱 안인데 공유 시트가 막혔거나 없는 경우:
+      //    이미지를 크게 띄워 길게 눌러 저장하거나 아래 ‘저장하기’ 버튼으로 내려받게 한다.
+      openImageSaveSheet(dataUrl, fileName);
+      try { downloadDataUrl(dataUrl, fileName); } catch (err) { /* 버튼으로 다시 넣어도 된다 */ }
+      showBoardNotice('이미지를 띄웠어. 길게 눌러 ‘사진에 저장’을 고르거나 저장하기를 눌러 줘.');
     } catch (err) {
       showBoardNotice('이미지를 만들지 못했어. 잠시 뒤 다시 해 봐.');
     } finally {
@@ -7035,7 +7482,15 @@
           x: Number(c.x) || 0,
           y: Number(c.y) || 0
         };
-        if (opts.photo && c.photo) o.photo = c.photo;
+        if (opts.photo) {
+          const list = photosOf(c);
+          if (list.length) {
+            const i = repIndex(c, list);
+            o.photo = list[i];           // 대표사진
+            o.photos = list.slice();     // 사진이 여러 장이면 읽기 전용 화면에서도 넘겨 볼 수 있게 함께 보낸다
+            o.photoIdx = i;
+          }
+        }
         if (opts.detail) o.detail = String(c.detail || '');
         if (opts.quotes) o.quotes = String(c.quotes || '');
         return o;
@@ -7428,7 +7883,7 @@
       },
       chars: (Array.isArray(p.chars) ? p.chars : []).map(c => {
         const names = Array.isArray(c.names) ? c.names.filter(Boolean) : [];
-        return {
+        return normalizeCharPhotos({
           id: c.id,
           names: names,
           name: names[0] || c.name || '이름 없음',
@@ -7436,9 +7891,11 @@
           detail: String(c.detail || ''),
           quotes: String(c.quotes || ''),
           photo: c.photo || '',
+          photos: Array.isArray(c.photos) ? c.photos : undefined,
+          photoIdx: c.photoIdx,
           x: Number(c.x) || 0,
           y: Number(c.y) || 0
-        };
+        });
       }),
       rels: (Array.isArray(p.rels) ? p.rels : []).map(r => ({
         id: r.id,
@@ -7597,17 +8054,19 @@
     const c = (getChars(currentWorkId) || []).find(x => x.id === charId);
     if (!c) return;
     const av = shareEl('shareCharPhoto');
+    const photos = photosOf(c);
+    const repIdx = repIndex(c, photos);
     if (av) {
       av.innerHTML = '';
-      if (c.photo) {
+      if (photos.length) {
         const img = document.createElement('img');
-        img.src = c.photo;
+        img.src = photos[repIdx];
         img.alt = c.name;
         av.appendChild(img);
         av.classList.add('zoomable');
         av.setAttribute('role', 'button');
         av.setAttribute('aria-label', '사진 크게 보기');
-        av.onclick = () => openLightbox(c.photo, c.names);
+        av.onclick = () => openLightbox(photos, c.names, { index: repIdx, repIndex: repIdx });
         if (shareEl('shareCharPhotoWrap')) shareEl('shareCharPhotoWrap').classList.add('has-photo');
       } else {
         av.textContent = String(c.name || '?').slice(0, 1);
@@ -7615,6 +8074,36 @@
         av.removeAttribute('role');
         av.onclick = null;
         if (shareEl('shareCharPhotoWrap')) shareEl('shareCharPhotoWrap').classList.remove('has-photo');
+      }
+    }
+
+    // 읽기 전용 사진 줄 — 누르면 그 사진부터 크게 보며 넘길 수 있다
+    const strip = shareEl('shareCharPhotoStrip');
+    if (strip) {
+      strip.innerHTML = '';
+      strip.style.display = photos.length ? 'flex' : 'none';
+      if (photos.length > 1) {
+        photos.forEach(function (src, i) {
+          const wrap = document.createElement('div');
+          wrap.className = 'photo-thumb-wrap';
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'photo-thumb' + (i === repIdx ? ' rep' : '');
+          b.setAttribute('aria-label', (i === repIdx ? '대표사진' : '사진') + ' · ' + (i + 1) + '번째');
+          const img = document.createElement('img');
+          img.src = src;
+          img.alt = '';
+          b.appendChild(img);
+          wrap.appendChild(b);
+          if (i === repIdx) {
+            const badge = document.createElement('span');
+            badge.className = 'photo-rep-badge';
+            badge.textContent = '대표';
+            wrap.appendChild(badge);
+          }
+          b.onclick = () => openLightbox(photos, c.names, { index: i, repIndex: repIdx });
+          strip.appendChild(wrap);
+        });
       }
     }
     if (shareEl('shareCharName')) shareEl('shareCharName').textContent = c.name;
